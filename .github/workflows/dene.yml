@@ -81,6 +81,10 @@ jobs:
           $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $r = New-Object Drawing.Bitmap $b.Width,$b.Height; [Drawing.Graphics]::FromImage($r).CopyFromScreen(0,0,0,0,$r.Size); $r.Save("$pwd\cikti\ekran.png")
           Stop-Process $p
           if ($s -ne 0) { throw "Stream Deck denemesi başarısız" }
+      - name: Takip eden şerit, kapatma sorusu
+        if: always()
+        shell: pwsh
+        run: ./test/pencere.ps1
       - name: Ekran görüntüleri
         if: always()
         shell: pwsh

@@ -1831,6 +1831,7 @@ namespace Technoscope
         {
             ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072;
             string hedef = Path.Combine(Kok, d.Ad), gecici = hedef + ".indiriliyor";
+            Directory.CreateDirectory(Path.GetDirectoryName(hedef));
             for (int deneme = 0; ; deneme++)
             {
                 try { Cek(d, gecici, ilerleme, iptal); break; }
