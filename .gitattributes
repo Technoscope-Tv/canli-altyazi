@@ -1,0 +1,5 @@
+*.png binary
+*.ico binary
+*.gz binary
+*.cs text eol=crlf
+*.wav binary
