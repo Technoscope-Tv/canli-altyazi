@@ -31,9 +31,16 @@ namespace Technoscope
                 b.FlatAppearance.BorderSize = 0; b.Click += (o, e) => SekmeAc(k); Controls.Add(b);
             }
             KayitSatiriniKur();
-            // Şerit açılırken de gelebilir; o yüzden iş bitince, pencerenin o anki durumuna göre işlenir
-            Action odak = () => { if (kapaniyor || !IsHandleCreated) return; BeginInvoke((Action)(() => { onde = ActiveForm == this; SeritGuncelle(); })); };
-            Activated += (o, e) => odak(); Deactivate += (o, e) => odak();
+        }
+
+        // Önde olmak, bu programın herhangi bir penceresinin önde olmasıdır: şeridin kendisi ya da soru penceresi açılınca örnek kapanmaz
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern int GetWindowThreadProcessId(IntPtr h, out int pid);
+        static readonly int benim = System.Diagnostics.Process.GetCurrentProcess().Id;
+        void OndeMi()
+        {
+            bool o; try { int pid; GetWindowThreadProcessId(GetForegroundWindow(), out pid); o = pid == benim; } catch (Exception) { o = ActiveForm != null; }
+            if (o != onde) { onde = o; SeritGuncelle(); }
         }
 
         void SekmeyeKoy(int i, Control c) { c.Location = Point.Empty; c.Size = new Size(954, SekmeBoy - 2); sekme[i].Controls.Add(c); }

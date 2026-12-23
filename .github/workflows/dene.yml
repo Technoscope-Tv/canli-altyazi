@@ -84,6 +84,7 @@ jobs:
       - name: Takip eden şerit, kapatma sorusu
         if: always()
         shell: pwsh
+        timeout-minutes: 2
         run: ./test/pencere.ps1
       - name: Ekran görüntüleri
         if: always()

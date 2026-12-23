@@ -1931,7 +1931,7 @@ namespace Technoscope
 
     static partial class Program
     {
-        public static bool Yeniden;
+        public static bool Yeniden; static bool hataGosterildi;
         public static Point? SonKonum;
         [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
 
@@ -1958,6 +1958,15 @@ namespace Technoscope
                     MessageBox.Show(Dil.T("Program zaten açık.", "The program is already running.", "Das Programm läuft bereits."), AnaForm.Baslik);
                     return 0;
                 }
+                // Beklenmeyen hata ayrıntısıyla ayarların yanındaki dosyaya yazılır
+                Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+                Application.ThreadException += (o, e) =>
+                {
+                    string y = Path.Combine(Path.GetDirectoryName(AnaForm.AyarDosyasi), "CanliAltyazi-hata.txt");
+                    try { File.AppendAllText(y, DateTime.Now.ToString("s") + " v" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2) + "\r\n" + e.Exception + "\r\n\r\n"); } catch { }
+                    if (hataGosterildi) return; hataGosterildi = true;
+                    MessageBox.Show(Dil.T("Beklenmeyen bir hata oldu, program çalışmaya devam ediyor.\n", "An unexpected error occurred; the program keeps running.\n", "Ein unerwarteter Fehler ist aufgetreten; das Programm läuft weiter.\n") + e.Exception.Message + "\n\n" + y, AnaForm.Baslik, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                };
                 do { Yeniden = false; Application.Run(new AnaForm()); } while (Yeniden);
             }
             return 0;
@@ -2810,7 +2819,7 @@ namespace Technoscope
             AyarDegisti(); BaslatYazisi();
             SekmeAc(!Demo && Depo.Eksik(cmbKalite.SelectedIndex).Count > 0 ? 3 : 0);
             zaman = new System.Windows.Forms.Timer { Interval = 80 };
-            zaman.Tick += (o, e) => Tik();
+            zaman.Tick += (o, e) => { OndeMi(); Tik(); };
             zaman.Start();
             FormClosing += (o, e) =>
             {

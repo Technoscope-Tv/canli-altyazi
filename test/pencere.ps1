@@ -14,15 +14,12 @@ $p = Start-Process ".\$env:EXE" -PassThru; Start-Sleep 5; $p.Refresh()
 $r = New-Object W+R; [W]::GetWindowRect($p.MainWindowHandle,[ref]$r) | Out-Null; "pencere $($r.X),$($r.Y),$($r.X2),$($r.Y2)"
 Tikla ($r.X + 180) ($r.Y + 172)
 [W]::MoveWindow($p.MainWindowHandle, 640, 60, $r.X2 - $r.X, $r.Y2 - $r.Y, $true) | Out-Null; Start-Sleep 4; Resim "takip-1"
-Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
-$ko = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ProcessIdProperty, $p.Id)
-$pen = @([Windows.Automation.AutomationElement]::RootElement.FindAll("Children", $ko) | ForEach-Object { "$($_.Current.Name) $($_.Current.BoundingRectangle)" }); $pen
-$hata = ($pen -join " ") -match "exception"
+"yanıt veriyor: $($p.Responding)"
 $c = Get-Process chrome | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
-[W]::SetForegroundWindow($c.MainWindowHandle) | Out-Null
 [W]::MoveWindow($c.MainWindowHandle, 200, 100, 760, 640, $true) | Out-Null; Start-Sleep 2; Resim "takip-2"
 Get-Process chrome | Stop-Process -Force; Start-Sleep 1
 $p.CloseMainWindow() | Out-Null; Start-Sleep 2; Resim "kapat"
 $p.Refresh(); $kapandi = $p.HasExited; if (-not $kapandi) { Stop-Process $p }
+Get-Content "$k\CanliAltyazi-hata.txt" -ErrorAction SilentlyContinue | Select-Object -First 25
 if ($kapandi) { throw "Kapatırken sorulmadı" }
-if ($hata) { throw "Programda beklenmeyen hata penceresi" }
+if ((Test-Path "$k\CanliAltyazi-hata.txt")) { throw "Programda beklenmeyen hata penceresi" }
