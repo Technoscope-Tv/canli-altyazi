@@ -226,8 +226,8 @@ namespace Technoscope
         // Deneme için: pencerede bulunan alan (--takip)
         internal static string Dene(int sn, string program)
         {
-            var sb = new StringBuilder(); var t = new VideoTakip { Program = program ?? "" };
-            t.Yer = (r, v) => { lock (sb) sb.AppendLine((v ? "video " : "pencere ") + (r.HasValue ? r.Value.X + "," + r.Value.Y + "," + r.Value.Width + "," + r.Value.Height : "yok")); };
+            var sb = new StringBuilder(); var t = new VideoTakip { Program = program ?? "" }; var saat = Stopwatch.StartNew();
+            t.Yer = (r, v) => { lock (sb) sb.AppendLine((v ? "video " : "pencere ") + (r.HasValue ? r.Value.X + "," + r.Value.Y + "," + r.Value.Width + "," + r.Value.Height : "yok") + " @" + saat.ElapsedMilliseconds); };
             t.Baslat(); Thread.Sleep(sn * 1000); t.Durdur(); Thread.Sleep(200); lock (sb) return sb.ToString();
         }
     }

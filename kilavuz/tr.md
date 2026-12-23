@@ -86,7 +86,7 @@ Güncelle'ye basmadan programı kapatır ya da başka bir kayda geçerseniz prog
 Görünüm sekmesindeki **Videoyu takip et** açıkken şerit, tarayıcıdaki videonun altına yerleşir, pencereyle birlikte taşınır; yazı da videonun genişliğine göre büyür ve küçülür. Ayarladığınız yazı boyu 1280 piksel genişliğindeki video içindir.
 
 - **Videonun hemen altında** ya da **Videonun içinde, altta** seçilebilir. Tam ekranda altta yer olmadığı için şerit videonun içine geçer.
-- Videonun yeri bulunamazsa şerit pencerenin altına yerleşir.
+- YouTube ve tarayıcının kendi oynatma düğmelerini kullanan videolar bulunur. Bazı sitelerin videosunun yeri öğrenilemez; o zaman şerit pencerenin altına yerleşir.
 - En öndeki tarayıcı ya da video programı izlenir. Ses kaynağı **Yalnız Firefox** gibi tek bir programsa yalnız onun penceresi izlenir.
 - Ekran görüntüsü alınmaz; yer Windows'un erişilebilirlik arayüzünden öğrenilir.
 - Kapatınca şerit elle koyduğunuz yere döner.

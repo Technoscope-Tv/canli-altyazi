@@ -86,7 +86,7 @@ If you close the program or choose another entry without pressing Update, the pr
 With **Follow the video** on (Appearance tab), the bar sits below the video in your browser and moves with the window; the text grows and shrinks with the width of the video. The text size you set applies to a video 1280 pixels wide.
 
 - Choose **Just below the video** or **Inside the video, at the bottom**. In full screen there is no room below, so the bar moves into the video.
-- If the video cannot be found, the bar sits at the bottom of the window.
+- YouTube and videos with the browser's own controls are found. On some sites the position of the video is not available; the bar then sits at the bottom of the window.
 - The frontmost browser or video program is followed. If the audio source is a single program such as **Only Firefox**, only its window is followed.
 - No screenshots are taken; the position comes from the Windows accessibility interface.
 - When turned off, the bar returns to where you put it by hand.

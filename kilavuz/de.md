@@ -86,7 +86,7 @@ Wird das Programm geschlossen oder ein anderer Eintrag gewählt, ohne Aktualisie
 Ist **Video folgen** im Reiter Aussehen an, sitzt die Leiste unter dem Video im Browser und wandert mit dem Fenster mit; die Schrift wächst und schrumpft mit der Breite des Videos. Die eingestellte Schriftgröße gilt für ein 1280 Pixel breites Video.
 
 - Wählbar sind **Direkt unter dem Video** und **Im Video, unten**. Im Vollbild ist darunter kein Platz, dann rückt die Leiste ins Video.
-- Wird das Video nicht gefunden, sitzt die Leiste am unteren Rand des Fensters.
+- YouTube und Videos mit den eigenen Bedienelementen des Browsers werden gefunden. Bei manchen Seiten ist die Position nicht verfügbar; dann sitzt die Leiste am unteren Rand des Fensters.
 - Verfolgt wird der vorderste Browser oder Videoplayer. Ist die Audioquelle ein einzelnes Programm wie **Nur Firefox**, wird nur dessen Fenster verfolgt.
 - Es werden keine Bildschirmfotos gemacht; die Position kommt aus der Windows-Schnittstelle für Barrierefreiheit.
 - Nach dem Ausschalten kehrt die Leiste an die von Hand gewählte Stelle zurück.
