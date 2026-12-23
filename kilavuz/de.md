@@ -6,7 +6,7 @@ Windows 10 / 11 (64 Bit) · by Kamil Özgen · Technoscope
 
 ## Was macht das Programm? {#ne}
 
-Es hört mit, was der Computer abspielt, erkennt englische oder deutsche Sprache und zeigt sie als **türkische Untertitel** in einer Leiste am unteren Bildschirmrand. Die Quelle spielt keine Rolle: Teams, Zoom, YouTube, eine Videodatei.
+Es hört mit, was der Computer abspielt, erkennt die Sprache und zeigt sie als **Untertitel in der gewählten Sprache** in einer Leiste auf dem Bildschirm. Gedacht ist es vor allem für Englisch und Deutsch ins Türkische; andere Sprachen sind ebenfalls wählbar. Die Quelle spielt keine Rolle: Teams, Zoom, YouTube, eine Videodatei.
 
 **Erkennung und Übersetzung laufen auf diesem Computer.** Ton und Text werden nirgendwohin gesendet. Internet ist nur nötig, um die Modelldateien einmal herunterzuladen. Programm und Modelle sind kostenlos.
 
@@ -15,8 +15,8 @@ Es hört mit, was der Computer abspielt, erkennt englische oder deutsche Sprache
 ## Schnellstart {#hizli}
 
 1. Die exe in einen Ordner mit mindestens 10 GB freiem Speicher legen und starten.
-2. **Übersetzungsqualität** wählen und **Herunterladen** drücken. Das ist nur einmal nötig und wird nach einer Unterbrechung fortgesetzt.
-3. **Untertitel starten** drücken. Das Laden der Modelle dauert einen Moment, dann öffnet sich die Leiste.
+2. Im Reiter **Allgemein** die **Übersetzungsqualität** wählen und **Herunterladen** drücken. Das ist nur einmal nötig und wird nach einer Unterbrechung fortgesetzt.
+3. Im Reiter **Untertitel** Audioquelle und Sprachen wählen, dann **Untertitel starten** drücken. Das Laden der Modelle dauert einen Moment, dann öffnet sich die Leiste.
 4. Besprechung oder Video öffnen.
 
 > Falls Windows vor einem „unbekannten Herausgeber“ warnt: **Weitere Informationen → Trotzdem ausführen**.
@@ -27,33 +27,91 @@ Alle Dateien liegen im Ordner **Dosyalar** neben der exe. Die exe und diesen Ord
 
 Vor der Nutzung auf einem Firmenrechner bitte die IT fragen.
 
-## Einstellungen {#ayarlar}
+## Reiter Untertitel {#ayarlar}
 
 | Einstellung | Bedeutung |
 |---|---|
 | Audioausgabe | Der Lautsprecher / das Headset, das mitgehört wird. Die Standardausgabe wechselt automatisch mit, wenn ein Headset angeschlossen wird. Nutzt Teams eine andere Ausgabe, diese wählen. Für ein einzelnes Programm z. B. **Nur Firefox** wählen; fehlt es, dort zuerst Ton abspielen (ab Windows 10 2004). |
 | Audioeingang | Mikrofon oder Line-in. Mit dem runden Knopf links wählen Sie, was übersetzt wird: entweder **Audioausgabe** oder **Audioeingang**, nie beides. |
-| Gesprochene Sprache | Passend zur Sprache Englisch oder Deutsch wählen; auch bei laufenden Untertiteln änderbar. Mit der falschen Sprache wird die Übersetzung unbrauchbar. |
+| Gesprochene Sprache | Die Sprache der Rede. Mit der falschen Sprache wird die Übersetzung unbrauchbar. |
+| Untertitelsprache | Die Sprache der Untertitel. Ist sie gleich der gesprochenen Sprache, wird nicht übersetzt, sondern das Gesagte direkt geschrieben. |
+
+Quelle und Sprachen lassen sich auch bei laufenden Untertiteln ändern.
+
+### Andere Sprachen
+
+Englisch, Deutsch und Türkisch stehen immer in den Listen. Für eine andere Sprache **Weitere Sprachen…** wählen und lostippen; mit jedem Buchstaben wird die Liste kürzer. Die zuletzt gewählte andere Sprache bleibt in der Liste.
+
+Sprachen mit dem Zusatz **ungetestet** kennen die Modelle, sie wurden mit diesem Programm aber noch nicht ausprobiert. Sie funktionieren, die Qualität sollte man jedoch prüfen.
+
+## Reiter Aussehen {#gorunum}
+
+- **Übersetzung**, **Vorschau** und **Originaltext** werden getrennt eingestellt: anzeigen / ausblenden, Schriftart, Größe, fett, Farbe, Kontur, Ausrichtung. Das Original kann über oder unter der Übersetzung stehen.
+- Hintergrund, Deckkraft, Höchstzahl der Sätze und Löschen bei Stille gelten für die ganze Leiste.
+- Die **Vorlagen** ändern Farben und Hintergrund mit einem Klick.
+- Solange dieser Reiter offen ist, zeigt die Leiste Beispieltext; jede Änderung ist sofort sichtbar.
+
+## Einstellungen speichern {#kayit}
+
+Das Programm startet immer mit den letzten Einstellungen. Für verschiedene Aufgaben lassen sich eigene Einträge anlegen:
+
+1. Alles einstellen, oben rechts **Speichern…** drücken und einen Namen vergeben (z. B. Teams-Besprechung).
+2. Wird der Name später in der Liste gewählt, kommen alle Einstellungen zurück.
+3. Nach einer Änderung steht **geändert** neben dem Namen. **Aktualisieren** schreibt die Änderung in den Eintrag.
+4. Mit **⋯** lässt sich der Eintrag umbenennen oder löschen.
+
+Wird das Programm geschlossen oder ein anderer Eintrag gewählt, ohne Aktualisieren zu drücken, fragt das Programm nach. Das Verschieben der Leiste zählt nicht als Änderung.
+
+## Reiter Allgemein {#genel}
+
+| Einstellung | Bedeutung |
+|---|---|
 | Übersetzungsqualität | Ausgewogen: Grafikkarte mit 8 GB. Hoch: ab 12 GB. Ohne Grafikkarte: nur CPU, mit deutlicher Verzögerung. |
-| Fachbegriffe | Im Fenster **Einstellungen…**. Durch Kommas getrennte Liste; hilft beim Erkennen und beim Schreiben. `Kreuzschiene=router` schreibt router in der Übersetzung. |
+| Modelldateien | **Dateien prüfen** testet, ob die geladenen Dateien unbeschädigt sind; dafür ist kein Internet nötig. Ist eine Datei beschädigt oder fehlt sie, lädt **Herunterladen** nur diese. |
+| Fachbegriffe | Durch Kommas getrennte Liste; hilft beim Erkennen und beim Schreiben. `Kreuzschiene=router` schreibt router in der Übersetzung. |
+| Desktop | Legt eine Verknüpfung an; nach einem Update öffnet sie die neue Version. |
 
 ## Untertitelleiste {#serit}
 
-- Mit der Maus verschieben, am Rand in der Größe ändern; die Position wird gemerkt.
+- Mit der Maus verschieben, am Rand in der Größe ändern; die Position wird gemerkt. **Nach unten** und **Nach oben** setzen sie an den Bildschirmrand.
 - Ist **Auf dem Bildschirm zeigen** aus, erscheint keine Leiste; die Übersetzung steht nur im Textfeld des Hauptfensters.
-- Unter **Einstellungen…** lassen sich Schriftart, Größe, Stärke und Farbe für türkische Untertitel und Originaltext getrennt, die Position des Originals (oben / unten), Hintergrundfarbe und -deckkraft, Kontur, Ausrichtung und Satzanzahl einstellen. Änderungen sind sofort sichtbar; ohne laufende Untertitel erscheint ein Beispieltext.
-- Bei Hintergrund-Deckkraft 0 ist nur der Text sichtbar. Dann **Textkontur** einschalten, damit er überall lesbar bleibt.
-- Ist **Sperren** an, ignoriert die Maus die Leiste und Klicks gehen an das Fenster darunter. Zum Verschieben die Sperre unter **Einstellungen…** aufheben.
-- **Weiß** ist die endgültige Übersetzung, **Gelb** eine Vorschau vor dem Satzende, die danach korrigiert wird (Farben änderbar). Ist **Vorschau anzeigen** aus, erscheint jeder Satz einmal, in Weiß, nach seinem Ende. Die Vorschau braucht eine NVIDIA-Grafikkarte.
+- Bei Deckkraft 0 ist nur der Text sichtbar. Dann **Kontur** einschalten, damit er überall lesbar bleibt.
+- Ist **Sperren** an, ignoriert die Maus die Leiste und Klicks gehen an das Fenster darunter. Zum Verschieben die Sperre im Reiter Aussehen aufheben.
+- Die **Vorschau** erscheint vor dem Satzende (anfangs gelb) und wird durch die endgültige Übersetzung ersetzt. Ist sie aus, erscheint jeder Satz einmal, nach seinem Ende. Die Vorschau braucht eine NVIDIA-Grafikkarte.
 - Rechtsklick: Darstellung, Schriftgröße, Originaltext, Ausblenden, Stopp.
 - Beim Teilen des ganzen Bildschirms ist die Leiste sichtbar, beim Teilen eines einzelnen Fensters nicht.
 
+## Video folgen {#takip}
+
+Ist **Video folgen** im Reiter Aussehen an, sitzt die Leiste unter dem Video im Browser und wandert mit dem Fenster mit; die Schrift wächst und schrumpft mit der Breite des Videos. Die eingestellte Schriftgröße gilt für ein 1280 Pixel breites Video.
+
+- Wählbar sind **Direkt unter dem Video** und **Im Video, unten**. Im Vollbild ist darunter kein Platz, dann rückt die Leiste ins Video.
+- Wird das Video nicht gefunden, sitzt die Leiste am unteren Rand des Fensters.
+- Verfolgt wird der vorderste Browser oder Videoplayer. Ist die Audioquelle ein einzelnes Programm wie **Nur Firefox**, wird nur dessen Fenster verfolgt.
+- Es werden keine Bildschirmfotos gemacht; die Position kommt aus der Windows-Schnittstelle für Barrierefreiheit.
+- Nach dem Ausschalten kehrt die Leiste an die von Hand gewählte Stelle zurück.
+
+## Tastenkürzel {#kisayol}
+
+Im Reiter **Tastenkürzel** in ein Feld klicken und die Tasten drücken (z. B. Strg + Alt + S). Die Kürzel wirken auch, während ein anderes Programm aktiv ist. **Entf** leert das Feld. Steht dort „Von einem anderen Programm belegt“, andere Tasten wählen.
+
+## Stream Deck {#streamdeck}
+
+Benötigt die Stream-Deck-Software von Elgato (ab 6.4).
+
+1. Im Reiter **Tastenkürzel** auf **Stream-Deck-Plug-in installieren** klicken.
+2. Die Installation im geöffneten Stream-Deck-Fenster bestätigen.
+3. In Stream Deck die Tasten unter **Technoscope Live-Untertitel** an die gewünschte Stelle ziehen.
+
+Für alles oben Genannte gibt es eine Taste. Bei **Gesprochene Sprache**, **Untertitelsprache** und **Gespeicherte Einstellungen** wird in den Einstellungen der Taste festgelegt, was sie auswählt. Die Tasten zeigen den aktuellen Zustand. Ist das Programm geschlossen, öffnet die **Start**-Taste es und startet die Untertitel.
+
+Das Plug-in spricht nur innerhalb dieses Computers mit dem Programm.
+
 ## Gut zu wissen {#sinirlar}
 
-- **Desktop-Verknüpfung** legt eine Verknüpfung an; nach einem Update öffnet sie die neue Version.
 - Das Mikrofon wird nur genutzt, solange **Audioeingang** gewählt ist.
 - Reden mehrere gleichzeitig, leidet die Erkennung. Sprecher werden nicht unterschieden.
-- Türkische Sprache wird nicht erkannt; die gesprochene Sprache muss Englisch oder Deutsch sein.
+- Die Sprache wird nicht automatisch erkannt; die gesprochene Sprache wählen Sie selbst.
 - Ohne **Text speichern** wird nichts auf die Festplatte geschrieben. Für das Protokollieren einer Besprechung kann die Zustimmung der Teilnehmer nötig sein.
 
 ## Problemlösung {#sorun}
@@ -64,8 +122,11 @@ Vor der Nutzung auf einem Firmenrechner bitte die IT fragen.
 | „Der Computer kommt nicht nach“ | Eine leichtere Qualität wählen und andere Programme schließen, die die Grafikkarte nutzen. |
 | „Visual C++ fehlt“ | vc_redist.x64.exe von Microsoft installieren. |
 | Untertitel kommen spät | **Vorschau anzeigen** einschalten; dann erscheint die Übersetzung vor dem Satzende. Ausgeschaltet wartet das Programm auf das Satzende. |
-| Fachbegriffe sind falsch | Die Wörter unter **Einstellungen…** im Feld Fachbegriffe ergänzen. |
+| Fachbegriffe sind falsch | Die Wörter im Reiter **Allgemein** im Feld Fachbegriffe ergänzen. |
 | Übersetzung ergibt keinen Sinn | Vielleicht ist die falsche **Gesprochene Sprache** gewählt. |
+| Untertitel starten nicht, Modellfehler | Im Reiter **Allgemein** auf **Dateien prüfen** klicken. |
+| Die Leiste geht nicht unter das Video | Das Browserfenster nach vorn holen und einige Sekunden warten. Wird das Video nicht gefunden, bleibt die Leiste am unteren Fensterrand; dann **Video folgen** ausschalten und sie von Hand platzieren. |
+| Eine Stream-Deck-Taste ist grau | Das Programm ist geschlossen. **Start** drücken oder das Programm öffnen. |
 | Neue Version? | Oben auf **Nach Updates suchen** klicken. Nur dann geht das Programm ins Internet. |
 
 ## Open-Source-Komponenten {#lisans}

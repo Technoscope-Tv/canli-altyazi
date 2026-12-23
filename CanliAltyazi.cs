@@ -1221,8 +1221,12 @@ namespace Technoscope
         static readonly string[] Uydurma =
         {
             "thank you", "thanks for watching", "thank you for watching", "thank you very much", "please subscribe", "subscribe", "bye", "you", "the end",
-            "untertitel der amara.org-community", "untertitel im auftrag des zdf für funk, 2017", "untertitelung aufgrund der amara.org-community", "vielen dank", "vielen dank fürs zuschauen", "tschüss"
+            "untertitel der amara.org-community", "untertitel im auftrag des zdf für funk, 2017", "untertitelung aufgrund der amara.org-community", "vielen dank", "vielen dank fürs zuschauen", "tschüss",
+            "teşekkürler", "teşekkür ederim", "altyazı m.k", "merci", "gracias", "suscríbete", "grazie", "obrigado", "bedankt", "dziękuję", "спасибо", "продолжение следует", "дякую", "شكرا", "ご視聴ありがとうございました", "ありがとうございました", "谢谢", "謝謝", "谢谢观看", "謝謝觀看",
         };
+        // Videoların kapanış cümleleri: tek başına zayıf sonuçta, yarım kalmış bir cümlenin ardında ise her zaman uydurmadır
+        const string Kapanis = @"(?:thank(?:s| you)(?: so much| very much)? for watching|(?:vielen )?dank(?:e)? für(?:s| das) zuschauen|[iİ]zlediğiniz için teşekkür(?:ler| ederim| ederiz)|merci d['’]avoir regardé(?: cette vidéo)?|sous-titres réalisés (?:par|para) .{3,40}|gracias por ver(?: el v[ií]deo)?|grazie per (?:aver guardato|la visione)(?: il video)?|obrigad[oa] por assistir|(?:legendas|sottotitoli) (?:pela|e revisione|creati|a cura) .{3,40}|bedankt voor het kijken|dziękuję za (?:uwagę|obejrzenie)|спасибо за просмотр|дякую за перегляд|شكرا على المشاهدة)";
+
 
         // Whisper'ın çıktısını temizler: [Music], (applause), ♪ ... ve sessizlikte uydurduğu kalıplar
         public static string Temizle(string s, bool zayif)
@@ -1233,7 +1237,8 @@ namespace Technoscope
             if (!Regex.IsMatch(s, @"\p{L}|\d")) return "";
             string d = s.ToLowerInvariant().Trim(' ', '.', '!', ',');
             if (d.Contains("amara.org") || d.StartsWith("untertitel im auftrag")) return "";
-            if (zayif && Uydurma.Contains(d)) return "";
+            if (zayif && (Uydurma.Contains(d) || Regex.IsMatch(d, "^" + Kapanis + "$"))) return "";
+            s = Regex.Replace(s, @"(?<=[\p{L}\d,] )" + Kapanis + @"[.!]*$", "", RegexOptions.IgnoreCase).Trim();
             // Aynı kısa ifadenin sürekli tekrarı
             s = Regex.Replace(s, @"(\b.{2,60}?)(?:[\s,.]+\1){3,}", "$1");
             return s;
@@ -2075,6 +2080,7 @@ namespace Technoscope
                 MetinIsi.Ayir("Dr. Smith uses v1.4 and then...", out tam, out yarim); k(tam == "" && yarim != "", "Üç nokta yarım cümledir");
                 k(MetinIsi.Temizle("[Music] Hello (applause) world ♪", false) == "Hello world", "Ses etiketleri silinir");
                 k(MetinIsi.Temizle(" Thanks for watching!", true) == "" && MetinIsi.Temizle("Thank you.", false) == "Thank you.", "Uydurma kalıplar yalnız zayıf sonuçta silinir");
+                k(MetinIsi.Temizle("sadece 41 topta İzlediğiniz için teşekkür ederim.", false) == "sadece 41 topta" && MetinIsi.Temizle("Bu kadar. İzlediğiniz için teşekkür ederim.", false).EndsWith("ederim."), "Yarım cümleye eklenen kapanış uydurması silinir");
                 k(MetinIsi.Temizle("Untertitel der Amara.org-Community", false) == "", "Amara altyazı uydurması silinir");
                 k(MetinIsi.TanimaTerimleri("PTP, Kreuzschiene=router") == "PTP, Kreuzschiene.", "Terim listesi");
 
@@ -2600,7 +2606,7 @@ namespace Technoscope
                 var m = G.Uclu[i]; var c = S[i];
                 c.Goster.Checked = m.Goster; TipSec(c.Tip, m.Tip); c.Punto.Value = m.Punto; c.Kalin.Checked = m.Kalin; c.Renk.BackColor = m.Renk; c.Kontur.Checked = m.Kontur; c.Hiza.SelectedIndex = m.Sol ? 1 : 0;
             }
-            cmbYer.SelectedIndex = G.OAlt ? 1 : 0; nudCumle.Value = G.Cumle; nudSure.Value = G.Sure; btnZemin.BackColor = G.Zemin; kayOpak.Value = G.Opak; lblOpak.Text = "% " + G.Opak;
+            cmbYer.SelectedIndex = G.OAlt ? 1 : 0; nudCumle.Value = G.Cumle; nudSure.Value = G.Sure; btnZemin.BackColor = G.Zemin; kayOpak.Value = G.Opak; lblOpak.Text = Dil.T("%" + G.Opak, G.Opak + "%", G.Opak + " %");
             chkBos.Checked = G.BosGizle; chkKilit.Checked = G.Kilit; chkTakip.Checked = G.Takip; cmbTakip.SelectedIndex = G.TakipIc ? 1 : 0; cmbTakip.Enabled = G.Takip; yer[0].Enabled = yer[1].Enabled = !G.Takip;
             yukleniyor = false;
         }

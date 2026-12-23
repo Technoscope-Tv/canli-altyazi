@@ -6,6 +6,38 @@ on:
 permissions:
   contents: write
 jobs:
+  video:
+    runs-on: windows-latest
+    strategy: { fail-fast: false, matrix: { t: [chrome, msedge, firefox] } }
+    steps:
+      - uses: actions/checkout@v5
+      - name: Exe'yi derle
+        shell: pwsh
+        run: |
+          $ad = "Technoscope_Canli_Altyazi"
+          $kaynak = "CanliAltyazi.cs"
+          $m = Select-String -Path $kaynak -Pattern 'AssemblyVersion\("(\d+)\.(\d+)\.' | Select-Object -First 1
+          if (-not $m) { throw "AssemblyVersion bulunamadı" }
+          $v = "v" + $m.Matches[0].Groups[1].Value + "." + $m.Matches[0].Groups[2].Value
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $csc = & $vswhere -latest -products * -find "MSBuild\**\Bin\Roslyn\csc.exe" | Select-Object -First 1
+          if (-not $csc) { throw "csc.exe bulunamadı" }
+          $fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
+          $exe = "${ad}_$v.exe"
+          & $csc /nologo /target:winexe /platform:x64 /optimize+ /langversion:7.3 /codepage:65001 `
+            /lib:$fw /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.IO.Compression.dll /r:System.Web.Extensions.dll `
+            /win32icon:app.ico /resource:logo_small.png,logo.png /resource:streamdeck\com.technoscope.canlialtyazi.streamDeckPlugin,eklenti.streamDeckPlugin `
+            /resource:kilavuz\tr.md,kilavuz-tr.md /resource:kilavuz\en.md,kilavuz-en.md /resource:kilavuz\de.md,kilavuz-de.md /out:$exe *.cs
+          if ($LASTEXITCODE -ne 0) { throw "Derleme başarısız" }
+          "EXE=$exe" >> $env:GITHUB_ENV
+          "AD=$ad" >> $env:GITHUB_ENV
+          "SURUM=$v" >> $env:GITHUB_ENV
+      - name: Video takibi 
+        shell: pwsh
+        run: ./test/video.ps1 ${{ matrix.t }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "p-${{ matrix.t }}", path: cikti }
   dene:
     runs-on: windows-latest
     steps:
@@ -37,9 +69,6 @@ jobs:
           $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--selftest","selftest.txt" -Wait -PassThru
           Get-Content selftest.txt
           if ($p.ExitCode -ne 0) { throw "Test başarısız" }
-      - name: Video takibi (Chrome, Edge, Firefox)
-        shell: pwsh
-        run: ./test/video.ps1
       - name: Stream Deck eklentisi
         if: always()
         shell: pwsh
@@ -61,10 +90,15 @@ jobs:
           Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","cikti\altyazi-tr-acik.png","tr","acik","cikti\serit.png","cikti\ayarlar-tr-acik.png" -Wait
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: deneme, path: cikti }
+        with: { name: "p-dene", path: cikti }
+  goruntu:
+    needs: [video, dene]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: cikti, merge-multiple: true }
       - name: Görüntüleri deneme-cikti dalına koy
-        if: always()
-        shell: pwsh
         run: |
           cd cikti; git init -q -b deneme-cikti; git config user.name technoscope-bot; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add -A; git commit -qm "Deneme görüntüleri"; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" deneme-cikti

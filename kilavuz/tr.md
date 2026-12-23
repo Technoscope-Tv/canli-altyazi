@@ -6,7 +6,7 @@ Windows 10 / 11 (64 bit) · by Kamil Özgen · Technoscope
 
 ## Ne işe yarar? {#ne}
 
-Bilgisayardan çıkan sesi dinler, İngilizce ya da Almanca konuşmayı tanır ve ekranın altındaki şeritte **Türkçe altyazı** olarak gösterir. Kaynağın ne olduğu fark etmez: Teams, Zoom, YouTube, video dosyası.
+Bilgisayardan çıkan sesi dinler, konuşmayı tanır ve ekrandaki şeritte **seçtiğiniz dilde altyazı** olarak gösterir. En çok İngilizce ve Almancadan Türkçeye çeviri için hazırlanmıştır; başka diller de seçilebilir. Kaynağın ne olduğu fark etmez: Teams, Zoom, YouTube, video dosyası.
 
 **Ses tanıma ve çeviri bu bilgisayarda yapılır.** Ses ve metin hiçbir yere gönderilmez. İnternet yalnızca model dosyalarını bir kez indirmek için gerekir. Program ve modeller ücretsizdir.
 
@@ -15,8 +15,8 @@ Bilgisayardan çıkan sesi dinler, İngilizce ya da Almanca konuşmayı tanır v
 ## Hızlı başlangıç {#hizli}
 
 1. Exe'yi en az 10 GB boş yeri olan bir klasöre koyun ve çalıştırın.
-2. **Çeviri kalitesi**'ni seçin, **İndir**'e basın. Bu yalnızca bir kez yapılır; yarıda kesilirse kaldığı yerden sürer.
-3. **Altyazıyı başlat**'a basın. Modellerin yüklenmesi biraz sürer, sonra altyazı şeridi açılır.
+2. **Genel** sekmesinde **Çeviri kalitesi**'ni seçin, **İndir**'e basın. Bu yalnızca bir kez yapılır; yarıda kesilirse kaldığı yerden sürer.
+3. **Altyazı** sekmesinde ses kaynağını ve dilleri seçin, **Altyazıyı başlat**'a basın. Modellerin yüklenmesi biraz sürer, sonra altyazı şeridi açılır.
 4. Toplantıyı ya da videoyu açın.
 
 > Windows "bilinmeyen yayıncı" uyarısı verirse: **Ek bilgi → Yine de çalıştır**.
@@ -27,33 +27,93 @@ Bütün dosyalar exe'nin yanındaki **Dosyalar** klasöründedir. Exe'yi ve bu k
 
 Şirket bilgisayarında kullanmadan önce IT biriminin iznini alın.
 
-## Ayarlar {#ayarlar}
+## Altyazı sekmesi {#ayarlar}
 
 | Ayar | Anlamı |
 |---|---|
 | Ses çıkışı | Dinlenecek hoparlör / kulaklık. Varsayılanda kalırsa kulaklık takıldığında kendiliğinden geçer. Teams başka bir çıkış kullanıyorsa onu seçin. Tek bir programı dinlemek için listeden örneğin **Yalnız Firefox**u seçin; program listede yoksa önce o programda ses çalın (Windows 10 2004 ve sonrası). |
 | Ses girişi | Mikrofon ya da line-in. Neyin çevrileceğini soldaki yuvarlakla seçersiniz: ya **Ses çıkışı** ya **Ses girişi**. İkisi birden dinlenmez. |
-| Konuşulan dil | Konuşma İngilizceyse İngilizce, Almancaysa Almanca seçin. Altyazı çalışırken de değiştirebilirsiniz. Yanlış dil seçiliyse çeviri bozuk çıkar. |
+| Konuşulan dil | Konuşmanın dili. Yanlış dil seçiliyse çeviri bozuk çıkar. |
+| Altyazı dili | Altyazının yazılacağı dil. Konuşulan dille aynıysa çeviri yapılmaz, konuşma olduğu gibi yazılır. |
+
+Kaynak ve diller altyazı çalışırken de değiştirilebilir.
+
+### Diğer diller
+
+Listelerde İngilizce, Almanca ve Türkçe hep durur. Başka bir dil için **Diğer diller…**i seçip yazmaya başlayın; her harfte liste daralır. En son seçtiğiniz diğer dil listede kalır.
+
+Yanında **denenmedi** yazan diller modellerin tanıdığı ama bu programla denenmemiş dillerdir. Çalışır, fakat sonucun ne kadar iyi olduğuna bakmak gerekir.
+
+## Görünüm sekmesi {#gorunum}
+
+- **Çeviri**, **Ara çeviri** ve **Orijinal metin** ayrı ayrı ayarlanır: göster / gizle, yazı tipi, boy, kalın, renk, kenar çizgisi, hizalama. Orijinal metin çevirinin üstünde ya da altında durabilir.
+- Arka plan, opaklık, en çok cümle ve sessizlikte silme süresi şeridin tamamı içindir.
+- **Hazır görünüm** düğmeleri renkleri ve arka planı tek basışta değiştirir.
+- Bu sekme açıkken şeritte örnek metin görünür; her değişiklik anında şeride yansır.
+
+## Ayarları saklama {#kayit}
+
+Program her zaman en son ayarlarla açılır. Farklı işler için ayrı ayarlar saklamak isterseniz:
+
+1. Ayarları yapın, sağ üstteki **Sakla…**ya basıp bir ad verin (ör. Teams toplantısı).
+2. Sonra listeden o adı seçince bütün ayarlar geri gelir.
+3. Bir şeyi değiştirirseniz adın yanında **değişti** yazar. **Güncelle** değişikliği o kayda yazar.
+4. **⋯** düğmesiyle kaydı yeniden adlandırabilir ya da silebilirsiniz.
+
+Güncelle'ye basmadan programı kapatır ya da başka bir kayda geçerseniz program sorar. Şeridi taşımak değişiklik sayılmaz.
+
+## Genel sekmesi {#genel}
+
+| Ayar | Anlamı |
+|---|---|
 | Çeviri kalitesi | Dengeli: 8 GB ekran kartı. Yüksek: 12 GB ve üstü. Ekran kartı yok: yalnız işlemci, belirgin gecikme olur. |
-| Teknik terimler | **Ayarlar…** penceresindedir. Virgülle ayrılmış liste; hem doğru duyulmasını hem doğru yazılmasını sağlar. `Kreuzschiene=router` yazarsanız çeviride router kullanılır. |
+| Model dosyaları | **Dosyaları denetle** inmiş dosyaların sağlam olup olmadığına bakar; internet gerekmez. Bozuk ya da eksik dosya varsa **İndir** yalnız onu indirir. |
+| Teknik terimler | Virgülle ayrılmış liste; hem doğru duyulmasını hem doğru yazılmasını sağlar. `Kreuzschiene=router` yazarsanız çeviride router kullanılır. |
+| Masaüstü | Masaüstüne kısayol koyar; güncellemeden sonra kısayol yeni sürümü açar. |
 
 ## Altyazı şeridi {#serit}
 
-- Fareyle tutup taşıyın, kenarından boyutlandırın; yeri hatırlanır.
+- Fareyle tutup taşıyın, kenarından boyutlandırın; yeri hatırlanır. **Alta yerleştir** ve **Üste yerleştir** ekranın kenarına koyar.
 - **Ekranda göster** kapalıysa şerit çıkmaz; çeviri yalnız ana penceredeki metin kutusuna yazılır.
-- **Ayarlar…** penceresinde Türkçe altyazının ve orijinal metnin yazı tipi, boyu, kalınlığı ve rengi ayrı ayrı, orijinalin üstte mi altta mı duracağı, arka plan rengi ve opaklığı, kenar çizgisi, hizalama ve cümle sayısı ayarlanır. Değişiklik şeritte anında görünür; altyazı çalışmıyorken örnek metin gösterilir.
-- Arka plan opaklığı 0 ise yalnız yazı görünür. O zaman **Yazıya kenar çizgisi**ni açın, her zeminde okunur.
-- **Kilitle** açıkken fare şeridi görmez, tıklamalar alttaki pencereye geçer. Taşımak için **Ayarlar…** penceresinden kilidi kaldırın.
-- **Beyaz** kesin çeviri, **sarı** cümle bitmeden gösterilen ara çeviridir (renkler değiştirilebilir); cümle bitince düzelir. **Ara çeviriyi göster** kapalıysa her cümle bittikten sonra bir kez, beyaz yazılır. Ara çeviri NVIDIA ekran kartıyla çalışır.
+- Opaklık 0 ise yalnız yazı görünür. O zaman **Kenar çizgisi**ni açın, her zeminde okunur.
+- **Kilitle** açıkken fare şeridi görmez, tıklamalar alttaki pencereye geçer. Taşımak için Görünüm sekmesinden kilidi kaldırın.
+- **Ara çeviri** cümle bitmeden gösterilir (ilk ayarda sarı), cümle bitince kesin çeviriye döner. Kapalıysa her cümle bittikten sonra bir kez yazılır. Ara çeviri NVIDIA ekran kartıyla çalışır.
 - Sağ tık: görünüm ayarları, yazı boyu, orijinal metin, gizleme, durdurma.
 - Ekranınızı paylaşırsanız şerit de görünür; yalnız pencere paylaşırsanız görünmez.
 
+## Videoyu takip et {#takip}
+
+Görünüm sekmesindeki **Videoyu takip et** açıkken şerit, tarayıcıdaki videonun altına yerleşir, pencereyle birlikte taşınır; yazı da videonun genişliğine göre büyür ve küçülür. Ayarladığınız yazı boyu 1280 piksel genişliğindeki video içindir.
+
+- **Videonun hemen altında** ya da **Videonun içinde, altta** seçilebilir. Tam ekranda altta yer olmadığı için şerit videonun içine geçer.
+- Videonun yeri bulunamazsa şerit pencerenin altına yerleşir.
+- En öndeki tarayıcı ya da video programı izlenir. Ses kaynağı **Yalnız Firefox** gibi tek bir programsa yalnız onun penceresi izlenir.
+- Ekran görüntüsü alınmaz; yer Windows'un erişilebilirlik arayüzünden öğrenilir.
+- Kapatınca şerit elle koyduğunuz yere döner.
+
+## Klavye kısayolları {#kisayol}
+
+**Kısayollar** sekmesinde bir kutuya tıklayıp tuşlara basın (ör. Ctrl + Alt + S). Kısayollar başka bir programdayken de çalışır. **Sil** tuşu kutuyu boşaltır. "Başka bir program kullanıyor" yazarsa başka bir tuş seçin.
+
+## Stream Deck {#streamdeck}
+
+Elgato'nun Stream Deck programı (6.4 ya da yenisi) gerekir.
+
+1. **Kısayollar** sekmesinde **Stream Deck eklentisini kur**a basın.
+2. Açılan Stream Deck penceresinde kurulumu onaylayın.
+3. Stream Deck'te **Technoscope Live Subtitles** başlığındaki tuşları istediğiniz yere sürükleyin.
+
+> Stream Deck programında Türkçe olmadığı için tuşların listedeki adları İngilizce ya da Almancadır. Tuşların üzerindeki yazılar programın dilindedir.
+
+Yukarıdaki işlerin hepsi için birer tuş vardır. **Spoken Language** (konuşulan dil), **Subtitle Language** (altyazı dili) ve **Saved Settings** (kayıtlı ayar) tuşlarında hangisinin seçileceği tuşun ayarından belirlenir. Tuşlar o anki durumu gösterir. Program kapalıyken **Start / Stop** tuşu programı açar ve altyazıyı başlatır.
+
+Eklenti programla yalnız bu bilgisayarın içinde konuşur.
+
 ## Bilinmesi gerekenler {#sinirlar}
 
-- **Masaüstüne kısayol oluştur** düğmesi masaüstüne kısayol koyar; güncellemeden sonra kısayol yeni sürümü açar.
 - Mikrofon yalnız **Ses girişi** seçiliyken dinlenir.
 - Aynı anda birkaç kişi konuşursa tanıma bozulur. Kimin konuştuğu gösterilmez.
-- Türkçe konuşma tanınmaz; seçili dil İngilizce ya da Almanca olmalıdır.
+- Dil kendiliğinden algılanmaz; konuşulan dili siz seçersiniz.
 - Metin siz **Metni kaydet**'e basmadıkça diske yazılmaz. Toplantı kaydı tutmak için katılımcıların izni gerekebilir.
 
 ## Sorun giderme {#sorun}
@@ -64,8 +124,11 @@ Bütün dosyalar exe'nin yanındaki **Dosyalar** klasöründedir. Exe'yi ve bu k
 | "Bilgisayar yetişemiyor" | Daha hafif bir kalite seçin, ekran kartını kullanan başka programları kapatın. |
 | "Visual C++ paketi eksik" | Microsoft'un vc_redist.x64.exe paketini kurun. |
 | Altyazı geç geliyor | **Ara çeviriyi göster**i açın; çeviri cümle bitmeden görünür. Kapalıyken cümlenin bitmesi beklenir. |
-| Teknik kelimeler yanlış | O kelimeleri **Ayarlar…** penceresindeki Teknik terimler kutusuna ekleyin. |
+| Teknik kelimeler yanlış | O kelimeleri **Genel** sekmesindeki Teknik terimler kutusuna ekleyin. |
 | Çeviri anlamsız çıkıyor | **Konuşulan dil** yanlış seçili olabilir. |
+| Program başlamıyor, model hatası veriyor | **Genel** sekmesinde **Dosyaları denetle**ye basın. |
+| Şerit videonun altına gelmiyor | Tarayıcı penceresini öne getirip birkaç saniye bekleyin. Video bulunamazsa şerit pencerenin altında kalır; **Videoyu takip et**i kapatıp elle yerleştirebilirsiniz. |
+| Stream Deck tuşu gri | Program kapalı. **Start / Stop** tuşuna basın ya da programı açın. |
 | Yeni sürüm var mı? | Başlıktaki **Güncellemeleri denetle**ye basın. Program internete yalnız o zaman bakar. |
 
 ## Kullanılan açık kaynak bileşenler {#lisans}

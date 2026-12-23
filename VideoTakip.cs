@@ -49,6 +49,7 @@ namespace Technoscope
         delegate bool Gez(IntPtr h, IntPtr p);
         [DllImport("user32.dll")] static extern bool EnumWindows(Gez g, IntPtr p);
         [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+        [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, int ne);
         [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
         [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out Dort r);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
@@ -74,7 +75,7 @@ namespace Technoscope
             IntPtr bulunan = IntPtr.Zero; int ben = Process.GetCurrentProcess().Id; string yalniz = Program;
             EnumWindows((h, p) =>
             {
-                if (!IsWindowVisible(h) || IsIconic(h)) return true;
+                if (!IsWindowVisible(h) || IsIconic(h) || GetWindow(h, 4) != IntPtr.Zero) return true; // sahibi olan: açılır kutu, ipucu
                 int pid; GetWindowThreadProcessId(h, out pid); if (pid == ben) return true;
                 string ad; if (!adlar.TryGetValue(pid, out ad)) { try { using (var i = Process.GetProcessById(pid)) ad = i.ProcessName; } catch { ad = ""; } adlar[pid] = ad; }
                 if (yalniz != "" ? !string.Equals(ad, yalniz, StringComparison.OrdinalIgnoreCase) : !Bilinen.Contains(ad)) return true;
@@ -140,10 +141,18 @@ namespace Technoscope
                 var k = Kutu(e); if (!VideoBicimi(k)) continue;
                 var g = Rectangle.Intersect(k, pencere); if (g.Width < 200 || g.Height < 100) continue;
                 long alan = (long)k.Width * k.Height;
-                if (alan < enk && cubuklar.Any(c => c.Width * 5 >= k.Width * 2 && c.Bottom > k.Y + k.Height / 2 && Rectangle.Inflate(k, 4, 4).Contains(c))) { enk = alan; cubuklu = e; }
-                IUIAutomationElement ic; if (alan > enb && e.FindFirst(2, hepsi, out ic) == 0 && ic == null) { enb = alan; bosGrup = e; }
+                IUIAutomationElement ic;
+                if (alan < enk && (cubuklar.Any(c => c.Width * 5 >= k.Width * 2 && c.Bottom > k.Y + k.Height / 2 && Rectangle.Inflate(k, 4, 4).Contains(c))
+                    || (e.FindFirst(4, cubuk, out ic) == 0 && ic != null && Kutu(ic).IsEmpty))) { enk = alan; cubuklu = e; } // Firefox gizli denetimleri boyutsuz verir
+                if (alan > enb && IciBos(e)) { enb = alan; bosGrup = e; }
             }
             return cubuklu ?? bosGrup;
+        }
+        bool IciBos(IUIAutomationElement e)
+        {
+            IUIAutomationElementArray l; int n; if (e.FindAll(4, hepsi, out l) != 0 || l == null || l.GetLength(out n) != 0) return true;
+            for (int i = 0; i < n; i++) { IUIAutomationElement c; if (i > 40 || l.GetElement(i, out c) == 0 && c != null && !Kutu(c).IsEmpty && !50026.Equals(Ozellik(c, 30003))) return false; }
+            return true;
         }
         internal static bool VideoBicimi(Rectangle k) { return k.Width >= 240 && k.Height >= 130 && k.Width * 10 >= k.Height * 5 && k.Width * 10 <= k.Height * 27; }
 
@@ -208,7 +217,7 @@ namespace Technoscope
                 IUIAutomationElement kok; int hr = t.oto.ElementFromHandle(h, out kok); sb.AppendLine("kök 0x" + hr.ToString("X") + " " + Ozellik(kok, 30012) + " " + Ozellik(kok, 30005));
                 object c; hr = t.oto.CreatePropertyCondition(30016, true, out c); IUIAutomationElementArray l; int n = 0;
                 for (int d = 0; d < 3; d++) { hr = kok.FindAll(4, c, out l); if (l != null) l.GetLength(out n); sb.AppendLine("öğe 0x" + hr.ToString("X") + " " + n); if (d < 2) { Thread.Sleep(1500); continue; }
-                    for (int i = 0; i < Math.Min(n, 400); i++) { IUIAutomationElement e; l.GetElement(i, out e); var k = Kutu(e); if ((k.Width < 150 || k.Height < 80) && !50015.Equals(Ozellik(e, 30003))) continue; sb.AppendLine("  tür=" + Ozellik(e, 30003) + " yerel=" + Ozellik(e, 30004) + " id=" + Ozellik(e, 30011) + " sınıf=" + Ozellik(e, 30012) + " rol=" + Ozellik(e, 30101) + " ad=" + Ozellik(e, 30005) + " " + k); } }
+                    for (int i = 0; i < Math.Min(n, 400); i++) { IUIAutomationElement e; l.GetElement(i, out e); var k = Kutu(e); if ((k.Width < 150 || k.Height < 80) && !50015.Equals(Ozellik(e, 30003))) continue; sb.AppendLine("  tür=" + Ozellik(e, 30003) + " yerel=" + Ozellik(e, 30004) + " id=" + Ozellik(e, 30011) + " sınıf=" + Ozellik(e, 30012) + " rol=" + Ozellik(e, 30101) + " ad=" + Ozellik(e, 30005) + " " + k + (VideoBicimi(k) ? " BİÇİM boş=" + t.IciBos(e) : "")); } }
             }
             catch (Exception ex) { sb.AppendLine(ex.ToString()); }
             return sb.ToString();

@@ -1,4 +1,5 @@
 # Gerçek tarayıcılarda video yerinin bulunup bulunmadığı
+param([string]$yalniz = "")
 $ErrorActionPreference = "Continue"; New-Item -ItemType Directory -Force cikti | Out-Null
 $kok = (Get-Location).Path; $hata = 0
 $firefoxProfil = "$env:TEMP\ffp"; New-Item -ItemType Directory -Force $firefoxProfil | Out-Null
@@ -9,7 +10,7 @@ $t = @(
   @{ ad="firefox"; exe="C:\Program Files\Mozilla Firefox\firefox.exe"; a={ param($u) @("-no-remote","-profile",$firefoxProfil,"-width","900","-height","650",$u) } }
 )
 $sayfalar = foreach ($ad in "denetimli","denetimsiz","youtube") { @{ ad=$ad; u="file:///$($kok.Replace('\','/'))/test/video.html?$ad"; sart=$true } }
-foreach ($b in $t) { foreach ($s in $sayfalar) {
+foreach ($b in $t | Where-Object { $yalniz -eq "" -or $_.ad -eq $yalniz }) { foreach ($s in $sayfalar) {
   $arg = & $b.a $s.u; Start-Process $b.exe -ArgumentList $arg; Start-Sleep 7
   Start-Process ".\$env:EXE" -ArgumentList "--takip","takip.txt","5",$b.ad -Wait
   $r = Get-Content takip.txt; Write-Host "== $($b.ad) $($s.ad)"; $r | Write-Host

@@ -6,7 +6,7 @@ Windows 10 / 11 (64-bit) · by Kamil Özgen · Technoscope
 
 ## What does it do? {#ne}
 
-It listens to the sound your computer plays, recognises English or German speech and shows it as **Turkish subtitles** in a bar at the bottom of the screen. The source does not matter: Teams, Zoom, YouTube, a video file.
+It listens to the sound your computer plays, recognises the speech and shows it as **subtitles in the language you choose** in a bar on the screen. It is made mainly for English and German to Turkish; other languages can be chosen too. The source does not matter: Teams, Zoom, YouTube, a video file.
 
 **Recognition and translation run on this computer.** Sound and text are not sent anywhere. The internet is only needed to download the model files once. The program and the models are free.
 
@@ -15,8 +15,8 @@ It listens to the sound your computer plays, recognises English or German speech
 ## Quick start {#hizli}
 
 1. Put the exe in a folder with at least 10 GB of free space and run it.
-2. Choose the **Translation quality** and press **Download**. This is needed only once and resumes if interrupted.
-3. Press **Start subtitles**. Loading the models takes a moment, then the subtitle bar opens.
+2. In the **General** tab choose the **Translation quality** and press **Download**. This is needed only once and resumes if interrupted.
+3. In the **Subtitles** tab choose the audio source and the languages, then press **Start subtitles**. Loading the models takes a moment, then the subtitle bar opens.
 4. Open your meeting or video.
 
 > If Windows shows an "unknown publisher" warning: **More info → Run anyway**.
@@ -27,33 +27,91 @@ All files are in the **Dosyalar** folder next to the exe. Copy the exe and this 
 
 Ask your IT department before using it on a company computer.
 
-## Settings {#ayarlar}
+## Subtitles tab {#ayarlar}
 
 | Setting | Meaning |
 |---|---|
 | Audio output | The speaker / headset to listen to. The default setting follows when you plug in a headset. If Teams uses another output, choose that one. To listen to a single program, choose for example **Only Firefox**; if it is missing, play some sound in it first (Windows 10 2004 or later). |
 | Audio input | Microphone or line-in. The round button on the left chooses what is translated: either **Audio output** or **Audio input**, never both. |
-| Spoken language | Choose English or German to match the speech. You can change it while subtitles are running. With the wrong language the translation is garbled. |
+| Spoken language | The language of the speech. With the wrong language the translation is garbled. |
+| Subtitle language | The language the subtitles are written in. If it is the same as the spoken language, nothing is translated and the speech is written as it is. |
+
+The source and the languages can be changed while subtitles are running.
+
+### Other languages
+
+English, German and Turkish are always in the lists. For another language choose **Other languages…** and start typing; the list narrows with every letter. The last other language you chose stays in the list.
+
+Languages marked **untested** are known to the models but have not been tried with this program. They work, but check how good the result is.
+
+## Appearance tab {#gorunum}
+
+- **Translation**, **Preview** and **Original text** are set separately: show / hide, font, size, bold, colour, outline, alignment. The original can be above or below the translation.
+- Background, opacity, maximum sentences and clearing after silence apply to the whole bar.
+- The **Preset** buttons change colours and background with one click.
+- While this tab is open the bar shows sample text, and every change is visible at once.
+
+## Saving settings {#kayit}
+
+The program always opens with the last settings. To keep different settings for different jobs:
+
+1. Set everything up, press **Save…** at the top right and give it a name (e.g. Teams meeting).
+2. Choosing that name in the list later restores all settings.
+3. If you change something, **changed** appears next to the name. **Update** writes the change to that entry.
+4. The **⋯** button renames or deletes the entry.
+
+If you close the program or choose another entry without pressing Update, the program asks. Moving the bar does not count as a change.
+
+## General tab {#genel}
+
+| Setting | Meaning |
+|---|---|
 | Translation quality | Balanced: 8 GB graphics card. High: 12 GB or more. No graphics card: CPU only, with a noticeable delay. |
-| Technical terms | In the **Settings…** window. A comma-separated list; helps words to be both heard and written correctly. `Kreuzschiene=router` writes router in the translation. |
+| Model files | **Check files** tests whether the downloaded files are intact; no internet needed. If a file is damaged or missing, **Download** fetches only that one. |
+| Technical terms | A comma-separated list; helps words to be both heard and written correctly. `Kreuzschiene=router` writes router in the translation. |
+| Desktop | Puts a shortcut on the desktop; after an update it opens the new version. |
 
 ## Subtitle bar {#serit}
 
-- Drag it with the mouse, resize it at the edges; the position is remembered.
+- Drag it with the mouse, resize it at the edges; the position is remembered. **Move to bottom** and **Move to top** place it at the edge of the screen.
 - If **Show on screen** is off, the bar does not appear; the translation is only written to the text box in the main window.
-- **Settings…** sets the font, size, weight and colour separately for the Turkish subtitles and the original text, whether the original is above or below, background colour and opacity, outline, alignment and number of sentences. Changes show on the bar at once; sample text is used while subtitles are not running.
-- With background opacity 0 only the text is visible. Turn on **Text outline** then, so it stays readable on any background.
-- With **Lock** on, the mouse ignores the bar and clicks go to the window below. To move the bar, turn the lock off in **Settings…**.
-- **White** is the final translation, **yellow** is a preview shown before the sentence ends and corrected afterwards (the colours can be changed). With **Show preview** off, each sentence appears once, in white, after it has ended. The preview needs an NVIDIA graphics card.
+- With opacity 0 only the text is visible. Turn on **Outline** then, so it stays readable on any background.
+- With **Lock** on, the mouse ignores the bar and clicks go to the window below. To move the bar, turn the lock off in the Appearance tab.
+- The **preview** is shown before the sentence ends (yellow by default) and is replaced by the final translation. When off, each sentence appears once, after it has ended. The preview needs an NVIDIA graphics card.
 - Right-click: appearance settings, text size, original text, hide, stop.
 - The bar is visible if you share your screen, but not if you share a single window.
 
+## Follow the video {#takip}
+
+With **Follow the video** on (Appearance tab), the bar sits below the video in your browser and moves with the window; the text grows and shrinks with the width of the video. The text size you set applies to a video 1280 pixels wide.
+
+- Choose **Just below the video** or **Inside the video, at the bottom**. In full screen there is no room below, so the bar moves into the video.
+- If the video cannot be found, the bar sits at the bottom of the window.
+- The frontmost browser or video program is followed. If the audio source is a single program such as **Only Firefox**, only its window is followed.
+- No screenshots are taken; the position comes from the Windows accessibility interface.
+- When turned off, the bar returns to where you put it by hand.
+
+## Keyboard shortcuts {#kisayol}
+
+In the **Shortcuts** tab click a box and press the keys (e.g. Ctrl + Alt + S). Shortcuts also work while you are in another program. **Delete** clears the box. If it says "Used by another program", choose other keys.
+
+## Stream Deck {#streamdeck}
+
+Needs Elgato's Stream Deck software (6.4 or later).
+
+1. Press **Install the Stream Deck plugin** in the **Shortcuts** tab.
+2. Confirm the installation in the Stream Deck window that opens.
+3. In Stream Deck, drag the keys under **Technoscope Live Subtitles** to where you want them.
+
+There is a key for everything above. For **Spoken Language**, **Subtitle Language** and **Saved Settings** you choose in the key's settings which one it selects. The keys show the current state. If the program is closed, the **Start** key opens it and starts the subtitles.
+
+The plugin talks to the program only inside this computer.
+
 ## Good to know {#sinirlar}
 
-- **Create desktop shortcut** puts a shortcut on the desktop; after an update it opens the new version.
 - The microphone is only used while **Audio input** is selected.
 - Recognition suffers when several people talk at once. Speakers are not identified.
-- Turkish speech is not recognised; the spoken language must be English or German.
+- The language is not detected automatically; you choose the spoken language.
 - Nothing is written to disk unless you press **Save text**. Keeping a record of a meeting may need the participants' consent.
 
 ## Troubleshooting {#sorun}
@@ -64,8 +122,11 @@ Ask your IT department before using it on a company computer.
 | "The computer cannot keep up" | Choose a lighter quality and close other programs using the graphics card. |
 | "Visual C++ package is missing" | Install Microsoft's vc_redist.x64.exe. |
 | Subtitles come late | Turn on **Show preview**; the translation then appears before the sentence ends. When off, the program waits for the end of the sentence. |
-| Technical words are wrong | Add them to the Technical terms box under **Settings…**. |
+| Technical words are wrong | Add them to the Technical terms box in the **General** tab. |
 | Translation makes no sense | The wrong **Spoken language** may be selected. |
+| The program does not start subtitles, model error | Press **Check files** in the **General** tab. |
+| The bar does not go below the video | Bring the browser window to the front and wait a few seconds. If the video is not found, the bar stays at the bottom of the window; you can turn off **Follow the video** and place it by hand. |
+| A Stream Deck key is grey | The program is closed. Press the **Start** key or open the program. |
 | Is there a new version? | Click **Check for updates** at the top. The program only goes online then. |
 
 ## Open-source components {#lisans}
