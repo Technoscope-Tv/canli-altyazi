@@ -21,7 +21,7 @@ namespace Technoscope
     {
         public static readonly string[] Sabit = { "en", "de", "tr" };
         // Gerçek insan konuşmasıyla denenmiş diller; ötekilerin yanında "denenmedi" yazar
-        public static readonly HashSet<string> Denenen = new HashSet<string> { "en", "de", "tr" };
+        public static readonly HashSet<string> Denenen = new HashSet<string> { "en", "de", "tr", "fr", "es", "it", "pt", "nl", "pl", "ru" };
 
         static readonly DilBilgi[] hepsi = @"en|İngilizce|English|Englisch|English
 de|Almanca|German|Deutsch|Deutsch
