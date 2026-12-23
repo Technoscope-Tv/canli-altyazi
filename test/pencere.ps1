@@ -12,8 +12,7 @@ $c = Start-Process "C:\Program Files\Google\Chrome\Application\chrome.exe" -Pass
 Start-Sleep 5
 $p = Start-Process ".\$env:EXE" -PassThru; Start-Sleep 5; $p.Refresh()
 $ana = $p.MainWindowHandle; $r = New-Object W+R; [W]::GetWindowRect($p.MainWindowHandle,[ref]$r) | Out-Null; "pencere $($r.X),$($r.Y),$($r.X2),$($r.Y2)"
-Tikla ($r.X + 180) ($r.Y + 172)
-[W]::MoveWindow($ana, 640, 60, $r.X2 - $r.X, $r.Y2 - $r.Y, $true) | Out-Null; Start-Sleep 4; Resim "takip-1"
+[W]::MoveWindow($ana, 640, 60, $r.X2 - $r.X, $r.Y2 - $r.Y, $true) | Out-Null; Start-Sleep 1; Tikla 820 232; Start-Sleep 3; Resim "takip-1"
 "yanıt veriyor: $($p.Responding)"
 $c = Get-Process chrome | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
 [W]::MoveWindow($c.MainWindowHandle, 200, 100, 760, 640, $true) | Out-Null; Start-Sleep 2; Resim "takip-2"
