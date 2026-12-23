@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("İngilizce / Almanca konuşmayı internetsiz Türkçe altyazıya çevirir")]
-[assembly: AssemblyVersion("1.6.0.0")]
-[assembly: AssemblyFileVersion("1.6.0.0")]
+[assembly: AssemblyVersion("1.7.0.0")]
+[assembly: AssemblyFileVersion("1.7.0.0")]
 
 namespace Technoscope
 {
@@ -850,7 +850,7 @@ namespace Technoscope
         }
     }
 
-    class SesCihazi { public string Id, Ad; public bool Kapali; public override string ToString() { return Ad; } }
+    class SesCihazi { public string Id, Ad; public override string ToString() { return Ad; } }
 
     class SesYakalayici
     {
@@ -1034,33 +1034,6 @@ namespace Technoscope
     }
 
     // Çıkış ve giriş birlikte dinlenirken iki sesi toplar
-    class Karistirici
-    {
-        public Action<float[]> Veri;
-        readonly List<float>[] k = { new List<float>(), new List<float>() };
-        const int EnCok = 8000; // bir taraf 0,5 s geride kalırsa (cihaz çekildi, açılıyor) beklenmez
-
-        public void Ekle(int kaynak, float[] v)
-        {
-            float[] c;
-            lock (k)
-            {
-                k[kaynak].AddRange(v);
-                int a = k[0].Count, b = k[1].Count, n = Math.Max(Math.Min(a, b), Math.Max(a, b) - EnCok);
-                if (n <= 0) return;
-                c = new float[n];
-                foreach (var l in k)
-                {
-                    int m = Math.Min(n, l.Count);
-                    for (int i = 0; i < m; i++) c[i] += l[i];
-                    l.RemoveRange(0, m);
-                }
-                for (int i = 0; i < n; i++) c[i] = Math.Max(-1, Math.Min(1, c[i]));
-                Veri(c); // sıra bozulmasın diye kilit içinde
-            }
-        }
-    }
-
     // Herhangi bir hızdan 16 kHz'e, pencereli sinc süzgeçli
     class Ornekleyici
     {
@@ -1111,14 +1084,15 @@ namespace Technoscope
     }
 
     // ================= Konuşmayı parçalara bölme =================
-    class Parca { public float[] Ses; public bool Sonrasi; public DateTime Bitis; }  // Sonrasi: konuşma aralıksız sürüyor
+    class Parca { public float[] Ses; public bool Sonrasi; public DateTime Bitis; public int No, Soz; }  // Sonrasi: konuşma aralıksız sürüyor · No, Soz: parçanın kimliği ve sözün bittiği örnek
 
     // Sessizlikten böler; konuşma uzarsa en sessiz yerden keser. Müzik / gürültü ayıklaması tanıma motorundadır (Silero VAD).
     class Bolucu
     {
         public const int Kare = 480;                    // 30 ms
         public int SessizMs = 400, EnUzunMs = 10000, EnKisaMs = 240, OnMs = 300;
-        public Action<Parca> Bitti;
+        public const int DurakKare = 4;                 // 120 ms susunca parça bitmiş sayılıp önden tanınır
+        public Action<Parca> Bitti; public Action Durakladi;
         readonly List<float> acik = new List<float>();
         readonly List<float> guc = new List<float>();   // acik içindeki karelerin dB değeri
         readonly List<float> on = new List<float>();
@@ -1129,7 +1103,7 @@ namespace Technoscope
 
         public void Ekle(float[] v)
         {
-            var hazir = new List<Parca>();
+            var hazir = new List<Parca>(); bool durak;
             lock (kilit)
             {
                 artik.AddRange(v);
@@ -1137,8 +1111,10 @@ namespace Technoscope
                 var k = new float[Kare];
                 for (; i + Kare <= artik.Count; i += Kare) { artik.CopyTo(i, k, 0, Kare); KareIsle(k, hazir); }
                 artik.RemoveRange(0, i);
+                durak = konusma && sessiz >= DurakKare;
             }
             if (Bitti != null) foreach (var p in hazir) Bitti(p);
+            if (durak && Durakladi != null) Durakladi();
         }
 
         void KareIsle(float[] k, List<Parca> hazir)
@@ -1169,7 +1145,7 @@ namespace Technoscope
                 konusma = false; sesli = 0;
                 int at = Math.Max(0, sessiz * Kare - 200 * 16);
                 if ((acik.Count - sessiz * Kare) / 16 >= EnKisaMs + OnMs)
-                    hazir.Add(new Parca { Ses = acik.GetRange(0, acik.Count - at).ToArray(), Bitis = DateTime.UtcNow.AddMilliseconds(-sessiz * 30) });
+                    hazir.Add(new Parca { Ses = acik.GetRange(0, acik.Count - at).ToArray(), Bitis = DateTime.UtcNow.AddMilliseconds(-sessiz * 30), No = no, Soz = acik.Count - sessiz * Kare });
                 acik.Clear(); guc.Clear(); on.Clear(); no++;
             }
             else if (acik.Count / 16 >= EnUzunMs)
@@ -1185,7 +1161,10 @@ namespace Technoscope
 
         // Sürmekte olan konuşmanın kopyası (ara altyazı için)
         public float[] Acik() { int n; return Acik(out n); }
-        public float[] Acik(out int kimlik) { lock (kilit) { kimlik = no; return konusma ? acik.ToArray() : null; } }
+        public float[] Acik(out int kimlik) { int s; return Acik(out kimlik, out s); }
+        public float[] Acik(out int kimlik, out int susma) { lock (kilit) { kimlik = no; susma = sessiz; return konusma ? acik.ToArray() : null; } }
+        // Aynı yerden beri hâlâ susuluyor mu (parça yeni kapandıysa da evet)
+        public bool Susuyor(int kimlik, int soz) { lock (kilit) return konusma ? kimlik == no && soz == acik.Count - sessiz * Kare : kimlik == no - 1; }
 
         // Yazısı kesinleşen baş tarafı atar; parça bu arada kapandıysa dokunmaz
         public bool Kes(int n, int kimlik)
@@ -1523,16 +1502,20 @@ namespace Technoscope
     {
         public Tanima T; public Ceviri C;
         public volatile string KaynakDil = "auto"; // en, de (auto: yalnız --uctan testi; her seste dili de aradığı için yavaş)
-        public bool Ara = true;                // cümle bitmeden ara altyazı (ekran kartı varsa)
+        public bool Ara = true;                // konuşma sürerken de tanı (ekran kartı varsa)
+        public volatile bool AraGoster = true; // cümle bitmeden ara çeviri göster; kapalıyken yalnız biten cümleler yazılır
         public Action<Satir> Kesin; public Action<Satir> Gecici; public Action<string> Hata; public Action<double> Gecikme;
         public readonly Bolucu B = new Bolucu();
         readonly Queue<Parca> kuyruk = new Queue<Parca>(); readonly AutoResetEvent var_ = new AutoResetEvent(false);
         readonly List<Satir> gecmis = new List<Satir>();
         string bekleyen = "", bekleyenDil = "", sonDil = "en"; DateTime bekleyenZaman;
         int araUzunluk; float[] artan; string onceki = "", sonGecici = "", sonKaynak = ""; volatile bool dur, bitir; Thread is_;
+        Taninan onden; int ondenNo, ondenSoz = -1; // kısa duraklamada önden tanınan parça
         public int EnCokBekleyenSn = 45;
+        public double TanimaSn, CeviriSn; // son tanıma ve çeviri kaç saniye sürdü
+        public double CumlePayi = 0.7; // cümle sonundan sonra en az bu kadar ses gelmiş olmalı: Whisper kesilen sesin sonuna nokta uydurabilir
 
-        public Hat() { B.Bitti = p => { lock (kuyruk) kuyruk.Enqueue(p); var_.Set(); }; }
+        public Hat() { B.Bitti = p => { lock (kuyruk) kuyruk.Enqueue(p); var_.Set(); }; B.Durakladi = () => var_.Set(); }
         public double BekleyenSaniye { get { lock (kuyruk) return kuyruk.Sum(p => p.Ses.Length) / 16000.0; } }
         public void Baslat() { is_ = new Thread(Calis) { IsBackground = true, Name = "Hat" }; is_.Start(); }
         public void Durdur() { dur = true; var_.Set(); }
@@ -1569,15 +1552,18 @@ namespace Technoscope
 
         Taninan Coz(float[] ses)
         {
-            string d = KaynakDil; var t = T.Coz(ses, d);
+            var sa = Stopwatch.StartNew(); string d = KaynakDil; var t = T.Coz(ses, d);
             if (d == "auto" && t.DilKodu != "en" && t.DilKodu != "de" && t.DilKodu != "tr" && t.Metin != "") t = T.Coz(ses, sonDil); // kısa seste yanlış dil
+            TanimaSn = sa.Elapsed.TotalSeconds;
             return t;
         }
 
         void ParcaIsle(Parca p)
         {
             var ses = Birlestir(artan, p.Ses); artan = null;
-            var t = Coz(ses); onceki = "";
+            // Aynı ses duraklama başında tanındıysa yeniden tanınmaz: bekleme süresi boşa geçmez
+            var t = onden != null && !p.Sonrasi && p.No == ondenNo && p.Soz == ondenSoz ? onden : Coz(ses);
+            onden = null; onceki = "";
             // Konuşma aralıksız sürüyorsa yalnız biten cümleler yazılır; yarım cümlenin sesi sonraki parçayla birlikte yeniden tanınır.
             // Böylece kelime ya da cümle ortasından kesilen ses yanlış anlaşılmaz.
             if (p.Sonrasi && t.Metin != "")
@@ -1606,7 +1592,9 @@ namespace Technoscope
             if (yarim.Length > 260) { tam = hepsi; yarim = ""; }
             bekleyen = yarim; bekleyenDil = t.DilKodu; bekleyenZaman = DateTime.Now;
             if (tam != "") KesinYaz(tam, t.DilKodu, zaman);
-            if (yarim != "") GeciciYaz(yarim, t.DilKodu); else GeciciSil();
+            if (yarim == "") GeciciSil();
+            else if (AraGoster) GeciciYaz(yarim, t.DilKodu);
+            else if (B.SessizKare > 0) OndenCevir(yarim, t.DilKodu); // sessizlik sürerse çevirisi hazır olsun
         }
 
         static float[] Birlestir(float[] a, float[] b)
@@ -1636,42 +1624,64 @@ namespace Technoscope
         bool AraIsle()
         {
             if (!Ara) return false;
-            int no; var a = B.Acik(out no); var an = DateTime.UtcNow;
+            int no, sus; var a = B.Acik(out no, out sus); var an = DateTime.UtcNow;
             if (a == null) { araUzunluk = 0; onceki = ""; return false; }
             if (a.Length < araUzunluk) araUzunluk = 0;
-            if (a.Length < 1.1 * 16000 || a.Length - araUzunluk < 0.6 * 16000) return false;
+            // Konuşma duraklayınca (cümle bitmiş olabilir) parçanın kapanması beklenmeden tanınır ve çevrilir
+            int soz = a.Length - sus * Bolucu.Kare;
+            bool durak = sus >= Bolucu.DurakKare && soz >= (B.EnKisaMs + B.OnMs) * 16 && !(no == ondenNo && soz == ondenSoz);
+            if (!durak && (a.Length < 1.1 * 16000 || a.Length - araUzunluk < (AraGoster ? 0.6 : 0.4) * 16000)) return false;
             araUzunluk = a.Length;
             var ses = Birlestir(artan, a);
             var t = Coz(ses);
+            if (durak) { onden = t; ondenNo = no; ondenSoz = soz; }
             lock (kuyruk) if (kuyruk.Count > 0) return true; // kesin sonuç geldi, ara sonuca gerek yok
             if (t.Metin == "") { onceki = ""; return true; }
 
             // Biten cümle, konuşmanın susması beklenmeden kesinleşir. Üst üste iki tanımada aynı çıkması gerekir.
-            double sn; string tamam = t.SonCumle(ses.Length / 16000.0 - 1.2, out sn);
+            double sn; string tamam = t.SonCumle(ses.Length / 16000.0 - CumlePayi, out sn);
             bool ayni = tamam != null && onceki == tamam; onceki = tamam ?? "";
-            if (ayni)
+            if (ayni && !durak)
             {
                 int kes = KesimYeri(ses, (int)(sn * 16000)), eski = artan == null ? 0 : artan.Length;
                 if (kes < eski || B.Kes(kes - eski, no))
                 {
                     if (kes < eski) { var y = new float[eski - kes]; Array.Copy(artan, kes, y, 0, y.Length); artan = y; } else artan = null;
-                    onceki = ""; araUzunluk = 0;
+                    onceki = ""; araUzunluk = 0; onden = null; ondenSoz = -1;
                     MetinIsle(new Taninan { Metin = tamam, DilKodu = t.DilKodu }, ses.Length / 16000.0);
+                    // Ara çeviri açıkken bu cümle zaten ekrandaydı
+                    if (!AraGoster && Gecikme != null) Gecikme((DateTime.UtcNow - an).TotalSeconds + ses.Length / 16000.0 - sn);
                     return true;
                 }
             }
-            GeciciYaz(((bekleyenDil == t.DilKodu ? bekleyen : "") + " " + t.Metin).Trim(), t.DilKodu);
-            if (Gecikme != null) Gecikme((DateTime.UtcNow - an).TotalSeconds);
+            string hepsi = ((bekleyenDil == t.DilKodu ? bekleyen : "") + " " + t.Metin).Trim();
+            if (AraGoster)
+            {
+                GeciciYaz(hepsi, t.DilKodu);
+                if (Gecikme != null) Gecikme((DateTime.UtcNow - an).TotalSeconds);
+            }
+            else if (durak && B.Susuyor(no, soz))
+            {
+                string tam, yarim; MetinIsi.Ayir(hepsi, out tam, out yarim);
+                OndenCevir(tam != "" ? tam : yarim, t.DilKodu);
+            }
             return true;
         }
 
-        string Turkce(string s, string d) { return d == "tr" ? s : C.Cevir(s, gecmis); }
+        // Gösterilmeden hazırlanan çeviri; KesinYaz aynı metni bulursa hemen yazar
+        void OndenCevir(string s, string d) { if (s != sonKaynak) { sonGecici = Turkce(s, d); sonKaynak = s; } }
+
+        string Turkce(string s, string d)
+        {
+            if (d == "tr") return s;
+            var sa = Stopwatch.StartNew(); s = C.Cevir(s, gecmis); CeviriSn = sa.Elapsed.TotalSeconds; return s;
+        }
 
         void GeciciSil() { sonGecici = sonKaynak = ""; if (Gecici != null) Gecici(null); }
 
         void GeciciYaz(string s, string d)
         {
-            if (Gecici == null || s == sonKaynak) return; // yeni kelime yok: ekrandaki çeviri geçerli
+            if (!AraGoster || Gecici == null || s == sonKaynak) return; // yeni kelime yok: ekrandaki çeviri geçerli
             // Orijinal metin çeviriyi beklemeden görünür
             if (d != "tr") Gecici(new Satir { Zaman = DateTime.Now, Kaynak = s, Turkce = sonGecici, DilKodu = d });
             sonGecici = Turkce(s, d); sonKaynak = s;
@@ -1909,7 +1919,7 @@ namespace Technoscope
                 catch (Exception ex) { w.WriteLine("HATA " + ex); return 1; }
         }
 
-        // --uctan sonuc.txt kalite klasor [ara] ses1.wav ses2.wav ... : gerçek motorlarla uçtan uca deneme
+        // --uctan sonuc.txt kalite klasor [ara] ses1.wav ses2.wav ... : ("gizli": ara çeviri gösterilmez) gerçek motorlarla uçtan uca deneme
         static int UctanUca(string[] a)
         {
             var mo = new Motorlar();
@@ -1920,8 +1930,9 @@ namespace Technoscope
                     var s0 = Stopwatch.StartNew();
                     mo.Baslat(kalite, x => w.WriteLine(x), () => false);
                     w.WriteLine("Hazır: " + s0.Elapsed.TotalSeconds.ToString("0.0") + " s  cuda=" + mo.Cuda + " " + mo.Not);
-                    bool ara = a[4] == "ara"; int satir = 0; string hata = null;
-                    var h = new Hat { T = new Tanima { M = mo.Whisper, Terimler = MetinIsi.TanimaTerimleri(AnaForm.VarsayilanTerim) }, C = new Ceviri { M = mo.Llama, Terimler = AnaForm.VarsayilanTerim }, Ara = ara, EnCokBekleyenSn = 9999 };
+                    bool gizli = a[4] == "gizli", ara = gizli || a[4] == "ara"; int satir = 0; string hata = null;
+                    var h = new Hat { T = new Tanima { M = mo.Whisper, Terimler = MetinIsi.TanimaTerimleri(AnaForm.VarsayilanTerim) }, C = new Ceviri { M = mo.Llama, Terimler = AnaForm.VarsayilanTerim }, Ara = ara, AraGoster = !gizli, EnCokBekleyenSn = 9999 };
+                    h.Gecikme = x => w.WriteLine("   (" + x.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " s)");
                     h.Kesin = x => { satir++; w.WriteLine("[" + x.DilKodu + "] " + x.Kaynak + "\r\n  → " + x.Turkce); };
                     h.Gecici = x => { if (x != null && x.Turkce != "") w.WriteLine("   ~ " + x.Turkce); };
                     h.Hata = x => hata = x;
@@ -1964,11 +1975,6 @@ namespace Technoscope
                 var b24 = new byte[] { 0, 0, 0xC0 }; var m24 = new float[1]; SesYakalayici.Mono(b24, m24, 1, 24, false);
                 k(Math.Abs(m24[0] + 0.5f) < 1e-5, "24 bit PCM");
 
-                var kr = new List<float>(); var ka = new Karistirici { Veri = x => kr.AddRange(x) };
-                ka.Ekle(0, new[] { 0.1f, 0.2f, 0.3f }); ka.Ekle(1, new[] { 0.5f, 0.9f }); ka.Ekle(1, new[] { 0.1f });
-                k(kr.Count == 3 && Math.Abs(kr[0] - 0.6f) < 1e-5 && kr[1] == 1f && Math.Abs(kr[2] - 0.4f) < 1e-5, "Giriş + çıkış toplanır");
-                kr.Clear(); ka.Ekle(0, new float[20000]); k(kr.Count == 12000, "Bir taraf susarsa diğeri beklemez");
-
                 // Bölücü
                 var r = new Random(3); var pl = new List<Parca>(); var bo = new Bolucu { Bitti = p => pl.Add(p) };
                 Func<double, double, float[]> gurultu = (sn, g) => Enumerable.Range(0, (int)(sn * 16000)).Select(_ => (float)((r.NextDouble() - 0.5) * 2 * g)).ToArray();
@@ -1983,6 +1989,11 @@ namespace Technoscope
                 int kim, kim2; bo.Ekle(gurultu(3, 0.2)); int once_ = bo.Acik(out kim).Length;
                 k(bo.Kes(16000, kim) && bo.Acik(out kim2).Length == once_ - 16000 && !bo.Kes(16000, kim), "Kesinleşen cümlenin sesi bir kez atılır");
                 bo.Ekle(gurultu(1, 0.0005)); k(pl.Count == 1 && Math.Abs(pl[0].Ses.Length / 16000.0 - 2.5) < 0.3, "Kalan ses kaybolmaz");
+
+                pl.Clear(); int durak = 0, sus, kim3; bo.Durakladi = () => durak++;
+                bo.Ekle(gurultu(1.5, 0.2)); bo.Ekle(gurultu(0.21, 0.0005)); int soz = bo.Acik(out kim3, out sus).Length - sus * Bolucu.Kare;
+                k(durak > 0 && pl.Count == 0 && bo.Susuyor(kim3, soz), "Duraklama, parça kapanmadan bildirilir");
+                bo.Ekle(gurultu(0.5, 0.0005)); k(pl.Count == 1 && pl[0].No == kim3 && pl[0].Soz == soz && bo.Susuyor(kim3, soz), "Önden tanınan parça ile kapanan parça aynı");
 
                 // Metin
                 string tam, yarim;
@@ -2011,7 +2022,7 @@ namespace Technoscope
                 ProgramSesi.Kok(40, isl); k(true, "İşlem döngüsü takılmaz");
 
                 // Şeridin görünümü
-                var g1 = new Gorunum { YaziTipi = "Arial", OTipi = "Tahoma", Terim = "PTP, A=B", OPunto = 21, OKalin = true, OAlt = true, Kalin = true, Kontur = true, Sol = true, BosGizle = true, Kilit = true, Goster = false, Kaynak = true, Punto = 33, Opak = 0, Cumle = 2, Sure = 0, Yazi = Color.FromArgb(1, 2, 3), Ara = Color.Red, Orijinal = Color.Lime, Zemin = Color.Blue };
+                var g1 = new Gorunum { YaziTipi = "Arial", OTipi = "Tahoma", Terim = "PTP, A=B", OPunto = 21, OKalin = true, OAlt = true, Kalin = true, Kontur = true, Sol = true, BosGizle = true, Kilit = true, Goster = false, Kaynak = true, AraGoster = false, Punto = 33, Opak = 0, Cumle = 2, Sure = 0, Yazi = Color.FromArgb(1, 2, 3), Ara = Color.Red, Orijinal = Color.Lime, Zemin = Color.Blue };
                 var g2 = new Gorunum(); foreach (var x in g1.Satirlar()) { var q = x.Split(new[] { '|' }, 3); g2.Oku(q[1], q[2]); }
                 k(g1.Satirlar().SequenceEqual(g2.Satirlar()) && !g1.Satirlar().SequenceEqual(new Gorunum().Satirlar()), "Görünüm kaydedilip geri okunur");
                 var g3 = new Gorunum(); g3.Oku("punto", "40"); k(g3.OPunto == 24, "v1.1 ayarındaki yazı boyu oranı korunur");
@@ -2111,7 +2122,7 @@ namespace Technoscope
     class Gorunum
     {
         public string YaziTipi = "Segoe UI Semibold", OTipi = "Segoe UI"; public bool OKalin, OAlt; public int OPunto = 12; // O…: orijinal metin (OAlt: çevirinin altında)
-        public bool Kalin, Kontur, Sol, BosGizle, Kilit, Goster = true, Kaynak;
+        public bool Kalin, Kontur, Sol, BosGizle, Kilit, Goster = true, Kaynak, AraGoster = true;
         public int Punto = 20, Opak = 85, Cumle = 6, Sure = 12; // Opak: yalnız arka plan (0 = görünmez) · Sure: 0 = silinmez
         public string Terim = AnaForm.VarsayilanTerim;
         public Color Yazi = Color.White, Ara = Color.FromArgb(255, 225, 140), Orijinal = Color.FromArgb(150, 165, 185), Zemin = Color.FromArgb(10, 12, 16);
@@ -2128,7 +2139,7 @@ namespace Technoscope
         {
             return new[]
             {
-                "N|orijinal|" + (Kaynak ? 1 : 0), "N|punto|" + Punto, "N|opak|" + Opak, "N|goster|" + (Goster ? 1 : 0), "N|yazitipi|" + YaziTipi, "N|otipi|" + OTipi, "N|opunto|" + OPunto, "N|okalin|" + (OKalin ? 1 : 0), "N|oalt|" + (OAlt ? 1 : 0), "N|kalin|" + (Kalin ? 1 : 0),
+                "N|orijinal|" + (Kaynak ? 1 : 0), "N|aragoster|" + (AraGoster ? 1 : 0), "N|punto|" + Punto, "N|opak|" + Opak, "N|goster|" + (Goster ? 1 : 0), "N|yazitipi|" + YaziTipi, "N|otipi|" + OTipi, "N|opunto|" + OPunto, "N|okalin|" + (OKalin ? 1 : 0), "N|oalt|" + (OAlt ? 1 : 0), "N|kalin|" + (Kalin ? 1 : 0),
                 "N|kontur|" + (Kontur ? 1 : 0), "N|sol|" + (Sol ? 1 : 0), "N|bosgizle|" + (BosGizle ? 1 : 0), "N|kilit|" + (Kilit ? 1 : 0), "N|cumle|" + Cumle, "N|sure|" + Sure,
                 "N|renkyazi|" + R(Yazi), "N|renkara|" + R(Ara), "N|renkorijinal|" + R(Orijinal), "N|renkzemin|" + R(Zemin), "N|terim|" + Terim
             };
@@ -2138,6 +2149,7 @@ namespace Technoscope
         {
             switch (ad)
             {
+                case "aragoster": AraGoster = v == "1"; break;
                 case "orijinal": Kaynak = v == "1"; break;
                 case "punto": Punto = S(v, 10, 96); OPunto = Math.Max(8, Punto * 6 / 10); break; // v1.1 ayarında orijinalin boyu yoktu, oranı korunur
                 case "terim": Terim = v; break;
@@ -2219,6 +2231,7 @@ namespace Technoscope
             m.Items.Add(Dil.T("Yazıyı büyüt", "Larger text", "Größere Schrift"), null, (o, e) => { G.Buyut(2); Bildir(); });
             m.Items.Add(Dil.T("Yazıyı küçült", "Smaller text", "Kleinere Schrift"), null, (o, e) => { G.Buyut(-2); Bildir(); });
             m.Items.Add(Dil.T("Orijinal metni göster / gizle", "Show / hide original text", "Originaltext ein / aus"), null, (o, e) => { G.Kaynak = !G.Kaynak; Bildir(); });
+            m.Items.Add(Dil.T("Ara çeviriyi göster / gizle", "Show / hide preview", "Vorschau ein / aus"), null, (o, e) => { G.AraGoster = !G.AraGoster; Bildir(); });
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add(Dil.T("Şeridi gizle (ana pencereden geri açılır)", "Hide the bar (show it again in the main window)", "Leiste ausblenden (im Hauptfenster wieder einblenden)"), null, (o, e) => { if (Gizle != null) Gizle(); });
             m.Items.Add(Dil.T("Altyazıyı durdur", "Stop subtitles", "Untertitel stoppen"), null, (o, e) => { if (Kapatildi != null) Kapatildi(); });
@@ -2229,7 +2242,7 @@ namespace Technoscope
         protected override void Dispose(bool d) { if (d) t.Dispose(); base.Dispose(d); }
 
         void Bildir() { Yenile(); if (Degisti != null) Degisti(); }
-        public void AyarDegisti() { if (IsHandleCreated) UpdateStyles(); Yenile(); }
+        public void AyarDegisti() { if (!G.AraGoster) gecici = null; if (IsHandleCreated) UpdateStyles(); Yenile(); }
         public void KesinEkle(Satir s) { satirlar.Add(s); if (satirlar.Count > 6) satirlar.RemoveAt(0); gecici = null; sonHareket = DateTime.UtcNow; Yenile(); }
         public void GeciciKoy(Satir s) { if (gecici == null && s == null) return; gecici = s; sonHareket = DateTime.UtcNow; Yenile(); }
 
@@ -2318,7 +2331,7 @@ namespace Technoscope
         {
             var hepsi = new List<Satir>(satirlar); Satir ara = gecici; if (ara != null) hepsi.Add(ara);
             bool orn = ornek && hepsi.Count == 0;
-            if (orn) { hepsi.AddRange(AnaForm.DemoSatirlar().Skip(1)); ara = AnaForm.DemoAra(); hepsi.Add(ara); }
+            if (orn) { hepsi.AddRange(AnaForm.DemoSatirlar().Skip(1)); if (G.AraGoster) { ara = AnaForm.DemoAra(); hepsi.Add(ara); } }
             g.Clear(Color.Transparent);
             if (hepsi.Count == 0 && G.BosGizle) return;
             // Tamamen saydam piksel fareyi geçirir; kilitli değilken şerit tutulabilsin diye 1/255 bırakılır
@@ -2381,7 +2394,7 @@ namespace Technoscope
     {
         readonly Gorunum G; readonly Action degisti; bool yukleniyor;
         readonly ComboBox cmbTip, cmbOTip, cmbYer; readonly NumericUpDown nudPunto, nudOPunto, nudCumle, nudSure; readonly TrackBar kayOpak; readonly TextBox txtTerim; readonly Label lblOpak;
-        readonly CheckBox chkKalin, chkOKalin, chkKontur, chkSol, chkKaynak, chkBos, chkKilit; readonly Button[] renk = new Button[4];
+        readonly CheckBox chkKalin, chkOKalin, chkKontur, chkSol, chkKaynak, chkBos, chkKilit, chkAra; readonly Button[] renk = new Button[4];
 
         public GorunumForm(Gorunum g, Action degisti, Action<bool> yerlestir)
         {
@@ -2417,7 +2430,7 @@ namespace Technoscope
             Renk(0, X, y); Renk(2, X2, y);
             y += 34;
             Yaz(Dil.T("Ara çeviri rengi", "Preview colour", "Farbe der Vorschau"), y + 3);
-            Renk(1, X, y);
+            Renk(1, X, y); chkAra = Kutu(Dil.T("Ara çeviriyi göster", "Show preview", "Vorschau anzeigen"), X + 92, y + 2);
             y += 34;
             Yaz(Dil.T("Orijinal metnin yeri", "Original text position", "Position des Originals"), y + 3);
             cmbYer = new ComboBox { Location = new Point(X2, y), Size = new Size(200, 26), DropDownStyle = ComboBoxStyle.DropDownList };
@@ -2452,8 +2465,8 @@ namespace Technoscope
             txtTerim = new TextBox { Location = new Point(X, y), Size = new Size(430, 24) };
             txtTerim.TextChanged += (o, e) => Al();
             Controls.Add(txtTerim);
-            Controls.Add(new Label { Text = Dil.T("Doğru duyulup doğru yazılacak kelimeler. A=B: A'yı Türkçede B yaz.\nAltyazı yeniden başlatılınca geçerli olur.", "Words to be heard and written correctly. A=B: write A as B in Turkish.\nApplies the next time subtitles are started.", "Wörter, die richtig erkannt und geschrieben werden sollen. A=B: A als B schreiben.\nGilt ab dem nächsten Start der Untertitel."), Location = new Point(X, y + 28), Size = new Size(436, 38), ForeColor = Color.FromArgb(60, 70, 85) });
-            y += 76;
+            Controls.Add(new Label { Text = Dil.T("Doğru duyulup doğru yazılacak kelimeler. A=B: A'yı Türkçede B yaz.\nAltyazı yeniden başlatılınca geçerli olur.", "Words to be heard and written correctly. A=B: write A as B in Turkish.\nApplies the next time subtitles are started.", "Wörter, die richtig erkannt und geschrieben werden sollen. A=B: A als B schreiben.\nGilt ab dem nächsten Start der Untertitel."), Location = new Point(X, y + 28), Size = new Size(436, 56), ForeColor = Color.FromArgb(60, 70, 85) });
+            y += 92;
             Action<string, int, int, Action> dugme = (s, x, w, a) =>
             {
                 var b = new Button { Text = s, Location = new Point(x, y), Size = new Size(w, 28), FlatStyle = FlatStyle.System };
@@ -2505,7 +2518,7 @@ namespace Technoscope
             chkKalin.Checked = G.Kalin; nudPunto.Value = G.Punto; nudCumle.Value = G.Cumle; nudSure.Value = G.Sure;
             renk[0].BackColor = G.Yazi; renk[1].BackColor = G.Ara; renk[2].BackColor = G.Orijinal; renk[3].BackColor = G.Zemin;
             kayOpak.Value = G.Opak; lblOpak.Text = "% " + G.Opak;
-            chkKontur.Checked = G.Kontur; chkSol.Checked = G.Sol; chkKaynak.Checked = G.Kaynak; chkBos.Checked = G.BosGizle; chkKilit.Checked = G.Kilit;
+            chkKontur.Checked = G.Kontur; chkSol.Checked = G.Sol; chkKaynak.Checked = G.Kaynak; chkBos.Checked = G.BosGizle; chkKilit.Checked = G.Kilit; chkAra.Checked = renk[1].Enabled = G.AraGoster;
             yukleniyor = false;
         }
 
@@ -2516,7 +2529,7 @@ namespace Technoscope
             G.Terim = txtTerim.Text; G.YaziTipi = (string)cmbTip.SelectedItem; G.OTipi = (string)cmbOTip.SelectedItem; G.OPunto = (int)nudOPunto.Value; G.OKalin = chkOKalin.Checked; G.OAlt = cmbYer.SelectedIndex == 1; G.Kalin = chkKalin.Checked; G.Punto = (int)nudPunto.Value; G.Cumle = (int)nudCumle.Value; G.Sure = (int)nudSure.Value;
             G.Yazi = renk[0].BackColor; G.Ara = renk[1].BackColor; G.Orijinal = renk[2].BackColor; G.Zemin = renk[3].BackColor;
             G.Opak = kayOpak.Value; lblOpak.Text = "% " + G.Opak;
-            G.Kontur = chkKontur.Checked; G.Sol = chkSol.Checked; G.Kaynak = chkKaynak.Checked; G.BosGizle = chkBos.Checked; G.Kilit = chkKilit.Checked;
+            G.Kontur = chkKontur.Checked; G.Sol = chkSol.Checked; G.Kaynak = chkKaynak.Checked; G.BosGizle = chkBos.Checked; G.Kilit = chkKilit.Checked; G.AraGoster = chkAra.Checked;
             degisti();
         }
     }
@@ -2538,9 +2551,9 @@ namespace Technoscope
         const string GitHubAdres = "https://github.com/Technoscope-Tv/canli-altyazi";
         const string MailAdres = "info@technoscopetv.com";
 
-        ComboBox cmbCihaz, cmbGiris, cmbKaynak, cmbKalite;
+        ComboBox cmbCihaz, cmbGiris, cmbKaynak, cmbKalite; RadioButton rbCikis, rbGiris;
         Button btnBaslat, btnIndir, btnKaydet, btnTemizle;
-        CheckBox chkSerit, chkKaynak;
+        CheckBox chkSerit, chkKaynak, chkAra;
         TextBox txtMetin;
         Label lblDurum, lblDosya, lblAltDurum, lblGecikme;
         ProgressBar cubuk; readonly Panel[] seviye = new Panel[2];
@@ -2603,22 +2616,22 @@ namespace Technoscope
 
             Controls.Add(new Label
             {
-                Text = Dil.T("Bilgisayardan çıkan sesi (Teams, YouTube…) ve istenirse mikrofon / line-in girişini dinler. Ses ve metin dışarı çıkmaz.",
-                             "Listens to what your computer plays (Teams, YouTube…) and, if you like, a microphone / line-in. Nothing leaves this computer.",
-                             "Hört die Computerausgabe (Teams, YouTube…) und auf Wunsch Mikrofon / Line-in mit. Nichts verlässt diesen Computer."),
+                Text = Dil.T("Bilgisayardan çıkan sesi (Teams, YouTube…) ya da mikrofon / line-in girişini dinler. Ses ve metin dışarı çıkmaz.",
+                             "Listens to what your computer plays (Teams, YouTube…) or to a microphone / line-in. Nothing leaves this computer.",
+                             "Hört die Computerausgabe (Teams, YouTube…) oder Mikrofon / Line-in mit. Nichts verlässt diesen Computer."),
                 Location = new Point(16, 126), Size = new Size(948, 22), ForeColor = Color.FromArgb(60, 70, 85)
             });
 
             var p = new Panel { Location = new Point(12, 152), Size = new Size(956, 556), BorderStyle = BorderStyle.FixedSingle };
             Controls.Add(p);
             const int X = 190; int y = 12;
-            p.Controls.Add(Et(Dil.T("Ses çıkışı", "Audio output", "Audioausgabe"), 12, y + 3));
+            rbCikis = Secim(Dil.T("Ses çıkışı", "Audio output", "Audioausgabe"), y); p.Controls.Add(rbCikis);
             cmbCihaz = CihazListesi(p, X, y, 0);
             new ToolTip().SetToolTip(cmbCihaz, Dil.T("Bir hoparlör / kulaklık ya da tek bir program (ör. Firefox). Program listede yoksa önce o programda ses çalın.", "A speaker / headset or a single program (e.g. Firefox). If the program is missing, play some sound in it first.", "Ein Lautsprecher / Headset oder ein einzelnes Programm (z. B. Firefox). Fehlt es, dort zuerst Ton abspielen."));
             y += 34;
-            p.Controls.Add(Et(Dil.T("Ses girişi", "Audio input", "Audioeingang"), 12, y + 3));
+            rbGiris = Secim(Dil.T("Ses girişi", "Audio input", "Audioeingang"), y); p.Controls.Add(rbGiris);
             cmbGiris = CihazListesi(p, X, y, 1);
-            new ToolTip().SetToolTip(cmbGiris, Dil.T("Mikrofon ya da line-in. Çıkışla birlikte dinlenebilir.", "Microphone or line-in. Can be used together with the output.", "Mikrofon oder Line-in. Zusammen mit der Ausgabe nutzbar."));
+            new ToolTip().SetToolTip(cmbGiris, Dil.T("Mikrofon ya da line-in. Seçiliyken bilgisayarın sesi dinlenmez.", "Microphone or line-in. While selected, the computer's own sound is not used.", "Mikrofon oder Line-in. Wenn gewählt, wird der Computerton nicht verwendet."));
             y += 34;
             p.Controls.Add(Et(Dil.T("Konuşulan dil", "Spoken language", "Gesprochene Sprache"), 12, y + 3));
             cmbKaynak = new ComboBox { Location = new Point(X, y), Size = new Size(270, 26), DropDownStyle = ComboBoxStyle.DropDownList };
@@ -2651,9 +2664,13 @@ namespace Technoscope
             chkSerit.CheckedChanged += (o, e) => { if (yukleniyor) return; G.Goster = chkSerit.Checked; SeritGuncelle(); };
             new ToolTip().SetToolTip(chkSerit, Dil.T("Kapalıyken çeviri yalnız aşağıdaki metin kutusuna yazılır.", "When off, the translation only appears in the text box below.", "Wenn aus, erscheint die Übersetzung nur im Textfeld unten."));
             p.Controls.Add(chkSerit);
-            chkKaynak = new CheckBox { Text = Dil.T("Orijinal metni de göster", "Also show the original text", "Originaltext auch anzeigen"), Location = new Point(430, y + 2), AutoSize = true };
+            chkKaynak = new CheckBox { Text = Dil.T("Orijinal metni de göster", "Also show the original text", "Originaltext auch anzeigen"), Location = new Point(388, y + 2), AutoSize = true };
             chkKaynak.CheckedChanged += (o, e) => { if (yukleniyor) return; G.Kaynak = chkKaynak.Checked; GorunumDegisti(); };
             p.Controls.Add(chkKaynak);
+            chkAra = new CheckBox { Text = Dil.T("Ara çeviriyi göster", "Show preview", "Vorschau anzeigen"), Location = new Point(590, y + 2), AutoSize = true, Checked = true };
+            chkAra.CheckedChanged += (o, e) => { if (yukleniyor) return; G.AraGoster = chkAra.Checked; GorunumDegisti(); };
+            new ToolTip().SetToolTip(chkAra, Dil.T("Kapalıyken çeviri yalnız cümle bitince, bir kez yazılır.", "When off, the translation appears once, after the sentence has ended.", "Wenn aus, erscheint die Übersetzung einmal, nach dem Satzende."));
+            p.Controls.Add(chkAra);
             var btnGorunum = new Button { Text = Dil.T("Ayarlar…", "Settings…", "Einstellungen…"), Location = new Point(764, y - 1), Size = new Size(176, 28), FlatStyle = FlatStyle.System };
             btnGorunum.Click += (o, e) => GorunumAc();
             p.Controls.Add(btnGorunum);
@@ -2674,7 +2691,7 @@ namespace Technoscope
             btnTemizle = new Button { Text = Dil.T("Temizle", "Clear", "Leeren"), Location = new Point(150, y), Size = new Size(110, 28), FlatStyle = FlatStyle.System };
             btnTemizle.Click += (o, e) => { kayit.Clear(); txtMetin.Clear(); };
             p.Controls.Add(btnTemizle);
-            lblGecikme = new Label { Location = new Point(270, y + 3), Size = new Size(260, 22), ForeColor = Color.FromArgb(60, 70, 85) };
+            lblGecikme = new Label { Location = new Point(270, y + 3), Size = new Size(464, 22), ForeColor = Color.FromArgb(60, 70, 85) };
             p.Controls.Add(lblGecikme);
 
             var btnKisayol = new Button { Text = Dil.T("Masaüstüne kısayol oluştur", "Create desktop shortcut", "Desktop-Verknüpfung"), Location = new Point(742, y), Size = new Size(200, 28), FlatStyle = FlatStyle.System };
@@ -2689,7 +2706,7 @@ namespace Technoscope
             lblAltDurum = new Label { Location = new Point(16, 711), Size = new Size(948, 20), ForeColor = Color.FromArgb(60, 70, 85) };
             Controls.Add(lblAltDurum);
 
-            CihazlariYukle(0, ""); CihazlariYukle(1, "-"); cmbKaynak.SelectedIndex = 0; cmbKalite.SelectedIndex = Demo || Depo.Nvidia ? 0 : 2;
+            rbCikis.Checked = true; CihazlariYukle(0, ""); CihazlariYukle(1, ""); cmbKaynak.SelectedIndex = 0; cmbKalite.SelectedIndex = Demo || Depo.Nvidia ? 0 : 2;
             if (!Demo) { AyarlariYukle(); CihazlariYukle(0, kayitliCihaz); CihazlariYukle(1, kayitliGiris); }
             yukleniyor = false;
             BaslatYazisi();
@@ -2710,7 +2727,8 @@ namespace Technoscope
             bool d = calisiyor || basliyor;
             btnBaslat.Text = d ? Dil.T("■ Durdur", "■ Stop", "■ Stopp") : Dil.T("▶ Altyazıyı başlat", "▶ Start subtitles", "▶ Untertitel starten");
             btnBaslat.BackColor = d ? Tema.Kirmizi : Tema.Mavi;
-            foreach (Control c in new Control[] { cmbCihaz, cmbGiris, cmbKalite }) c.Enabled = !d && !indiriyor;
+            foreach (Control c in new Control[] { rbCikis, rbGiris, cmbKalite }) c.Enabled = !d && !indiriyor;
+            cmbCihaz.Enabled = rbCikis.Enabled && rbCikis.Checked; cmbGiris.Enabled = rbGiris.Enabled && rbGiris.Checked;
             btnIndir.Enabled = !d; btnBaslat.Enabled = !indiriyor;
         }
         string KonusulanDil { get { return cmbKaynak.SelectedIndex == 1 ? "de" : "en"; } }
@@ -2718,8 +2736,9 @@ namespace Technoscope
         void Ui(Action a) { try { if (!kapaniyor && IsHandleCreated) BeginInvoke((Action)(() => { if (!kapaniyor) a(); })); } catch { } }
 
         // ---- Ses cihazları ----
-        // Kayıtta: "" Windows varsayılanı, "-" kapalı, yoksa cihaz kimliği
-        string SeciliCihaz(int k) { var c = (k == 0 ? cmbCihaz : cmbGiris).SelectedItem as SesCihazi; return c == null ? "" : c.Kapali ? "-" : c.Id ?? ""; }
+        // Kayıtta: "" Windows varsayılanı, yoksa cihaz kimliği. Hep tek kaynak dinlenir: ya çıkış ya giriş
+        RadioButton Secim(string s, int y) { var r = new RadioButton { Text = s, Location = new Point(12, y + 2), AutoSize = true }; r.CheckedChanged += (o, e) => { if (!yukleniyor) BaslatYazisi(); }; return r; }
+        string SeciliCihaz(int k) { var c = (k == 0 ? cmbCihaz : cmbGiris).SelectedItem as SesCihazi; return c == null ? "" : c.Id ?? ""; }
 
         ComboBox CihazListesi(Panel p, int x, int y, int k)
         {
@@ -2739,15 +2758,11 @@ namespace Technoscope
         void CihazlariYukle(int k, string sec)
         {
             var c = k == 0 ? cmbCihaz : cmbGiris;
-            var kapali = new SesCihazi { Kapali = true, Ad = Dil.T("Kapalı", "Off", "Aus") };
             var vars = new SesCihazi { Ad = k == 0 ? Dil.T("Windows'un varsayılan çıkışı", "Windows default output", "Windows-Standardausgabe") : Dil.T("Windows'un varsayılan girişi", "Windows default input", "Windows-Standardeingang") };
             var l = new List<SesCihazi> { vars };
             if (!Demo && k == 0) l.AddRange(ProgramSesi.Liste(sec));
             if (!Demo) l.AddRange(SesYakalayici.Cihazlar(k == 1));
-            if (k == 1) l.Insert(0, kapali); else l.Add(kapali);
-            int i = l.FindIndex(x => sec == "-" ? x.Kapali : !x.Kapali && (x.Id ?? "") == sec);
-            // Kayıtlı cihaz şu an takılı değilse: çıkışta varsayılana dön, girişte kapat (istenmeden mikrofon açılmasın)
-            if (i < 0) i = 0;
+            int i = Math.Max(0, l.FindIndex(x => (x.Id ?? "") == sec)); // kayıtlı cihaz takılı değilse Windows varsayılanı
             c.Items.Clear(); c.Items.AddRange(l.ToArray()); c.SelectedIndex = i;
         }
 
@@ -2831,12 +2846,7 @@ namespace Technoscope
                 Durum(Dil.T("Önce model dosyalarını indirin (yukarıdaki İndir düğmesi).", "Download the model files first (Download button above).", "Bitte zuerst die Modelldateien herunterladen (Knopf oben)."), Tema.Kirmizi);
                 return;
             }
-            string[] cihaz = { SeciliCihaz(0), SeciliCihaz(1) };
-            if (cihaz[0] == "-" && cihaz[1] == "-")
-            {
-                Durum(Dil.T("Bir ses çıkışı ya da girişi seçin.", "Choose an audio output or input.", "Bitte eine Audioausgabe oder einen Eingang wählen."), Tema.Kirmizi);
-                return;
-            }
+            int kaynak = rbGiris.Checked ? 1 : 0; string cihaz = SeciliCihaz(kaynak);
             AyarlariKaydet();
             basliyor = true; iptal = false; motorNot = ""; sesHata[0] = sesHata[1] = null; BaslatYazisi();
             string terim = G.Terim;
@@ -2850,21 +2860,14 @@ namespace Technoscope
                     {
                         if (motorlar != m || !basliyor) { m.Durdur(); return; }
                         motorNot = m.Not;
-                        var h = hat = new Hat { KaynakDil = KonusulanDil, Ara = m.Cuda, T = new Tanima { M = m.Whisper, Terimler = MetinIsi.TanimaTerimleri(terim) }, C = new Ceviri { M = m.Llama, Terimler = terim } };
+                        var h = hat = new Hat { KaynakDil = KonusulanDil, Ara = m.Cuda, AraGoster = G.AraGoster, T = new Tanima { M = m.Whisper, Terimler = MetinIsi.TanimaTerimleri(terim) }, C = new Ceviri { M = m.Llama, Terimler = terim } };
                         h.Kesin = x => Ui(() => { if (hat == h) KesinGoster(x); });
                         h.Gecici = x => Ui(() => { if (hat == h && serit != null) serit.GeciciKoy(x); });
-                        h.Gecikme = x => Ui(() => { if (hat == h) lblGecikme.Text = Dil.T("Gecikme: ", "Delay: ", "Verzögerung: ") + x.ToString("0.0", Dil.Kultur) + " s"; });
+                        h.Gecikme = x => Ui(() => { if (hat == h) lblGecikme.Text = Dil.T("Gecikme: ", "Delay: ", "Verzögerung: ") + x.ToString("0.0", Dil.Kultur) + " s  ·  " + Dil.T("tanıma ", "recognition ", "Erkennung ") + h.TanimaSn.ToString("0.0", Dil.Kultur) + "  ·  " + Dil.T("çeviri ", "translation ", "Übersetzung ") + h.CeviriSn.ToString("0.0", Dil.Kultur); });
                         h.Hata = x => Ui(() => { if (hat == h) { Durdur(); Durum("✕ " + x, Tema.Kirmizi); } });
                         h.Baslat();
-                        bool ikisi = cihaz[0] != "-" && cihaz[1] != "-";
-                        var kar = new Karistirici { Veri = v => h.B.Ekle(v) };
-                        for (int i = 0; i < 2; i++)
-                        {
-                            int n = i; if (cihaz[n] == "-") continue;
-                            ses[n] = new SesYakalayici { Giris = n == 1, CihazId = cihaz[n] == "" ? null : cihaz[n], Hata = x => sesHata[n] = x };
-                            if (ikisi) ses[n].Veri = v => kar.Ekle(n, v); else ses[n].Veri = v => h.B.Ekle(v);
-                            ses[n].Baslat();
-                        }
+                        ses[kaynak] = new SesYakalayici { Giris = kaynak == 1, CihazId = cihaz == "" ? null : cihaz, Hata = x => sesHata[kaynak] = x, Veri = v => h.B.Ekle(v) };
+                        ses[kaynak].Baslat();
                         basliyor = false; calisiyor = true; BaslatYazisi();
                         SeritGuncelle();
                     });
@@ -2956,7 +2959,8 @@ namespace Technoscope
         // Ayar nereden değişirse değişsin (ana pencere, görünüm penceresi, sağ tık) hepsi aynı değeri göstersin
         void GorunumDegisti()
         {
-            bool y = yukleniyor; yukleniyor = true; chkKaynak.Checked = G.Kaynak; chkSerit.Checked = G.Goster; yukleniyor = y;
+            bool y = yukleniyor; yukleniyor = true; chkKaynak.Checked = G.Kaynak; chkSerit.Checked = G.Goster; chkAra.Checked = G.AraGoster; yukleniyor = y;
+            if (hat != null) hat.AraGoster = G.AraGoster;
             if (gorunumForm != null) gorunumForm.Yukle();
             if (serit != null) { seritYer = serit.Bounds; serit.AyarDegisti(); }
         }
@@ -2992,7 +2996,7 @@ namespace Technoscope
                 File.WriteAllLines(AyarDosyasi, new[]
                 {
                     "AYAR|dil|" + Dil.Kodlar[Dil.K], Tema.AyarSatiri(),
-                    "N|cihaz|" + SeciliCihaz(0), "N|giris|" + SeciliCihaz(1), "N|konusma|" + KonusulanDil, "N|kalite|" + cmbKalite.SelectedIndex,
+                    "N|cihaz|" + SeciliCihaz(0), "N|giris|" + SeciliCihaz(1), "N|dinle|" + (rbGiris.Checked ? "giris" : "cikis"), "N|konusma|" + KonusulanDil, "N|kalite|" + cmbKalite.SelectedIndex,
                     "N|serit|" + seritYer.X + "," + seritYer.Y + "," + seritYer.Width + "," + seritYer.Height
                 }.Concat(G.Satirlar()).ToArray(), Encoding.UTF8);
             }
@@ -3004,6 +3008,7 @@ namespace Technoscope
             try
             {
                 if (!File.Exists(AyarDosyasi)) return;
+                string dinle = null;
                 foreach (var s in File.ReadAllLines(AyarDosyasi, Encoding.UTF8))
                 {
                     var a = s.Split(new[] { '|' }, 3); if (a.Length < 3 || a[0] != "N") continue;
@@ -3012,6 +3017,7 @@ namespace Technoscope
                     {
                         if (a[1] == "cihaz") kayitliCihaz = v;
                         else if (a[1] == "giris") kayitliGiris = v;
+                        else if (a[1] == "dinle") dinle = v;
                         else if (a[1] == "kaynak") cmbKaynak.SelectedIndex = n == 2 ? 1 : 0; // v1.1: 0 otomatik, 1 İngilizce, 2 Almanca
                         else if (a[1] == "konusma") cmbKaynak.SelectedIndex = v == "de" ? 1 : 0;
                         else if (a[1] == "kalite") cmbKalite.SelectedIndex = n;
@@ -3020,6 +3026,8 @@ namespace Technoscope
                     }
                     catch { }
                 }
+                // v1.6 ve öncesi: "-" kapalı demekti; ikisi de açıksa çıkış dinlenir
+                rbGiris.Checked = dinle == null ? kayitliCihaz == "-" && kayitliGiris != "-" : dinle == "giris"; rbCikis.Checked = !rbGiris.Checked;
                 GorunumDegisti();
             }
             catch { }
@@ -3042,7 +3050,7 @@ namespace Technoscope
         void DemoDoldur()
         {
             calisiyor = true; BaslatYazisi();
-            foreach (Control c in new Control[] { cmbCihaz, cmbGiris, cmbKaynak, cmbKalite }) c.Enabled = true;
+            foreach (Control c in new Control[] { rbCikis, rbGiris, cmbCihaz, cmbKaynak, cmbKalite }) c.Enabled = true;
             lblDosya.Text = Dil.T("✓ Hazır · internet gerekmez", "✓ Ready · no internet needed", "✓ Bereit · kein Internet nötig");
             btnIndir.Text = Dil.T("Klasörü aç", "Open folder", "Ordner öffnen"); btnIndir.Enabled = true;
             chkKaynak.Checked = true; db[0] = -18;

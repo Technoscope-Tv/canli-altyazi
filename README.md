@@ -18,7 +18,7 @@ Bilgisayardan çıkan sesi dinler, konuşmayı tanır ve ekranda Türkçe altyaz
 
 - **İnternetsiz:** ses tanıma (Whisper) ve çeviri (Gemma 4) bu bilgisayarda çalışır; ses ve metin dışarı çıkmaz. Modeller bir kez indirilir.
 - **Ücretsiz:** abonelik, hesap ya da API anahtarı yok
-- **Ses seçimi:** çıkış (hoparlör, kulaklık, Dante…) ve giriş (mikrofon, line-in), ayrı ayrı ya da birlikte
+- **Ses seçimi:** çıkış (hoparlör, kulaklık, Dante…) ve giriş (mikrofon, line-in); aynı anda yalnız biri dinlenir
 - **Konuşulan dil:** İngilizce ya da Almanca, altyazı çalışırken de değiştirilebilir
 - **Altyazı şeridi:** her zaman üstte, taşınabilir, gizlenebilir; yazı tipi, renkler ve arka plan ayarlanabilir, istenirse orijinal metinle birlikte
 - **Teknik terim listesi**, metni kaydetme, **kullanım kılavuzu** (**?** ya da **F1**) · [Türkçe](kilavuz/tr.md)
@@ -32,7 +32,7 @@ Listens to what your computer plays, recognises the speech and shows Turkish sub
 
 - **Offline:** recognition (Whisper) and translation (Gemma 4) run on this computer; sound and text stay on it. The models are downloaded once.
 - **Free:** no subscription, account or API key
-- **Audio selection:** output (speaker, headset, Dante…) and input (microphone, line-in), separately or together
+- **Audio selection:** output (speaker, headset, Dante…) and input (microphone, line-in), one of them at a time
 - **Spoken language:** English or German, can be changed while running
 - **Subtitle bar:** always on top, movable, can be hidden; adjustable font, colours and background, optionally with the original text
 - **Technical term list**, save text, **user manual** (**?** or **F1**) · [English](kilavuz/en.md)
@@ -45,7 +45,7 @@ Hört mit, was der Computer abspielt, erkennt die Sprache und zeigt türkische U
 
 - **Offline:** Erkennung (Whisper) und Übersetzung (Gemma 4) laufen auf diesem Computer; Ton und Text bleiben dort. Die Modelle werden einmal geladen.
 - **Kostenlos:** kein Abo, kein Konto, kein API-Schlüssel
-- **Audioauswahl:** Ausgabe (Lautsprecher, Headset, Dante…) und Eingang (Mikrofon, Line-in), einzeln oder zusammen
+- **Audioauswahl:** Ausgabe (Lautsprecher, Headset, Dante…) und Eingang (Mikrofon, Line-in), jeweils eines davon
 - **Gesprochene Sprache:** Englisch oder Deutsch, auch im laufenden Betrieb umschaltbar
 - **Untertitelleiste:** immer im Vordergrund, verschiebbar, ausblendbar; Schrift, Farben und Hintergrund einstellbar, auf Wunsch mit Originaltext
 - **Fachbegriffsliste**, Text speichern, **Handbuch** (**?** oder **F1**) · [Deutsch](kilavuz/de.md)

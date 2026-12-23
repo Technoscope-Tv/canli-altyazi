@@ -32,7 +32,7 @@ Vor der Nutzung auf einem Firmenrechner bitte die IT fragen.
 | Einstellung | Bedeutung |
 |---|---|
 | Audioausgabe | Der Lautsprecher / das Headset, das mitgehört wird. Die Standardausgabe wechselt automatisch mit, wenn ein Headset angeschlossen wird. Nutzt Teams eine andere Ausgabe, diese wählen. Für ein einzelnes Programm z. B. **Nur Firefox** wählen; fehlt es, dort zuerst Ton abspielen (ab Windows 10 2004). |
-| Audioeingang | Mikrofon oder Line-in; anfangs aus. Zusammen mit der Ausgabe werden beide Signale gemischt. Um nur den Eingang zu hören, die Audioausgabe auf Aus stellen. |
+| Audioeingang | Mikrofon oder Line-in. Mit dem runden Knopf links wählen Sie, was übersetzt wird: entweder **Audioausgabe** oder **Audioeingang**, nie beides. |
 | Gesprochene Sprache | Passend zur Sprache Englisch oder Deutsch wählen; auch bei laufenden Untertiteln änderbar. Mit der falschen Sprache wird die Übersetzung unbrauchbar. |
 | Übersetzungsqualität | Ausgewogen: Grafikkarte mit 8 GB. Hoch: ab 12 GB. Ohne Grafikkarte: nur CPU, mit deutlicher Verzögerung. |
 | Fachbegriffe | Im Fenster **Einstellungen…**. Durch Kommas getrennte Liste; hilft beim Erkennen und beim Schreiben. `Kreuzschiene=router` schreibt router in der Übersetzung. |
@@ -44,14 +44,14 @@ Vor der Nutzung auf einem Firmenrechner bitte die IT fragen.
 - Unter **Einstellungen…** lassen sich Schriftart, Größe, Stärke und Farbe für türkische Untertitel und Originaltext getrennt, die Position des Originals (oben / unten), Hintergrundfarbe und -deckkraft, Kontur, Ausrichtung und Satzanzahl einstellen. Änderungen sind sofort sichtbar; ohne laufende Untertitel erscheint ein Beispieltext.
 - Bei Hintergrund-Deckkraft 0 ist nur der Text sichtbar. Dann **Textkontur** einschalten, damit er überall lesbar bleibt.
 - Ist **Sperren** an, ignoriert die Maus die Leiste und Klicks gehen an das Fenster darunter. Zum Verschieben die Sperre unter **Einstellungen…** aufheben.
-- **Weiß** ist die endgültige Übersetzung, **Gelb** eine Vorschau vor dem Satzende, die danach korrigiert wird (Farben änderbar). Die Vorschau braucht eine NVIDIA-Grafikkarte.
+- **Weiß** ist die endgültige Übersetzung, **Gelb** eine Vorschau vor dem Satzende, die danach korrigiert wird (Farben änderbar). Ist **Vorschau anzeigen** aus, erscheint jeder Satz einmal, in Weiß, nach seinem Ende. Die Vorschau braucht eine NVIDIA-Grafikkarte.
 - Rechtsklick: Darstellung, Schriftgröße, Originaltext, Ausblenden, Stopp.
 - Beim Teilen des ganzen Bildschirms ist die Leiste sichtbar, beim Teilen eines einzelnen Fensters nicht.
 
 ## Gut zu wissen {#sinirlar}
 
 - **Desktop-Verknüpfung** legt eine Verknüpfung an; nach einem Update öffnet sie die neue Version.
-- Das Mikrofon wird nur genutzt, wenn es unter **Audioeingang** gewählt ist. Zusammen mit der Ausgabe bitte ein Headset tragen; sonst gelangt der Lautsprecherton auch ins Mikrofon und die Erkennung leidet.
+- Das Mikrofon wird nur genutzt, solange **Audioeingang** gewählt ist.
 - Reden mehrere gleichzeitig, leidet die Erkennung. Sprecher werden nicht unterschieden.
 - Türkische Sprache wird nicht erkannt; die gesprochene Sprache muss Englisch oder Deutsch sein.
 - Ohne **Text speichern** wird nichts auf die Festplatte geschrieben. Für das Protokollieren einer Besprechung kann die Zustimmung der Teilnehmer nötig sein.
@@ -63,6 +63,7 @@ Vor der Nutzung auf einem Firmenrechner bitte die IT fragen.
 | Der Pegel bewegt sich nicht | Falsche Audioausgabe. Denselben Lautsprecher wie in den Teams-Audioeinstellungen wählen. |
 | „Der Computer kommt nicht nach“ | Eine leichtere Qualität wählen und andere Programme schließen, die die Grafikkarte nutzen. |
 | „Visual C++ fehlt“ | vc_redist.x64.exe von Microsoft installieren. |
+| Untertitel kommen spät | **Vorschau anzeigen** einschalten; dann erscheint die Übersetzung vor dem Satzende. Ausgeschaltet wartet das Programm auf das Satzende. |
 | Fachbegriffe sind falsch | Die Wörter unter **Einstellungen…** im Feld Fachbegriffe ergänzen. |
 | Übersetzung ergibt keinen Sinn | Vielleicht ist die falsche **Gesprochene Sprache** gewählt. |
 | Neue Version? | Oben auf **Nach Updates suchen** klicken. Nur dann geht das Programm ins Internet. |

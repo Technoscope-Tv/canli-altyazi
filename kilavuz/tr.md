@@ -32,7 +32,7 @@ Bütün dosyalar exe'nin yanındaki **Dosyalar** klasöründedir. Exe'yi ve bu k
 | Ayar | Anlamı |
 |---|---|
 | Ses çıkışı | Dinlenecek hoparlör / kulaklık. Varsayılanda kalırsa kulaklık takıldığında kendiliğinden geçer. Teams başka bir çıkış kullanıyorsa onu seçin. Tek bir programı dinlemek için listeden örneğin **Yalnız Firefox**u seçin; program listede yoksa önce o programda ses çalın (Windows 10 2004 ve sonrası). |
-| Ses girişi | Mikrofon ya da line-in; başta kapalıdır. Çıkışla birlikte açılırsa iki ses toplanır. Yalnız girişi dinlemek için ses çıkışını Kapalı yapın. |
+| Ses girişi | Mikrofon ya da line-in. Neyin çevrileceğini soldaki yuvarlakla seçersiniz: ya **Ses çıkışı** ya **Ses girişi**. İkisi birden dinlenmez. |
 | Konuşulan dil | Konuşma İngilizceyse İngilizce, Almancaysa Almanca seçin. Altyazı çalışırken de değiştirebilirsiniz. Yanlış dil seçiliyse çeviri bozuk çıkar. |
 | Çeviri kalitesi | Dengeli: 8 GB ekran kartı. Yüksek: 12 GB ve üstü. Ekran kartı yok: yalnız işlemci, belirgin gecikme olur. |
 | Teknik terimler | **Ayarlar…** penceresindedir. Virgülle ayrılmış liste; hem doğru duyulmasını hem doğru yazılmasını sağlar. `Kreuzschiene=router` yazarsanız çeviride router kullanılır. |
@@ -44,14 +44,14 @@ Bütün dosyalar exe'nin yanındaki **Dosyalar** klasöründedir. Exe'yi ve bu k
 - **Ayarlar…** penceresinde Türkçe altyazının ve orijinal metnin yazı tipi, boyu, kalınlığı ve rengi ayrı ayrı, orijinalin üstte mi altta mı duracağı, arka plan rengi ve opaklığı, kenar çizgisi, hizalama ve cümle sayısı ayarlanır. Değişiklik şeritte anında görünür; altyazı çalışmıyorken örnek metin gösterilir.
 - Arka plan opaklığı 0 ise yalnız yazı görünür. O zaman **Yazıya kenar çizgisi**ni açın, her zeminde okunur.
 - **Kilitle** açıkken fare şeridi görmez, tıklamalar alttaki pencereye geçer. Taşımak için **Ayarlar…** penceresinden kilidi kaldırın.
-- **Beyaz** kesin çeviri, **sarı** cümle bitmeden gösterilen ara çeviridir (renkler değiştirilebilir); cümle bitince düzelir. Ara çeviri NVIDIA ekran kartıyla çalışır.
+- **Beyaz** kesin çeviri, **sarı** cümle bitmeden gösterilen ara çeviridir (renkler değiştirilebilir); cümle bitince düzelir. **Ara çeviriyi göster** kapalıysa her cümle bittikten sonra bir kez, beyaz yazılır. Ara çeviri NVIDIA ekran kartıyla çalışır.
 - Sağ tık: görünüm ayarları, yazı boyu, orijinal metin, gizleme, durdurma.
 - Ekranınızı paylaşırsanız şerit de görünür; yalnız pencere paylaşırsanız görünmez.
 
 ## Bilinmesi gerekenler {#sinirlar}
 
 - **Masaüstüne kısayol oluştur** düğmesi masaüstüne kısayol koyar; güncellemeden sonra kısayol yeni sürümü açar.
-- Mikrofon yalnız **Ses girişi**nden seçerseniz dinlenir. Çıkışla birlikte kullanırken kulaklık takın; yoksa hoparlörün sesi mikrofona da girer ve tanıma bozulur.
+- Mikrofon yalnız **Ses girişi** seçiliyken dinlenir.
 - Aynı anda birkaç kişi konuşursa tanıma bozulur. Kimin konuştuğu gösterilmez.
 - Türkçe konuşma tanınmaz; seçili dil İngilizce ya da Almanca olmalıdır.
 - Metin siz **Metni kaydet**'e basmadıkça diske yazılmaz. Toplantı kaydı tutmak için katılımcıların izni gerekebilir.
@@ -63,6 +63,7 @@ Bütün dosyalar exe'nin yanındaki **Dosyalar** klasöründedir. Exe'yi ve bu k
 | Seviye çubuğu oynamıyor | Yanlış ses çıkışı seçili. Teams'in ses ayarındaki hoparlörle aynısını seçin. |
 | "Bilgisayar yetişemiyor" | Daha hafif bir kalite seçin, ekran kartını kullanan başka programları kapatın. |
 | "Visual C++ paketi eksik" | Microsoft'un vc_redist.x64.exe paketini kurun. |
+| Altyazı geç geliyor | **Ara çeviriyi göster**i açın; çeviri cümle bitmeden görünür. Kapalıyken cümlenin bitmesi beklenir. |
 | Teknik kelimeler yanlış | O kelimeleri **Ayarlar…** penceresindeki Teknik terimler kutusuna ekleyin. |
 | Çeviri anlamsız çıkıyor | **Konuşulan dil** yanlış seçili olabilir. |
 | Yeni sürüm var mı? | Başlıktaki **Güncellemeleri denetle**ye basın. Program internete yalnız o zaman bakar. |
