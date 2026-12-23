@@ -57,7 +57,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force ekran | Out-Null
           foreach ($d in "tr","en","de") { foreach ($t in "acik","koyu") {
-            $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","ekran\altyazi-$d-$t.png",$d,$t,"ekran\serit.png" -Wait -PassThru
+            $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","ekran\altyazi-$d-$t.png",$d,$t,"ekran\serit.png","ekran\ayarlar-$d-$t.png" -Wait -PassThru
             "altyazi-$d-$t.png: $($p.ExitCode)"
           } }
       - name: Ekran görüntülerini repoya kaydet

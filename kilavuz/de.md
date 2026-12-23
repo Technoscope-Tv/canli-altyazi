@@ -50,6 +50,7 @@ Vor der Nutzung auf einem Firmenrechner bitte die IT fragen.
 
 ## Gut zu wissen {#sinirlar}
 
+- **Desktop-Verknüpfung** legt eine Verknüpfung an; nach einem Update öffnet sie die neue Version.
 - Das Mikrofon wird nur genutzt, wenn es unter **Audioeingang** gewählt ist. Zusammen mit der Ausgabe bitte ein Headset tragen; sonst gelangt der Lautsprecherton auch ins Mikrofon und die Erkennung leidet.
 - Reden mehrere gleichzeitig, leidet die Erkennung. Sprecher werden nicht unterschieden.
 - Türkische Sprache wird nicht erkannt; die gesprochene Sprache muss Englisch oder Deutsch sein.

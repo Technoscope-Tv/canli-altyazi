@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("İngilizce / Almanca konuşmayı internetsiz Türkçe altyazıya çevirir")]
-[assembly: AssemblyVersion("1.5.0.0")]
-[assembly: AssemblyFileVersion("1.5.0.0")]
+[assembly: AssemblyVersion("1.6.0.0")]
+[assembly: AssemblyFileVersion("1.6.0.0")]
 
 namespace Technoscope
 {
@@ -360,7 +360,7 @@ namespace Technoscope
 
         // Güncellemeden sonra masaüstündeki kısayollar yeni exe'yi göstersin (vMix panelindekiyle aynı).
         // Hedefi eski exe olan ya da aynı klasörde artık olmayan eski bir sürümü gösteren kısayollar çevrilir.
-        static void KisayollariDuzelt(string eski, string yeni)
+        internal static void KisayollariDuzelt(string eski, string yeni, string yalniz = null)
         {
             try
             {
@@ -381,7 +381,7 @@ namespace Technoscope
                 object kabuk = Activator.CreateInstance(t);
                 try
                 {
-                    foreach (var d in new[] { Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory) })
+                    foreach (var d in yalniz != null ? new[] { yalniz } : new[] { Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory) })
                     {
                         if (string.IsNullOrEmpty(d) || !Directory.Exists(d)) continue;
                         foreach (var dosya in Directory.GetFiles(d, "*.lnk"))
@@ -410,6 +410,34 @@ namespace Technoscope
                 finally { try { Marshal.ReleaseComObject(kabuk); } catch { } }
             }
             catch { }
+        }
+
+        // Masaüstü kısayolu; varsa yeni exe'ye çevrilir (ikincisi açılmaz).
+        // Adında "ı" yok: WScript.Shell, Windows'un ANSI kod sayfasında olmayan harfli dosyayı (ör. Almanca Windows) kaydedemiyor.
+        internal const string KisayolAdi = "Technoscope Canli Altyazi";
+        public static string MasaustuKisayolu(string klasor = null)
+        {
+            var t = Type.GetTypeFromProgID("WScript.Shell");
+            if (t == null) throw new Exception("WScript.Shell");
+            string exe = Path.GetFullPath(Application.ExecutablePath);
+            string yol = Path.Combine(klasor ?? Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), KisayolAdi + ".lnk");
+            object kabuk = Activator.CreateInstance(t), k = null;
+            try
+            {
+                k = t.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, kabuk, new object[] { yol });
+                var kt = k.GetType();
+                kt.InvokeMember("TargetPath", BindingFlags.SetProperty, null, k, new object[] { exe });
+                kt.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, k, new object[] { Path.GetDirectoryName(exe) });
+                kt.InvokeMember("IconLocation", BindingFlags.SetProperty, null, k, new object[] { exe + ",0" });
+                kt.InvokeMember("Description", BindingFlags.SetProperty, null, k, new object[] { KisayolAdi });
+                kt.InvokeMember("Save", BindingFlags.InvokeMethod, null, k, null);
+            }
+            finally
+            {
+                if (k != null) try { Marshal.ReleaseComObject(k); } catch { }
+                try { Marshal.ReleaseComObject(kabuk); } catch { }
+            }
+            return yol;
         }
 
         static HttpWebRequest Istek(string adres, int sure)
@@ -2011,6 +2039,15 @@ namespace Technoscope
                 {
                     using (var s = new AltyaziForm(new Gorunum { Opak = 50 }) { Bounds = new Rectangle(0, 0, 600, 120) })
                     { s.Show(); s.KesinEkle(AnaForm.DemoSatirlar()[0]); Application.DoEvents(); k(s.Saydam, "Şerit pencereye saydam aktarılır"); }
+                    string kl = Path.Combine(Path.GetTempPath(), "technoscope-kisayol-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(kl);
+                    try
+                    {
+                        string lnk = Guncelleme.MasaustuKisayolu(kl), exe = Path.GetFullPath(Application.ExecutablePath), yeniExe = Path.Combine(kl, "Technoscope_Canli_Altyazi_v99.9.exe");
+                        Func<string> hedef = () => { var t2 = Type.GetTypeFromProgID("WScript.Shell"); var o3 = t2.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, Activator.CreateInstance(t2), new object[] { lnk }); return (string)o3.GetType().InvokeMember("TargetPath", BindingFlags.GetProperty, null, o3, null); };
+                        k(File.Exists(lnk) && string.Equals(hedef(), exe, StringComparison.OrdinalIgnoreCase), "Masaüstü kısayolu programı gösterir");
+                        Guncelleme.KisayollariDuzelt(exe, yeniExe, kl); k(string.Equals(hedef(), Path.GetFullPath(yeniExe), StringComparison.OrdinalIgnoreCase), "Güncellemeden sonra kısayol yeni sürümü gösterir");
+                    }
+                    finally { Directory.Delete(kl, true); }
                     string ps = "";
                     var is2 = new Thread(() => { try { var c = ProgramSesi.Ac(Process.GetCurrentProcess().Id); var f = ProgramSesi.Bicim(); ps = "Initialize 0x" + c.Initialize(0, unchecked((int)0x80060000), 2000000, 0, f, IntPtr.Zero).ToString("X8"); } catch (Exception ex) { ps = ex.Message; } });
                     is2.SetApartmentState(ApartmentState.MTA); is2.Start(); is2.Join(10000); sb.AppendLine("BİLGİ tek program sesi: " + ps);
@@ -2640,6 +2677,15 @@ namespace Technoscope
             lblGecikme = new Label { Location = new Point(270, y + 3), Size = new Size(260, 22), ForeColor = Color.FromArgb(60, 70, 85) };
             p.Controls.Add(lblGecikme);
 
+            var btnKisayol = new Button { Text = Dil.T("Masaüstüne kısayol oluştur", "Create desktop shortcut", "Desktop-Verknüpfung"), Location = new Point(742, y), Size = new Size(200, 28), FlatStyle = FlatStyle.System };
+            new ToolTip().SetToolTip(btnKisayol, Dil.T("Güncellemeden sonra kısayol kendiliğinden yeni sürümü açar.", "After an update the shortcut opens the new version by itself.", "Nach einem Update öffnet die Verknüpfung von selbst die neue Version."));
+            btnKisayol.Click += (o, e) =>
+            {
+                try { Guncelleme.MasaustuKisayolu(); lblAltDurum.Text = Dil.T("Masaüstüne kısayol kondu: ", "Shortcut placed on the desktop: ", "Verknüpfung auf dem Desktop angelegt: ") + Guncelleme.KisayolAdi; }
+                catch (Exception ex) { lblAltDurum.Text = Dil.T("Kısayol oluşturulamadı: ", "Could not create the shortcut: ", "Verknüpfung konnte nicht angelegt werden: ") + ex.Message; }
+            };
+            p.Controls.Add(btnKisayol);
+
             lblAltDurum = new Label { Location = new Point(16, 711), Size = new Size(948, 20), ForeColor = Color.FromArgb(60, 70, 85) };
             Controls.Add(lblAltDurum);
 
@@ -2859,7 +2905,7 @@ namespace Technoscope
             if (sh != null) Durum("✕ " + Dil.T("Ses alınamıyor: ", "Cannot capture audio: ", "Kein Audiosignal: ") + sh, Tema.Kirmizi);
             else if (b > 12) Durum(Dil.T("Bilgisayar yetişemiyor, altyazı geriden geliyor", "The computer cannot keep up, subtitles are lagging", "Der Computer kommt nicht nach, Untertitel hinken hinterher"), Tema.Kirmizi);
             else Durum(Dil.T("✓ Dinleniyor", "✓ Listening", "✓ Hört mit"), Tema.Yesil);
-            lblAltDurum.Text = motorNot;
+            if (motorNot != "") lblAltDurum.Text = motorNot;
         }
 
         // Şerit, altyazı çalışırken (istenirse) ve görünüm penceresi açıkken durur

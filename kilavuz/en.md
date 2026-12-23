@@ -50,6 +50,7 @@ Ask your IT department before using it on a company computer.
 
 ## Good to know {#sinirlar}
 
+- **Create desktop shortcut** puts a shortcut on the desktop; after an update it opens the new version.
 - The microphone is only used if you choose it under **Audio input**. Wear a headset when using it together with the output; otherwise the speaker sound enters the microphone too and recognition suffers.
 - Recognition suffers when several people talk at once. Speakers are not identified.
 - Turkish speech is not recognised; the spoken language must be English or German.

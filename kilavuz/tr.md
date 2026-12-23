@@ -50,6 +50,7 @@ Bütün dosyalar exe'nin yanındaki **Dosyalar** klasöründedir. Exe'yi ve bu k
 
 ## Bilinmesi gerekenler {#sinirlar}
 
+- **Masaüstüne kısayol oluştur** düğmesi masaüstüne kısayol koyar; güncellemeden sonra kısayol yeni sürümü açar.
 - Mikrofon yalnız **Ses girişi**nden seçerseniz dinlenir. Çıkışla birlikte kullanırken kulaklık takın; yoksa hoparlörün sesi mikrofona da girer ve tanıma bozulur.
 - Aynı anda birkaç kişi konuşursa tanıma bozulur. Kimin konuştuğu gösterilmez.
 - Türkçe konuşma tanınmaz; seçili dil İngilizce ya da Almanca olmalıdır.
