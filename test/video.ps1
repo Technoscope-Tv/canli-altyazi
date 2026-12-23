@@ -1,0 +1,21 @@
+# Gerçek tarayıcılarda video yerinin bulunup bulunmadığı
+$ErrorActionPreference = "Continue"; New-Item -ItemType Directory -Force cikti | Out-Null
+$kok = (Get-Location).Path; $hata = 0
+$firefoxProfil = "$env:TEMP\ffp"; New-Item -ItemType Directory -Force $firefoxProfil | Out-Null
+'user_pref("browser.aboutwelcome.enabled",false);user_pref("datareporting.policy.dataSubmissionEnabled",false);user_pref("browser.shell.checkDefaultBrowser",false);user_pref("termsofuse.bypassNotification",true);' | Out-File -Encoding ascii "$firefoxProfil\user.js"
+$t = @(
+  @{ ad="chrome"; exe="C:\Program Files\Google\Chrome\Application\chrome.exe"; a={ param($u) @("--user-data-dir=$env:TEMP\crp","--no-first-run","--no-default-browser-check","--window-position=60,40","--window-size=900,650",$u) } },
+  @{ ad="msedge"; exe="C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"; a={ param($u) @("--user-data-dir=$env:TEMP\edp","--no-first-run","--no-default-browser-check","--window-position=60,40","--window-size=900,650",$u) } },
+  @{ ad="firefox"; exe="C:\Program Files\Mozilla Firefox\firefox.exe"; a={ param($u) @("-no-remote","-profile",$firefoxProfil,"-width","900","-height","650",$u) } }
+)
+$sayfalar = @( @{ ad="yalin"; u="file:///$($kok.Replace('\','/'))/test/video.html"; sart=$true }, @{ ad="youtube"; u="https://www.youtube.com/watch?v=jNQXAC9IVRw"; sart=$false } )
+foreach ($b in $t) { foreach ($s in $sayfalar) {
+  $arg = & $b.a $s.u; Start-Process $b.exe -ArgumentList $arg; Start-Sleep 9
+  Start-Process ".\$env:EXE" -ArgumentList "--takip","takip.txt","7",$b.ad -Wait
+  $r = Get-Content takip.txt; Write-Host "== $($b.ad) $($s.ad)"; $r | Write-Host
+  Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+  $e = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $m = New-Object Drawing.Bitmap $e.Width,$e.Height; [Drawing.Graphics]::FromImage($m).CopyFromScreen(0,0,0,0,$m.Size); $m.Save("$kok\cikti\$($b.ad)-$($s.ad).png")
+  if ($s.sart -and -not ($r | Where-Object { $_ -match "^video \d+,\d+,(6[34]\d),3[56]\d" })) { Write-Host "HATA video bulunamadı"; $hata = 1 }
+  Get-Process $b.ad -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1
+} }
+if ($hata) { throw "Video takibi başarısız" }

@@ -1,0 +1,7 @@
+{
+  "name": "technoscope-canli-altyazi-streamdeck",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "uret": "node uret.js && streamdeck pack com.technoscope.canlialtyazi.sdPlugin --output . --force" },
+  "devDependencies": { "@elgato/cli": "1.10.8", "esbuild": "0.28.2", "ws": "^8.18.0" }
+}

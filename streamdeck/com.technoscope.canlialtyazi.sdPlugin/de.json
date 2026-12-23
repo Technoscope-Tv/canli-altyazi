@@ -1,0 +1,65 @@
+{
+  "Name": "Technoscope Live-Untertitel",
+  "Category": "Technoscope Live-Untertitel",
+  "Description": "Steuert Technoscope Canlı Altyazı (Live-Untertitel): Start, Sprachen, gespeicherte Einstellungen, Leiste.",
+  "com.technoscope.canlialtyazi.baslat": {
+    "Name": "Start / Stopp",
+    "Tooltip": "Startet oder stoppt die Untertitel. Öffnet das Programm, falls es geschlossen ist."
+  },
+  "com.technoscope.canlialtyazi.kayit": {
+    "Name": "Gespeicherte Einstellungen",
+    "Tooltip": "Stellt im Programm gespeicherte Einstellungen wieder her."
+  },
+  "com.technoscope.canlialtyazi.dil": {
+    "Name": "Gesprochene Sprache",
+    "Tooltip": "Wählt die gesprochene Sprache oder schaltet durch die kurze Liste."
+  },
+  "com.technoscope.canlialtyazi.hedef": {
+    "Name": "Untertitelsprache",
+    "Tooltip": "Wählt die Untertitelsprache oder schaltet durch die kurze Liste."
+  },
+  "com.technoscope.canlialtyazi.serit": {
+    "Name": "Leiste ein / aus",
+    "Tooltip": "Blendet die Untertitelleiste ein oder aus."
+  },
+  "com.technoscope.canlialtyazi.ara": {
+    "Name": "Vorschau",
+    "Tooltip": "Schaltet die Vorschau vor dem Satzende ein oder aus."
+  },
+  "com.technoscope.canlialtyazi.orijinal": {
+    "Name": "Originaltext",
+    "Tooltip": "Blendet den Originaltext ein oder aus."
+  },
+  "com.technoscope.canlialtyazi.kaynak": {
+    "Name": "Ausgabe / Eingang",
+    "Tooltip": "Wechselt zwischen Audioausgabe und Audioeingang."
+  },
+  "com.technoscope.canlialtyazi.buyut": {
+    "Name": "Größere Schrift",
+    "Tooltip": "Vergrößert die Untertitel."
+  },
+  "com.technoscope.canlialtyazi.kucult": {
+    "Name": "Kleinere Schrift",
+    "Tooltip": "Verkleinert die Untertitel."
+  },
+  "com.technoscope.canlialtyazi.alt": {
+    "Name": "Nach unten",
+    "Tooltip": "Setzt die Leiste an den unteren Bildschirmrand."
+  },
+  "com.technoscope.canlialtyazi.ust": {
+    "Name": "Nach oben",
+    "Tooltip": "Setzt die Leiste an den oberen Bildschirmrand."
+  },
+  "com.technoscope.canlialtyazi.takip": {
+    "Name": "Video folgen",
+    "Tooltip": "Die Leiste folgt dem Video im Browser oder Player."
+  },
+  "com.technoscope.canlialtyazi.kilit": {
+    "Name": "Leiste sperren",
+    "Tooltip": "Klicks gehen durch die Leiste hindurch."
+  },
+  "com.technoscope.canlialtyazi.temizle": {
+    "Name": "Untertitel löschen",
+    "Tooltip": "Löscht die Untertitel auf dem Bildschirm."
+  }
+}

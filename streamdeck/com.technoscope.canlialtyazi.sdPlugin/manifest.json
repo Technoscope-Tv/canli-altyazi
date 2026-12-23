@@ -1,0 +1,271 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Name": "Technoscope Live Subtitles",
+  "UUID": "com.technoscope.canlialtyazi",
+  "Version": "2.0.0.0",
+  "Author": "Kamil Özgen · Technoscope",
+  "Description": "Controls Technoscope Canlı Altyazı (Live Subtitles): start, languages, saved settings, subtitle bar.",
+  "Category": "Technoscope Live Subtitles",
+  "CategoryIcon": "imgs/grup",
+  "Icon": "imgs/eklenti",
+  "CodePath": "bin/eklenti.js",
+  "SDKVersion": 2,
+  "URL": "https://github.com/Technoscope-Tv/canli-altyazi",
+  "Software": {
+    "MinimumVersion": "6.4"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "20"
+  },
+  "Actions": [
+    {
+      "Name": "Start / Stop",
+      "UUID": "com.technoscope.canlialtyazi.baslat",
+      "Icon": "imgs/baslat",
+      "Tooltip": "Starts or stops the subtitles. Opens the program if it is closed.",
+      "States": [
+        {
+          "Image": "imgs/baslat-tus",
+          "TitleAlignment": "top"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true
+    },
+    {
+      "Name": "Saved Settings",
+      "UUID": "com.technoscope.canlialtyazi.kayit",
+      "Icon": "imgs/kayit",
+      "Tooltip": "Restores one of the settings you saved in the program.",
+      "States": [
+        {
+          "Image": "imgs/kayit-tus",
+          "TitleAlignment": "top"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true,
+      "PropertyInspectorPath": "ui/secim.html"
+    },
+    {
+      "Name": "Spoken Language",
+      "UUID": "com.technoscope.canlialtyazi.dil",
+      "Icon": "imgs/dil",
+      "Tooltip": "Chooses the spoken language, or steps through your short list.",
+      "States": [
+        {
+          "Image": "imgs/dil-tus",
+          "TitleAlignment": "top"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true,
+      "PropertyInspectorPath": "ui/secim.html"
+    },
+    {
+      "Name": "Subtitle Language",
+      "UUID": "com.technoscope.canlialtyazi.hedef",
+      "Icon": "imgs/hedef",
+      "Tooltip": "Chooses the subtitle language, or steps through your short list.",
+      "States": [
+        {
+          "Image": "imgs/hedef-tus",
+          "TitleAlignment": "top"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true,
+      "PropertyInspectorPath": "ui/secim.html"
+    },
+    {
+      "Name": "Show / Hide Bar",
+      "UUID": "com.technoscope.canlialtyazi.serit",
+      "Icon": "imgs/serit",
+      "Tooltip": "Shows or hides the subtitle bar.",
+      "States": [
+        {
+          "Image": "imgs/serit-tus",
+          "TitleAlignment": "top"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true
+    },
+    {
+      "Name": "Preview",
+      "UUID": "com.technoscope.canlialtyazi.ara",
+      "Icon": "imgs/ara",
+      "Tooltip": "Turns the preview before the end of a sentence on or off.",
+      "States": [
+        {
+          "Image": "imgs/ara-tus",
+          "TitleAlignment": "top"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true
+    },
+    {
+      "Name": "Original Text",
+      "UUID": "com.technoscope.canlialtyazi.orijinal",
+      "Icon": "imgs/orijinal",
+      "Tooltip": "Shows or hides the original text.",
+      "States": [
+        {
+          "Image": "imgs/orijinal-tus",
+          "TitleAlignment": "top"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true
+    },
+    {
+      "Name": "Output / Input",
+      "UUID": "com.technoscope.canlialtyazi.kaynak",
+      "Icon": "imgs/kaynak",
+      "Tooltip": "Switches between audio output and audio input.",
+      "States": [
+        {
+          "Image": "imgs/kaynak-tus",
+          "TitleAlignment": "top"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true
+    },
+    {
+      "Name": "Larger Text",
+      "UUID": "com.technoscope.canlialtyazi.buyut",
+      "Icon": "imgs/buyut",
+      "Tooltip": "Makes the subtitles larger.",
+      "States": [
+        {
+          "Image": "imgs/buyut-tus",
+          "TitleAlignment": "top"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true
+    },
+    {
+      "Name": "Smaller Text",
+      "UUID": "com.technoscope.canlialtyazi.kucult",
+      "Icon": "imgs/kucult",
+      "Tooltip": "Makes the subtitles smaller.",
+      "States": [
+        {
+          "Image": "imgs/kucult-tus",
+          "TitleAlignment": "top"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true
+    },
+    {
+      "Name": "Move to Bottom",
+      "UUID": "com.technoscope.canlialtyazi.alt",
+      "Icon": "imgs/alt",
+      "Tooltip": "Moves the bar to the bottom of the screen.",
+      "States": [
+        {
+          "Image": "imgs/alt-tus",
+          "TitleAlignment": "top"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true
+    },
+    {
+      "Name": "Move to Top",
+      "UUID": "com.technoscope.canlialtyazi.ust",
+      "Icon": "imgs/ust",
+      "Tooltip": "Moves the bar to the top of the screen.",
+      "States": [
+        {
+          "Image": "imgs/ust-tus",
+          "TitleAlignment": "top"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true
+    },
+    {
+      "Name": "Follow Video",
+      "UUID": "com.technoscope.canlialtyazi.takip",
+      "Icon": "imgs/takip",
+      "Tooltip": "Makes the bar follow the video in the browser or player.",
+      "States": [
+        {
+          "Image": "imgs/takip-tus",
+          "TitleAlignment": "top"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true
+    },
+    {
+      "Name": "Lock Bar",
+      "UUID": "com.technoscope.canlialtyazi.kilit",
+      "Icon": "imgs/kilit",
+      "Tooltip": "Lets clicks pass through the bar.",
+      "States": [
+        {
+          "Image": "imgs/kilit-tus",
+          "TitleAlignment": "top"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true
+    },
+    {
+      "Name": "Clear Subtitles",
+      "UUID": "com.technoscope.canlialtyazi.temizle",
+      "Icon": "imgs/temizle",
+      "Tooltip": "Clears the subtitles on the screen.",
+      "States": [
+        {
+          "Image": "imgs/temizle-tus",
+          "TitleAlignment": "top"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true
+    }
+  ]
+}
