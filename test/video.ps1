@@ -13,6 +13,7 @@ foreach ($b in $t) { foreach ($s in $sayfalar) {
   $arg = & $b.a $s.u; Start-Process $b.exe -ArgumentList $arg; Start-Sleep 9
   Start-Process ".\$env:EXE" -ArgumentList "--takip","takip.txt","7",$b.ad -Wait
   $r = Get-Content takip.txt; Write-Host "== $($b.ad) $($s.ad)"; $r | Write-Host
+  Start-Process ".\$env:EXE" -ArgumentList "--takip-dok","dok.txt",$b.ad -Wait; Get-Content dok.txt -Encoding utf8 | Write-Host
   Add-Type -AssemblyName System.Windows.Forms,System.Drawing
   $e = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $m = New-Object Drawing.Bitmap $e.Width,$e.Height; [Drawing.Graphics]::FromImage($m).CopyFromScreen(0,0,0,0,$m.Size); $m.Save("$kok\cikti\$($b.ad)-$($s.ad).png")
   if ($s.sart -and -not ($r | Where-Object { $_ -match "^video \d+,\d+,(6[34]\d),3[56]\d" })) { Write-Host "HATA video bulunamadı"; $hata = 1 }

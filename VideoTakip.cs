@@ -175,6 +175,22 @@ namespace Technoscope
         // 1280 piksel genişlikte yazılar ayardaki boyunda
         internal static float Olcek(int genislik) { return Math.Max(0.45f, Math.Min(2f, genislik / 1280f)); }
 
+        // Deneme için: pencerenin erişilebilirlik ağacı
+        internal static string Dok(string program)
+        {
+            var sb = new StringBuilder(); var t = new VideoTakip { Program = program };
+            try
+            {
+                t.Hazirla(); var h = t.PencereBul(); sb.AppendLine("koşul " + t.kosullar.Count + " pencere " + h + " " + Alan(h));
+                IUIAutomationElement kok; int hr = t.oto.ElementFromHandle(h, out kok); sb.AppendLine("kök 0x" + hr.ToString("X") + " " + Ozellik(kok, 30012) + " " + Ozellik(kok, 30005));
+                object c; hr = t.oto.CreatePropertyCondition(30016, true, out c); IUIAutomationElementArray l; int n = 0;
+                for (int d = 0; d < 3; d++) { hr = kok.FindAll(4, c, out l); if (l != null) l.GetLength(out n); sb.AppendLine("öğe 0x" + hr.ToString("X") + " " + n); if (d < 2) { Thread.Sleep(1500); continue; }
+                    for (int i = 0; i < Math.Min(n, 400); i++) { IUIAutomationElement e; l.GetElement(i, out e); var k = Kutu(e); if (k.Width < 150 || k.Height < 80) continue; sb.AppendLine("  tür=" + Ozellik(e, 30003) + " yerel=" + Ozellik(e, 30004) + " id=" + Ozellik(e, 30011) + " sınıf=" + Ozellik(e, 30012) + " rol=" + Ozellik(e, 30101) + " ad=" + Ozellik(e, 30005) + " " + k); } }
+            }
+            catch (Exception ex) { sb.AppendLine(ex.ToString()); }
+            return sb.ToString();
+        }
+
         // Deneme için: pencerede bulunan alan (--takip)
         internal static string Dene(int sn, string program)
         {

@@ -2,7 +2,9 @@
 name: Dene
 on:
   push:
-    branches: ['**', '!main']
+    branches: ['**', '!main', '!deneme-cikti']
+permissions:
+  contents: write
 jobs:
   dene:
     runs-on: windows-latest
@@ -39,6 +41,7 @@ jobs:
         shell: pwsh
         run: ./test/video.ps1
       - name: Stream Deck eklentisi
+        if: always()
         shell: pwsh
         run: |
           Push-Location streamdeck; npm ci --silent; Pop-Location
@@ -59,3 +62,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: deneme, path: cikti }
+      - name: Görüntüleri deneme-cikti dalına koy
+        if: always()
+        shell: pwsh
+        run: |
+          cd cikti; git init -q -b deneme-cikti; git config user.name technoscope-bot; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A; git commit -qm "Deneme görüntüleri"; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" deneme-cikti
