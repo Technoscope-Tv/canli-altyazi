@@ -31,8 +31,9 @@ namespace Technoscope
                 b.FlatAppearance.BorderSize = 0; b.Click += (o, e) => SekmeAc(k); Controls.Add(b);
             }
             KayitSatiriniKur();
-            Activated += (o, e) => { onde = true; SeritGuncelle(); };
-            Deactivate += (o, e) => { onde = false; SeritGuncelle(); };
+            // Şerit açılırken de gelebilir; o yüzden iş bitince, pencerenin o anki durumuna göre işlenir
+            Action odak = () => { if (kapaniyor || !IsHandleCreated) return; BeginInvoke((Action)(() => { onde = ActiveForm == this; SeritGuncelle(); })); };
+            Activated += (o, e) => odak(); Deactivate += (o, e) => odak();
         }
 
         void SekmeyeKoy(int i, Control c) { c.Location = Point.Empty; c.Size = new Size(954, SekmeBoy - 2); sekme[i].Controls.Add(c); }

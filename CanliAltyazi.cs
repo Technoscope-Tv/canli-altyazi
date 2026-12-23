@@ -3010,9 +3010,15 @@ namespace Technoscope
 
         // Şerit, altyazı çalışırken (istenirse) ve pencere öndeyken Görünüm sekmesi açıksa durur
         bool Ornekte { get { return !Demo && acikSekme == 1 && (onde || gorunum.Soruyor); } }
+        bool seritIsi;
         void SeritGuncelle()
         {
             if (kapaniyor) return;
+            if (seritIsi) { if (IsHandleCreated) BeginInvoke((Action)SeritGuncelle); return; } // şerit açılırken / kapanırken yeniden girilmesin
+            seritIsi = true; try { SeritDurumu(); } finally { seritIsi = false; }
+        }
+        void SeritDurumu()
+        {
             bool gerek = calisiyor && G.Goster || Ornekte;
             if (gerek && serit == null) SeritAc();
             else if (!gerek && serit != null) SeritKapat();
