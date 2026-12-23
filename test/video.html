@@ -1,1 +1,7 @@
-<!DOCTYPE html><meta charset="utf-8"><title>Video deneme</title><body style="margin:0"><h3>Deneme</h3><video width="640" height="360" controls style="background:#246;display:block;margin-left:50px"></video><p>Alt yazı</p>
+<!DOCTYPE html><meta charset="utf-8"><title>Video deneme</title>
+<body style="margin:0"><nav><a href="#">Bir</a> <a href="#">İki</a></nav><div id="yer" style="margin:20px 0 20px 50px;width:640px;height:360px"></div><p>Videonun altındaki yazı</p><p>İkinci yazı</p>
+<script>
+// denetimli: tarayıcının kendi düğmeleri; denetimsiz: yalnız video; youtube: YouTube oynatıcısının adları
+var t = location.search.slice(1), v = '<video src="video.webm" muted loop autoplay style="width:640px;height:360px;display:block" class="v"' + (t == "denetimli" ? " controls" : "") + '></video>';
+yer.innerHTML = t == "youtube" ? '<div id="movie_player" class="html5-video-player" tabindex="-1" aria-label="YouTube Video Player" style="width:640px;height:360px">' + v + '<button>Play</button></div>' : v;
+</script>

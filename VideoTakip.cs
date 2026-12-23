@@ -62,7 +62,7 @@ namespace Technoscope
         public volatile string Program = "";            // ses tek programdan alınıyorsa yalnız onun penceresi izlenir
         public Action<Rectangle?, bool> Yer;            // izlenen alan, videonun kendisi mi; pencere yoksa null
         volatile bool dur; Thread is_;
-        IUIAutomation oto; readonly List<object> kosullar = new List<object>();
+        IUIAutomation oto; object cubuk, grup, hepsi; readonly List<object> kosullar = new List<object>();
         readonly Dictionary<int, string> adlar = new Dictionary<int, string>();
 
         public void Baslat() { is_ = new Thread(Calis) { IsBackground = true, Name = "Video takibi" }; is_.SetApartmentState(ApartmentState.MTA); is_.Start(); }
@@ -94,7 +94,8 @@ namespace Technoscope
             Action<int, object> k = (oz, v) => { object c; if (oto.CreatePropertyCondition(oz, v, out c) == 0) kosullar.Add(c); };
             k(30011, "movie_player");                    // YouTube oynatıcısı (sayfada ve gömülü)
             k(30012, "html5-video-player");
-            foreach (var ad in new[] { "video", "Video" }) k(30004, ad); // <video> öğesi: yerelleştirilmiş tür adı
+            foreach (var ad in new[] { "video", "Video" }) k(30004, ad); // <video> öğesine tür adı veren programlar
+            oto.CreatePropertyCondition(30003, 50015, out cubuk); oto.CreatePropertyCondition(30003, 50026, out grup); oto.CreatePropertyCondition(30016, true, out hepsi);
         }
 
         static object Ozellik(IUIAutomationElement e, int no) { object v; return e.GetCurrentPropertyValue(no, out v) == 0 ? v : null; }
@@ -121,13 +122,35 @@ namespace Technoscope
                 }
                 if (en != null) return en;
             }
-            return null;
+            return Benzeyen(kok, pencere);
         }
+
+        // Chrome, Edge ve Firefox <video> öğesine ad vermez, yalnız "grup" der. Video sayılan: süre çubuğunu taşıyan en küçük video biçimli grup;
+        // denetimler gizliyse içi boş (yazısız, düğmesiz) en büyük video biçimli grup.
+        IUIAutomationElement Benzeyen(IUIAutomationElement kok, Rectangle pencere)
+        {
+            var cubuklar = new List<Rectangle>(); IUIAutomationElementArray l; int n;
+            if (kok.FindAll(4, cubuk, out l) == 0 && l != null && l.GetLength(out n) == 0)
+                for (int i = 0; i < Math.Min(n, 60); i++) { IUIAutomationElement e; if (l.GetElement(i, out e) == 0 && e != null) { var k = Kutu(e); if (k.Width > 60) cubuklar.Add(k); } }
+            if (kok.FindAll(4, grup, out l) != 0 || l == null || l.GetLength(out n) != 0) return null;
+            IUIAutomationElement cubuklu = null, bosGrup = null; long enk = long.MaxValue, enb = 0;
+            for (int i = 0; i < Math.Min(n, 1500) && !dur; i++)
+            {
+                IUIAutomationElement e; if (l.GetElement(i, out e) != 0 || e == null) continue;
+                var k = Kutu(e); if (!VideoBicimi(k)) continue;
+                var g = Rectangle.Intersect(k, pencere); if (g.Width < 200 || g.Height < 100) continue;
+                long alan = (long)k.Width * k.Height;
+                if (alan < enk && cubuklar.Any(c => c.Width * 5 >= k.Width * 2 && c.Bottom > k.Y + k.Height / 2 && Rectangle.Inflate(k, 4, 4).Contains(c))) { enk = alan; cubuklu = e; }
+                IUIAutomationElement ic; if (alan > enb && e.FindFirst(2, hepsi, out ic) == 0 && ic == null) { enb = alan; bosGrup = e; }
+            }
+            return cubuklu ?? bosGrup;
+        }
+        internal static bool VideoBicimi(Rectangle k) { return k.Width >= 240 && k.Height >= 130 && k.Width * 10 >= k.Height * 5 && k.Width * 10 <= k.Height * 27; }
 
         void Calis()
         {
             try { Hazirla(); } catch { oto = null; }
-            IntPtr pencere = IntPtr.Zero; IUIAutomationElement video = null; long sonPencere = -10000, sonArama = -10000, sonKutu = -10000; var saat = Stopwatch.StartNew();
+            IntPtr pencere = IntPtr.Zero; IUIAutomationElement video = null; long sonPencere = -10000, sonArama = -10000, sonKutu = -10000, ara = 1500; var saat = Stopwatch.StartNew();
             Rectangle fark = Rectangle.Empty, sonAlan = Rectangle.Empty; Rectangle? verilen = new Rectangle(-1, -1, 0, 0); bool verilenVideo = false; int bos = 0;
             while (!dur)
             {
@@ -138,7 +161,7 @@ namespace Technoscope
                     {
                         sonPencere = t; if (adlar.Count > 400) adlar.Clear();
                         var h = PencereBul();
-                        if (h != pencere) { pencere = h; video = null; fark = Rectangle.Empty; sonArama = -10000; }
+                        if (h != pencere) { pencere = h; video = null; fark = Rectangle.Empty; sonArama = -10000; ara = 1500; }
                     }
                     Rectangle? r = null; bool vid = false;
                     if (pencere != IntPtr.Zero)
@@ -146,7 +169,7 @@ namespace Technoscope
                         var a = Alan(pencere);
                         if (a.Size != sonAlan.Size) sonKutu = -10000;
                         sonAlan = a;
-                        if (oto != null && video == null && t - sonArama > 1500) { video = VideoBul(pencere, a); sonArama = saat.ElapsedMilliseconds; sonKutu = -10000; bos = 0; }
+                        if (oto != null && video == null && t - sonArama > ara) { video = VideoBul(pencere, a); ara = video == null ? Math.Min(5000, ara + 500) : 1500; sonArama = saat.ElapsedMilliseconds; sonKutu = -10000; bos = 0; }
                         if (video != null && t - sonKutu > 150)
                         {
                             // Yer pencereye göre saklanır: pencere taşınırken video sorulmadan da birlikte gider
@@ -185,7 +208,7 @@ namespace Technoscope
                 IUIAutomationElement kok; int hr = t.oto.ElementFromHandle(h, out kok); sb.AppendLine("kök 0x" + hr.ToString("X") + " " + Ozellik(kok, 30012) + " " + Ozellik(kok, 30005));
                 object c; hr = t.oto.CreatePropertyCondition(30016, true, out c); IUIAutomationElementArray l; int n = 0;
                 for (int d = 0; d < 3; d++) { hr = kok.FindAll(4, c, out l); if (l != null) l.GetLength(out n); sb.AppendLine("öğe 0x" + hr.ToString("X") + " " + n); if (d < 2) { Thread.Sleep(1500); continue; }
-                    for (int i = 0; i < Math.Min(n, 400); i++) { IUIAutomationElement e; l.GetElement(i, out e); var k = Kutu(e); if (k.Width < 150 || k.Height < 80) continue; sb.AppendLine("  tür=" + Ozellik(e, 30003) + " yerel=" + Ozellik(e, 30004) + " id=" + Ozellik(e, 30011) + " sınıf=" + Ozellik(e, 30012) + " rol=" + Ozellik(e, 30101) + " ad=" + Ozellik(e, 30005) + " " + k); } }
+                    for (int i = 0; i < Math.Min(n, 400); i++) { IUIAutomationElement e; l.GetElement(i, out e); var k = Kutu(e); if ((k.Width < 150 || k.Height < 80) && !50015.Equals(Ozellik(e, 30003))) continue; sb.AppendLine("  tür=" + Ozellik(e, 30003) + " yerel=" + Ozellik(e, 30004) + " id=" + Ozellik(e, 30011) + " sınıf=" + Ozellik(e, 30012) + " rol=" + Ozellik(e, 30101) + " ad=" + Ozellik(e, 30005) + " " + k); } }
             }
             catch (Exception ex) { sb.AppendLine(ex.ToString()); }
             return sb.ToString();
