@@ -129,6 +129,8 @@ The **Browser…** button on the Subtitles tab opens the program's own browser. 
 
 For language learners: with **Also show the original text** on, rest the mouse on a word of the original text. A small box shows what the word means **in that sentence** and its dictionary form (article and plural for nouns, infinitive for verbs).
 
+- The box opens above the sentence and does not cover the translation.
+- In German text, numbers are written as they are read: "elf Quadratmeter" instead of "11 Quadratmeter". To see digits, clear **German numbers in words** in the **Appearance** tab. Technical names such as "ST 2110" stay as they are.
 - While the mouse is on the text, the subtitles do not change. In the program's own browser the video also pauses and continues when you move the mouse away.
 - The meaning comes from the translation model on your computer, no internet needed. It can occasionally be wrong.
 

@@ -129,6 +129,8 @@ Die Schaltfläche **Browser…** im Reiter Untertitel öffnet den eigenen Browse
 
 Für alle, die eine Sprache lernen: Ist **Originaltext auch anzeigen** an, die Maus auf einem Wort des Originaltexts ruhen lassen. Ein kleines Feld zeigt, was das Wort **in diesem Satz** bedeutet, und die Wörterbuchform (Artikel und Plural bei Nomen, Infinitiv bei Verben).
 
+- Das Feld öffnet sich über dem Satz und verdeckt die Übersetzung nicht.
+- Im deutschen Text stehen Zahlen so, wie man sie liest: „elf Quadratmeter“ statt „11 Quadratmeter“. Für Ziffern im Reiter **Aussehen** das Häkchen bei **Deutsche Zahlen als Wort** entfernen. Technische Namen wie „ST 2110“ bleiben unverändert.
 - Solange die Maus auf dem Text steht, ändern sich die Untertitel nicht. Im eigenen Browser des Programms hält auch das Video an und läuft weiter, wenn Sie die Maus wegziehen.
 - Die Bedeutung liefert das Übersetzungsmodell auf Ihrem Computer, ohne Internet. Sie kann gelegentlich falsch sein.
 

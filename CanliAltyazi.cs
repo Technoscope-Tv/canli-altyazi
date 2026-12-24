@@ -1,4 +1,4 @@
-// Technoscope Canlı Altyazı / Live Subtitles
+﻿// Technoscope Canlı Altyazı / Live Subtitles
 // by Kamil Özgen · Technoscope — MIT License
 // Bilgisayardan çıkan konuşmayı internetsiz olarak seçilen dilde altyazıya çevirir (Windows, .NET Framework 4.x)
 // Ses tanıma: whisper.cpp · Çeviri: llama.cpp + Gemma 4 (ikisi de bu bilgisayarda çalışır)
@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Konuşmayı internetsiz olarak altyazıya çevirir")]
-[assembly: AssemblyVersion("3.2.0.0")]
-[assembly: AssemblyFileVersion("3.2.0.0")]
+[assembly: AssemblyVersion("3.3.0.0")]
+[assembly: AssemblyFileVersion("3.3.0.0")]
 
 namespace Technoscope
 {
@@ -1533,7 +1533,8 @@ namespace Technoscope
 
     // ================= Ses → metin → Türkçe hattı =================
     class Satir { public DateTime Zaman, Yazildi, Bas, Son; // Bas, Son: ilk ve son kelimenin bittiği an (Bolucu.Saat)
-        public string Kaynak, Turkce, DilKodu; }
+        public string Kaynak, Turkce, DilKodu; string yaziyla, neyin;
+        public string Yaziyla { get { if (DilKodu != "de") return Kaynak; if (neyin != Kaynak) { yaziyla = SayiYazi.Yaz(Kaynak); neyin = Kaynak; } return yaziyla; } } } // Almancada sayılar yazıyla
 
     class Hat
     {
@@ -2240,7 +2241,7 @@ namespace Technoscope
                 ProgramSesi.Kok(40, isl); k(true, "İşlem döngüsü takılmaz");
 
                 // Şeridin görünümü
-                var g1 = new Gorunum { Tek = true, Kalma = 7, Terim = "PTP, A=B", OAlt = true, BosGizle = true, Kilit = true, Goster = false, Opak = 0, Cumle = 2, Sure = 0, Takip = true, TakipIc = true, YalnizVideo = false, Zemin = Color.FromArgb(9, 8, 7) };
+                var g1 = new Gorunum { Tek = true, Kalma = 7, Terim = "PTP, A=B", OAlt = true, SayiYaziyla = false, BosGizle = true, Kilit = true, Goster = false, Opak = 0, Cumle = 2, Sure = 0, Takip = true, TakipIc = true, YalnizVideo = false, Zemin = Color.FromArgb(9, 8, 7) };
                 for (int i = 0; i < 3; i++) { var m = g1.Uclu[i]; m.Goster = i != 1; m.Tip = "Arial" + i; m.Punto = 30 + i; m.Kalin = i != 1; m.Kontur = i != 0; m.Sol = i == 1; m.Renk = Color.FromArgb(i + 1, 2, 3); }
                 var g2 = new Gorunum(); foreach (var x in g1.Satirlar()) { var q = x.Split(new[] { '|' }, 3); g2.Oku(q[1], q[2]); }
                 k(g1.Satirlar().SequenceEqual(g2.Satirlar()) && !g1.Satirlar().SequenceEqual(new Gorunum().Satirlar()), "Görünüm kaydedilip geri okunur");
@@ -2361,6 +2362,7 @@ namespace Technoscope
         // Altyazı sekmesindeki liste: 0 yalnız şu anki cümle · 1 yalnız biten cümleler · 2 biten cümleler + ara çeviri
         public int Mod { get { return Tek ? 0 : Ara.Goster ? 2 : 1; } set { Tek = value == 0; if (value > 0) Ara.Goster = value == 2; } }
         public static string[] Modlar { get { return new[] { Dil.T("Yalnız şu anki cümle", "Current sentence only", "Nur der aktuelle Satz"), Dil.T("Yalnız biten cümleler", "Finished sentences only", "Nur fertige Sätze"), Dil.T("Biten cümleler + ara çeviri", "Finished sentences + preview", "Fertige Sätze + Vorschau") }; } }
+        public bool SayiYaziyla = true;                                            // Almanca orijinalde sayılar okunduğu gibi: 11 → elf
         public bool OAlt, BosGizle, Kilit, Goster = true;                          // OAlt: orijinal metin çevirinin altında
         bool saydamaGecti; // eski ayarda kenar çizgisi kapalı olsa da açılır: saydam zeminde yazı okunsun
         public int Opak = 0, Cumle = 6, Sure = 12, Kalma = 4;                          // Opak: yalnız arka plan (0 = görünmez) · Sure: 0 = silinmez
@@ -2380,7 +2382,7 @@ namespace Technoscope
         public string[] Satirlar()
         {
             var l = new List<string>(); Action<string, object> y = (ad, v) => l.Add("N|" + ad + "|" + v);
-            y("goster", B(Goster)); y("tek", B(Tek)); y("oalt", B(OAlt)); y("bosgizle", B(BosGizle)); y("kilit", B(Kilit)); y("opaklik", Opak); y("cumle", Cumle); y("sure", Sure); y("kalma", Kalma);
+            y("goster", B(Goster)); y("tek", B(Tek)); y("oalt", B(OAlt)); y("sayiyazi", B(SayiYaziyla)); y("bosgizle", B(BosGizle)); y("kilit", B(Kilit)); y("opaklik", Opak); y("cumle", Cumle); y("sure", Sure); y("kalma", Kalma);
             y("renkzemin", R(Zemin)); y("takip", B(Takip)); y("takipic", B(TakipIc)); y("yalnizvideo", B(YalnizVideo)); y("terim", Terim);
             for (int i = 0; i < 3; i++)
             {
@@ -2413,6 +2415,7 @@ namespace Technoscope
                 case "terim": Terim = v; break;
                 case "tek": Tek = b; break;
                 case "oalt": OAlt = b; break;
+                case "sayiyazi": SayiYaziyla = b; break;
                 case "opaklik": Opak = S(v, 0, 100); saydamaGecti = false; break;
                 case "opak": Opak = S(v, 0, 100); if (Opak == 85) { Opak = 0; saydamaGecti = true; foreach (var m in Uclu) m.Kontur = true; } break; // v2.8 ve öncesi: varsayılan 85 idi, elle seçilen korunur
                 case "goster": Goster = b; break;
@@ -2641,14 +2644,15 @@ namespace Technoscope
             for (int i = hepsi.Count - 1; i >= Math.Max(0, hepsi.Count - G.Cumle) && y > 8; i--)
             {
                 var s = yazilan = hepsi[i]; bool eski = i < hepsi.Count - (ara != null ? 2 : 1), en = i == hepsi.Count - 1;
-                var m = s == ara ? G.Ara : G.Ceviri;
+                var m = s == ara ? G.Ara : G.Ceviri; string kaynak = G.SayiYaziyla ? s.Yaziyla : s.Kaynak; int alt = y;
                 bool org = G.Orijinal.Goster && (s.Kaynak != s.Turkce || !m.Goster);
                 // Çevirisi ya da orijinali sığmayan eski cümle hiç yazılmaz, yarısı tek başına kalmasın
-                if (!en && y - (org ? Boy(g, s.Kaynak, G.Orijinal, gen) : 0) - (m.Goster ? Boy(g, s.Turkce, m, gen) : 0) < 2) break;
+                if (!en && y - (org ? Boy(g, kaynak, G.Orijinal, gen) : 0) - (m.Goster ? Boy(g, s.Turkce, m, gen) : 0) < 2) break;
                 // Alttan yukarı doğru yazılır
-                if (org && G.OAlt) y = Yaz(g, s.Kaynak, G.Orijinal, eski, gen, y, pay, en);
+                if (org && G.OAlt) y = Yaz(g, kaynak, G.Orijinal, eski, gen, y, pay, en);
                 if (m.Goster || G.Tek) y = Yaz(g, s.Turkce, m, eski, gen, y, pay, en);
-                if (org && !G.OAlt) y = Yaz(g, s.Kaynak, G.Orijinal, eski, gen, y, pay, en);
+                if (org && !G.OAlt) y = Yaz(g, kaynak, G.Orijinal, eski, gen, y, pay, en);
+                foreach (var b in bloklar) if (b.S == s) { b.Ust = y; b.Alt = alt; }
                 y -= 4;
             }
         }
@@ -2704,7 +2708,7 @@ namespace Technoscope
     {
         class Sutun { public CheckBox Kalin, Kontur; public ComboBox Tip, Hiza; public NumericUpDown Punto; public Button Renk; }
         readonly Gorunum G; readonly Action degisti; bool yukleniyor; readonly Sutun[] S = new Sutun[3];
-        readonly ComboBox cmbYer, cmbTakip; readonly NumericUpDown nudCumle, nudSure, nudKalma; readonly TrackBar kayOpak; readonly Label lblOpak; readonly CheckBox chkBos, chkKilit, chkTakip, chkVideo; readonly Button btnZemin; readonly Button[] yer = new Button[2];
+        readonly ComboBox cmbYer, cmbTakip; readonly NumericUpDown nudCumle, nudSure, nudKalma; readonly TrackBar kayOpak; readonly Label lblOpak; readonly CheckBox chkSayi, chkBos, chkKilit, chkTakip, chkVideo; readonly Button btnZemin; readonly Button[] yer = new Button[2];
         public bool Tarayici; // programın tarayıcısı açık: şerit her zaman videoya oturur
         public bool Soruyor; // renk penceresi açık
 
@@ -2729,6 +2733,7 @@ namespace Technoscope
             y += 168;
             Yaz(Dil.T("Orijinalin yeri", "Original position", "Position des Originals"), y + 3);
             cmbYer = Liste(X + 2 * W, y, 240, new object[] { Dil.T("Çevirinin üstünde", "Above the translation", "Über der Übersetzung"), Dil.T("Çevirinin altında", "Below the translation", "Unter der Übersetzung") });
+            chkSayi = Kutu(Dil.T("Almanca sayılar yazıyla (11 → elf)", "German numbers in words (11 → elf)", "Deutsche Zahlen als Wort (11 → elf)"), X + W, y + 3);
             y += 40; Controls.Add(new Panel { Location = new Point(12, y - 5), Size = new Size(930, 1), BackColor = Tema.Kenar, Tag = "sabit" }); y += 8;
 
             Yaz(Dil.T("Hazır görünüm", "Preset", "Vorlage"), y + 4);
@@ -2800,7 +2805,7 @@ namespace Technoscope
                 // Altyazı sekmesinde seçilmemiş yazının ayarı soluk durur
                 foreach (var x in new Control[] { c.Tip, c.Punto, c.Kalin, c.Renk, c.Kontur, c.Hiza }) x.Enabled = i == 0 || (i == 1 ? G.Mod == 2 : G.Orijinal.Goster);
             }
-            cmbYer.Enabled = G.Orijinal.Goster; nudCumle.Enabled = !G.Tek;
+            cmbYer.Enabled = chkSayi.Enabled = G.Orijinal.Goster; chkSayi.Checked = G.SayiYaziyla; nudCumle.Enabled = !G.Tek;
             cmbYer.SelectedIndex = G.OAlt ? 1 : 0; nudCumle.Value = G.Cumle; nudSure.Value = G.Sure; nudKalma.Value = G.Kalma; nudKalma.Enabled = G.Tek; btnZemin.BackColor = G.Zemin; kayOpak.Value = G.Opak; lblOpak.Text = Dil.T("%" + G.Opak, G.Opak + "%", G.Opak + " %");
             chkBos.Checked = G.BosGizle; chkKilit.Checked = G.Kilit; chkTakip.Checked = G.Takip; chkVideo.Checked = G.YalnizVideo; cmbTakip.SelectedIndex = G.TakipIc ? 1 : 0; cmbTakip.Enabled = G.Takip || Tarayici; chkTakip.Enabled = chkVideo.Enabled = !Tarayici; yer[0].Enabled = yer[1].Enabled = !G.Takip && !Tarayici;
             yukleniyor = false;
@@ -2815,7 +2820,7 @@ namespace Technoscope
                 var m = G.Uclu[i]; var c = S[i];
                 m.Tip = (string)c.Tip.SelectedItem ?? m.Tip; m.Punto = (int)c.Punto.Value; m.Kalin = c.Kalin.Checked; m.Renk = c.Renk.BackColor; m.Kontur = c.Kontur.Checked; m.Sol = c.Hiza.SelectedIndex == 1;
             }
-            G.OAlt = cmbYer.SelectedIndex == 1; G.Cumle = (int)nudCumle.Value; G.Sure = (int)nudSure.Value; G.Kalma = (int)nudKalma.Value; G.Zemin = btnZemin.BackColor; G.Opak = kayOpak.Value;
+            G.OAlt = cmbYer.SelectedIndex == 1; G.SayiYaziyla = chkSayi.Checked; G.Cumle = (int)nudCumle.Value; G.Sure = (int)nudSure.Value; G.Kalma = (int)nudKalma.Value; G.Zemin = btnZemin.BackColor; G.Opak = kayOpak.Value;
             G.BosGizle = chkBos.Checked; G.Kilit = chkKilit.Checked; G.Takip = chkTakip.Checked; G.YalnizVideo = chkVideo.Checked; G.TakipIc = cmbTakip.SelectedIndex == 1;
             degisti();
         }

@@ -129,6 +129,8 @@ Altyazı sekmesindeki **Tarayıcı…** düğmesi programın kendi tarayıcısı
 
 Dil öğrenenler için: **Orijinal metni de göster** açıkken fareyi orijinal metindeki bir kelimenin üstünde durdurun. Küçük bir kutuda kelimenin **o cümledeki** anlamı ve sözlükteki hâli çıkar (isimde artikel ve çoğul, fiilde mastar).
 
+- Kutu cümlenin üstünde açılır, çeviriyi kapatmaz.
+- Almanca metinde sayılar okunduğu gibi yazılır: "11 Quadratmeter" yerine "elf Quadratmeter". Rakamla görmek için **Görünüm** sekmesindeki **Almanca sayılar yazıyla** kutusunun işaretini kaldırın. "ST 2110" gibi teknik adlar olduğu gibi kalır.
 - Fare yazının üstündeyken altyazı değişmez. Programın tarayıcısında video da durur, fareyi çekince sürer.
 - Anlamı bilgisayarınızdaki çeviri modeli verir, internet gerekmez. Ara sıra yanılabilir.
 

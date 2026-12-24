@@ -13,11 +13,11 @@ using System.Windows.Forms;
 namespace Technoscope
 {
     // Ekrandaki bir orijinal metin ve içindeki bir kelime
-    class YaziBlogu { public Satir S; public string Yazi, Tip; public float Punto; public bool Kalin, Sol; public RectangleF Yer; }
+    class YaziBlogu { public int Ust, Alt; public Satir S; public string Yazi, Tip; public float Punto; public bool Kalin, Sol; public RectangleF Yer; }
     class SeciliKelime
     {
-        public Satir S; public int Bas, Boy; public Rectangle Yer; // Yer: ekranda
-        public string Yazi { get { return S.Kaynak.Substring(Bas, Boy); } }
+        public Satir S; public string Metin; public int Bas, Boy; public Rectangle Yer, Cumle; // Metin: ekranda yazan · Yer, Cumle: kelimenin ve cümlesinin (çevirisiyle) ekrandaki yeri
+        public string Yazi { get { return Metin.Substring(Bas, Boy); } }
         public bool Ayni(SeciliKelime k) { return k != null && k.S == S && k.Bas == Bas; }
     }
 
@@ -58,7 +58,7 @@ namespace Technoscope
 
         public static string[] Bak(Motor m, SeciliKelime k, string kaynak, string hedef)
         {
-            return Oku(Http.Gonder("http://127.0.0.1:" + m.Port + "/v1/chat/completions", "application/json", Encoding.UTF8.GetBytes(Istek(k.S.Kaynak, k.Bas, k.Boy, k.S.Turkce, kaynak, hedef)), 20000));
+            return Oku(Http.Gonder("http://127.0.0.1:" + m.Port + "/v1/chat/completions", "application/json", Encoding.UTF8.GetBytes(Istek(k.Metin, k.Bas, k.Boy, k.S.Turkce, kaynak, hedef)), 20000));
         }
     }
 
@@ -72,11 +72,11 @@ namespace Technoscope
         public KelimeKutusu() { FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; TopMost = true; DoubleBuffered = true; StartPosition = FormStartPosition.Manual; BackColor = Color.FromArgb(18, 26, 42); Opacity = 0.97; }
         protected override void Dispose(bool d) { if (d) { buyuk.Dispose(); kucuk.Dispose(); } base.Dispose(d); }
 
-        public void Goster(Rectangle kelimeYeri, string k, string a, string s)
+        public void Goster(Rectangle kelimeYeri, Rectangle cumle, string k, string a, string s)
         {
             yer = kelimeYeri; kelime = k; anlam = a; sozluk = s;
             int w, h; using (var g = CreateGraphics()) { var o = Olc(g); w = o.Width; h = o.Height; }
-            var e = Screen.FromRectangle(yer).WorkingArea; int y = yer.Top - h - 6; if (y < e.Top) y = yer.Bottom + 6;
+            var e = Screen.FromRectangle(yer).WorkingArea; int y = cumle.Top - h - 4; if (y < e.Top) y = cumle.Bottom + 4; // çeviriyi de kapatmaz
             Bounds = new Rectangle(Math.Max(e.Left, Math.Min(e.Right - w, yer.X + yer.Width / 2 - w / 2)), y, w, h);
             if (!Visible) Show(); Invalidate();
         }
@@ -127,7 +127,7 @@ namespace Technoscope
                         for (int i = 0; i < l.Count; i += 32) // GDI+ bir kerede en çok 32 aralık ölçer
                         {
                             var d = l.Skip(i).Take(32).ToArray(); bic.SetMeasurableCharacterRanges(d); var r = g.MeasureCharacterRanges(b.Yazi, f, b.Yer, bic);
-                            for (int j = 0; j < r.Length; j++) { var k = r[j].GetBounds(g); r[j].Dispose(); if (RectangleF.Inflate(k, 2, 2).Contains(p)) return new SeciliKelime { S = b.S, Bas = d[j].First, Boy = d[j].Length, Yer = RectangleToScreen(Rectangle.Ceiling(k)) }; }
+                            for (int j = 0; j < r.Length; j++) { var k = r[j].GetBounds(g); r[j].Dispose(); if (RectangleF.Inflate(k, 2, 2).Contains(p)) return new SeciliKelime { S = b.S, Metin = b.Yazi, Cumle = RectangleToScreen(new Rectangle(0, b.Ust, Width, b.Alt - b.Ust)), Bas = d[j].First, Boy = d[j].Length, Yer = RectangleToScreen(Rectangle.Ceiling(k)) }; }
                         }
                     }
                 }
@@ -163,14 +163,15 @@ namespace Technoscope
             }
             // Okumaya vakit kalsın: programın tarayıcısındaki video durur
             if (v != null && !videoyuDurdurdu && v.A != null && !v.A.Dur && !v.E.Bekliyor) { videoyuDurdurdu = true; v.Komut("dur()"); }
-            if (kutu == null) kutu = new KelimeKutusu();
-            string hedef = cmbHedef.Kod, kaynak = k.S.DilKodu, ad = kaynak + ">" + hedef + "|" + k.S.Kaynak + "|" + k.Bas; string[] a;
-            if (anlamlar.TryGetValue(ad, out a)) { kutu.Goster(k.Yer, k.Yazi, a[0], a[1]); return; }
-            kutu.Goster(k.Yer, k.Yazi, "…", ""); var m = motorlar; if (m == null || m.Llama == null) return;
+            // Sahibi şerit olan pencere hep onun önünde durur
+            if (kutu == null || kutu.IsDisposed) kutu = new KelimeKutusu(); if (kutu.Owner != serit) kutu.Owner = serit;
+            string hedef = cmbHedef.Kod, kaynak = k.S.DilKodu, ad = kaynak + ">" + hedef + "|" + k.Metin + "|" + k.Bas; string[] a;
+            if (anlamlar.TryGetValue(ad, out a)) { kutu.Goster(k.Yer, k.Cumle, k.Yazi, a[0], a[1]); return; }
+            kutu.Goster(k.Yer, k.Cumle, k.Yazi, "…", ""); var m = motorlar; if (m == null || m.Llama == null) return;
             new Thread(() =>
             {
                 string[] c; bool iyi = true; try { c = KelimeAnlami.Bak(m.Llama, k, kaynak, hedef); if (c[0] == "") throw new Exception(); } catch { iyi = false; c = new[] { Dil.T("Anlamı alınamadı", "No meaning available", "Keine Bedeutung verfügbar"), "" }; }
-                Ui(() => { if (iyi) { if (anlamlar.Count > 2000) anlamlar.Clear(); anlamlar[ad] = c; } if (bakilan == k && kutu != null) kutu.Goster(k.Yer, k.Yazi, c[0], c[1]); });
+                Ui(() => { if (iyi) { if (anlamlar.Count > 2000) anlamlar.Clear(); anlamlar[ad] = c; } if (bakilan == k && kutu != null) kutu.Goster(k.Yer, k.Cumle, k.Yazi, c[0], c[1]); });
             }) { IsBackground = true }.Start();
         }
     }

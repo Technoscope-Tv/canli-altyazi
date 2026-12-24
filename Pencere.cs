@@ -1,4 +1,4 @@
-// Technoscope Canlı Altyazı · ana pencerenin sekmeleri, ayar kayıtları, kısayollar ve video takibi
+﻿// Technoscope Canlı Altyazı · ana pencerenin sekmeleri, ayar kayıtları, kısayollar ve video takibi
 // by Kamil Özgen · Technoscope — MIT License
 using System;
 using System.Collections.Generic;
@@ -426,6 +426,10 @@ namespace Technoscope
             {
                 f.KesinEkle(new Satir { Kaynak = "Der neue Wagen wird morgen geliefert.", Turkce = "Yeni araç yarın teslim edilecek.", DilKodu = "de" }); f.Resim().Dispose();
                 var gor = new List<string>(); for (int yy = 0; yy < 170; yy += 4) for (int x = 0; x < 900; x += 4) { var q = f.KelimeBul(new Point(x, yy)); if (q != null && !gor.Contains(q.Yazi)) gor.Add(q.Yazi); }
+                SeciliKelime sk = null; for (int yy = 0; yy < 170 && sk == null; yy += 4) sk = f.KelimeBul(new Point(450, yy));
+                using (var ku = new KelimeKutusu()) { ku.Goster(sk.Yer, sk.Cumle, "Wagen", "araç", "der Wagen, die Wagen"); k(!ku.Bounds.IntersectsWith(sk.Cumle) && sk.Cumle.Contains(sk.Yer) && sk.Cumle.Height > sk.Yer.Height * 2, "Anlam kutusu cümleyi ve çevirisini kapatmaz: " + ku.Bounds + " " + sk.Cumle); }
+                f.KesinEkle(new Satir { Kaynak = "Das Zimmer hat 11 Quadratmeter.", Turkce = "Oda 11 metrekare.", DilKodu = "de" }); f.Resim().Dispose(); bool elf = false; for (int yy = 0; yy < 170; yy += 4) for (int x = 0; x < 900; x += 4) { var q = f.KelimeBul(new Point(x, yy)); if (q != null && q.Yazi == "elf") elf = true; }
+                string sd = SayiYazi.Dene(); k(elf && sd == "", "Almanca sayılar yazıyla " + sd);
                 k(gor.Count == 6 && gor.Contains("Wagen") && gor.Contains("geliefert"), "Farenin altındaki kelime bulunur: " + string.Join(" ", gor.ToArray()));
             }
             k(KelimeAnlami.Oku("{\"choices\":[{\"message\":{\"content\":\"teslim edilmek\\nausliefern\"}}]}").SequenceEqual(new[] { "teslim edilmek", "ausliefern" }) && KelimeAnlami.Istek("Er kommt an.", 3, 5, "Geliyor.", "de", "tr").Contains("Er [kommt] an."), "Kelime anlamı isteği ve cevabı");
