@@ -15,11 +15,11 @@ foreach ($b in $t | Where-Object { $yalniz -eq "" -or $_.ad -eq $yalniz }) { for
   $u = "file:///$($kok.Replace('\','/'))/test/"; $sayfa = if ($s -eq "youtube") { "video.html?youtube" } else { "video.webm.html" }
   "<title>Oynatıcı</title><canvas width=700 height=400 style='background:#345'></canvas>" | Out-File -Encoding utf8 test\video.webm.html
   "<title>E-posta</title><p>Bir iş</p>" | Out-File -Encoding utf8 test\bos.html
-  Start-Process $b.exe -ArgumentList (& $b.a "$u$sayfa"); Start-Sleep 6
-  $z = Start-Process ".\$env:EXE" -ArgumentList "--sekme","sekme.txt","21",$b.ad -PassThru; Start-Sleep 4
+  Start-Process $b.exe -ArgumentList (& $b.a "$u$sayfa"); Start-Sleep 8
+  $z = Start-Process ".\$env:EXE" -ArgumentList "--sekme","sekme.txt","24",$b.ad -PassThru; Start-Sleep 4
   Start-Process $b.exe -ArgumentList (& $b.a "${u}bos.html"); Start-Sleep 5   # yeni sekme: gizli
   $h = (Get-Process $b.ad | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1).MainWindowHandle; [S]::SetForegroundWindow($h) | Out-Null; [S]::Tus(0x11, 0x31); Start-Sleep 4   # Ctrl+1: görünür
-  $f = New-Object Windows.Forms.Form -Property @{ StartPosition="Manual"; Location="0,0"; Size="1000,740"; TopMost=$true }; $f.Show(); [S]::ShowWindow($f.Handle, 5) | Out-Null; 1..30 | ForEach-Object { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 100 }; "form $($f.Bounds) $($f.Visible)"; $f.Close(); [Windows.Forms.Application]::DoEvents()   # örtülü: gizli, sonra görünür
+  $n = Start-Process mspaint.exe -WindowStyle Maximized -PassThru; Start-Sleep 5; Get-Process mspaint | Stop-Process -Force   # örtülü: gizli, sonra görünür
   $z.WaitForExit(); $r = @(Get-Content sekme.txt -Encoding utf8); Write-Host "== sekme $($b.ad) $s"; $r | Write-Host
   if ((($r | ForEach-Object { ($_ -split " ")[0] } | Where-Object { $_ }) -join ",") -ne "gizli,görünür,gizli,görünür") { Write-Host "HATA sekme takibi"; $hata = 1 }
   Get-Process $b.ad -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1
