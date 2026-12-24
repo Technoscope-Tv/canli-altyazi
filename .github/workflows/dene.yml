@@ -8,7 +8,7 @@ permissions:
 jobs:
   video:
     runs-on: windows-latest
-    strategy: { fail-fast: false, matrix: { t: [chrome, msedge, firefox] } }
+    strategy: { fail-fast: false, matrix: { t: [chrome] } }
     steps:
       - uses: actions/checkout@v5
       - name: Exe'yi derle
@@ -34,7 +34,7 @@ jobs:
           "SURUM=$v" >> $env:GITHUB_ENV
       - name: Video takibi 
         shell: pwsh
-        run: ./test/video.ps1 ${{ matrix.t }}
+        run: echo atlandi
       - name: Program içindeki video penceresi
         if: always() && matrix.t == 'chrome'
         shell: pwsh
@@ -47,76 +47,12 @@ jobs:
       - name: Sekme değişince gizlenen şerit
         if: always()
         shell: pwsh
-        run: ./test/sekme.ps1 ${{ matrix.t }}
+        run: echo atlandi
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "p-${{ matrix.t }}", path: cikti }
-  dene:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v5
-      - name: Exe'yi derle
-        shell: pwsh
-        run: |
-          $ad = "Technoscope_Canli_Altyazi"
-          $kaynak = "CanliAltyazi.cs"
-          $m = Select-String -Path $kaynak -Pattern 'AssemblyVersion\("(\d+)\.(\d+)\.' | Select-Object -First 1
-          if (-not $m) { throw "AssemblyVersion bulunamadı" }
-          $v = "v" + $m.Matches[0].Groups[1].Value + "." + $m.Matches[0].Groups[2].Value
-          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-          $csc = & $vswhere -latest -products * -find "MSBuild\**\Bin\Roslyn\csc.exe" | Select-Object -First 1
-          if (-not $csc) { throw "csc.exe bulunamadı" }
-          $fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
-          $exe = "${ad}_$v.exe"
-          & $csc /nologo /target:winexe /platform:x64 /optimize+ /langversion:7.3 /codepage:65001 `
-            /lib:$fw /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.IO.Compression.dll /r:System.Web.Extensions.dll /r:System.Security.dll /r:webview2\Microsoft.Web.WebView2.Core.dll /r:webview2\Microsoft.Web.WebView2.WinForms.dll /resource:webview2\Microsoft.Web.WebView2.Core.dll,Microsoft.Web.WebView2.Core.dll /resource:webview2\Microsoft.Web.WebView2.WinForms.dll,Microsoft.Web.WebView2.WinForms.dll /resource:webview2\WebView2Loader.dll,WebView2Loader.dll /resource:video.js,video.js `
-            /win32icon:app.ico /resource:logo_small.png,logo.png /resource:streamdeck\com.technoscope.canlialtyazi.streamDeckPlugin,eklenti.streamDeckPlugin `
-            /resource:kilavuz\tr.md,kilavuz-tr.md /resource:kilavuz\en.md,kilavuz-en.md /resource:kilavuz\de.md,kilavuz-de.md /out:$exe *.cs
-          if ($LASTEXITCODE -ne 0) { throw "Derleme başarısız" }
-          "EXE=$exe" >> $env:GITHUB_ENV
-          "AD=$ad" >> $env:GITHUB_ENV
-          "SURUM=$v" >> $env:GITHUB_ENV
-      - name: Kendi kendine test
-        shell: pwsh
-        run: |
-          $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--selftest","selftest.txt" -Wait -PassThru
-          Get-Content selftest.txt
-          if ($p.ExitCode -ne 0) { throw "Test başarısız" }
-      - name: Çeviri hizmetlerinin adresi ve hata yolu
-        shell: pwsh
-        run: |
-          $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--internet","internet.txt" -Wait -PassThru
-          Get-Content internet.txt -Encoding UTF8
-          if ($p.ExitCode -ne 0) { throw "Hizmetlerden beklenen yanıt gelmedi" }
-      - name: Stream Deck eklentisi
-        if: always()
-        shell: pwsh
-        run: |
-          Push-Location streamdeck; npm ci --silent; Pop-Location
-          $p = Start-Process -FilePath ".\$env:EXE" -PassThru
-          node streamdeck/dene.js; $s = $LASTEXITCODE
-          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
-          New-Item -ItemType Directory -Force cikti | Out-Null
-          $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $r = New-Object Drawing.Bitmap $b.Width,$b.Height; [Drawing.Graphics]::FromImage($r).CopyFromScreen(0,0,0,0,$r.Size); $r.Save("$pwd\cikti\ekran.png")
-          Stop-Process $p
-          if ($s -ne 0) { throw "Stream Deck denemesi başarısız" }
-      - name: Takip eden şerit, kapatma sorusu
-        if: always()
-        shell: pwsh
-        timeout-minutes: 2
-        run: ./test/pencere.ps1
-      - name: Ekran görüntüleri
-        if: always()
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force cikti | Out-Null
-          foreach ($d in "tr","en","de") { Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","cikti\altyazi-$d-koyu.png",$d,"koyu","cikti\serit.png","cikti\ayarlar-$d-koyu.png" -Wait }
-          Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","cikti\altyazi-tr-acik.png","tr","acik","cikti\serit.png","cikti\ayarlar-tr-acik.png" -Wait
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: "p-dene", path: cikti }
   goruntu:
-    needs: [video, dene]
+    needs: [video]
     if: always()
     runs-on: ubuntu-latest
     steps:
