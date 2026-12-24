@@ -1556,7 +1556,7 @@ namespace Technoscope
 
         public Hat() { B.Bitti = p => { lock (kuyruk) kuyruk.Enqueue(p); var_.Set(); }; B.Durakladi = () => var_.Set(); }
         // Altyazısı tamamlanmış olan an: tanınmayı bekleyen, işlenmekte olan ya da cümlesi bitmemiş sesin başı; hepsi bittiyse şimdi (Bolucu.Saat)
-        long islenen = long.MaxValue, yarimBas = long.MaxValue;
+        long artanBas, islenen = long.MaxValue, yarimBas = long.MaxValue;
         static long Basi(Parca p) { return p.Bitis.AddSeconds(-(p.Sonrasi || p.Soz == 0 ? p.Ses.Length : p.Soz) / 16000.0).Ticks; }
         public DateTime HazirKadar { get { long z = B.Saat().AddSeconds(-B.AcikBoy / 16000.0).Ticks; lock (kuyruk) { z = Math.Min(z, islenen); if (kuyruk.Count > 0) z = Math.Min(z, Basi(kuyruk.Peek())); } return new DateTime(Math.Min(z, Interlocked.Read(ref yarimBas))); } }
         public double BekleyenSaniye { get { lock (kuyruk) return kuyruk.Sum(p => p.Ses.Length) / 16000.0; } }
@@ -1593,7 +1593,7 @@ namespace Technoscope
             }
         }
 
-        void YarimiIsaretle() { Interlocked.Exchange(ref yarimBas, (bekleyen != "" || artan != null) && soylenen.Count > 0 ? soylenen[0].Ticks : long.MaxValue); lock (kuyruk) islenen = long.MaxValue; }
+        void YarimiIsaretle() { Interlocked.Exchange(ref yarimBas, Math.Min(bekleyen != "" && soylenen.Count > 0 ? soylenen[0].Ticks : long.MaxValue, artan != null ? artanBas : long.MaxValue)); lock (kuyruk) islenen = long.MaxValue; }
 
         // ---- Gecikme: kelimenin söylenmesinden ekrana yazılmasına kadar, yeni yazılan kelimelerin ortalaması ----
         readonly List<DateTime> soylenen = new List<DateTime>(); DateTime sonSoylenen;
@@ -1638,7 +1638,7 @@ namespace Technoscope
                 double sn; string tamam = t.SonCumle(ses.Length / 16000.0 - 1.2, out sn); Duyuldu(t, p.Bitis, soz, tamam == null ? 99 : sn); int kes = tamam == null ? 0 : KesimYeri(ses, (int)(sn * 16000));
                 if (ses.Length - kes < 14 * 16000 && ses.Length - kes > 1600)
                 {
-                    artan = new float[ses.Length - kes]; Array.Copy(ses, kes, artan, 0, artan.Length);
+                    artan = new float[ses.Length - kes]; Array.Copy(ses, kes, artan, 0, artan.Length); artanBas = p.Bitis.AddSeconds(-artan.Length / 16000.0).Ticks;
                     if (tamam == null) { GeciciYaz((bekleyen + " " + t.Metin).Trim(), t.DilKodu); return; }
                     t.Metin = tamam;
                 }
