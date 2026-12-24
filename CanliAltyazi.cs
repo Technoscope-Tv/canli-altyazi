@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Konuşmayı internetsiz olarak altyazıya çevirir")]
-[assembly: AssemblyVersion("3.4.0.0")]
-[assembly: AssemblyFileVersion("3.4.0.0")]
+[assembly: AssemblyVersion("3.5.0.0")]
+[assembly: AssemblyFileVersion("3.5.0.0")]
 
 namespace Technoscope
 {
@@ -1906,6 +1906,7 @@ namespace Technoscope
         public static readonly Dosya Turbo = new Dosya { Ad = "ggml-large-v3-turbo-q5_0.bin", Boy = 574041195, Sha = "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2", Adres = HF + "ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo-q5_0.bin" };
         public static readonly Dosya Kucuk = new Dosya { Ad = "ggml-small-q5_1.bin", Boy = 190085487, Sha = "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb", Adres = HF + "ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small-q5_1.bin" };
         public static readonly Dosya Gemma4B = new Dosya { Ad = "gemma-4-E4B-it-Q4_K_M.gguf", Boy = 4977171584, Sha = "85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87", Adres = HF + "unsloth/gemma-4-E4B-it-GGUF/resolve/bfc15c382204943c3a8fff0c750b94ae2364d7a3/gemma-4-E4B-it-Q4_K_M.gguf" };
+        public static readonly Dosya Gemma12BOrta = new Dosya { Ad = "gemma-4-12b-it-Q3_K_S.gguf", Boy = 5135014720, Sha = "564b1d460efbac33bbd3d16626a1fe484ba648c20d48db1a85a6b97d1d563cd7", Adres = HF + "unsloth/gemma-4-12b-it-GGUF/resolve/fc034cfff751157913579611efad8462ac1be606/gemma-4-12b-it-Q3_K_S.gguf" };
         public static readonly Dosya Gemma12B = new Dosya { Ad = "gemma-4-12b-it-Q4_K_M.gguf", Boy = 7121861440, Sha = "0a270ec9fe6b34f4a0d33992b6135117b484ebc4766ab76b51d4ae8c457e4c42", Adres = HF + "unsloth/gemma-4-12b-it-GGUF/resolve/fc034cfff751157913579611efad8462ac1be606/gemma-4-12b-it-Q4_K_M.gguf" };
 
         static string kok;
@@ -1929,12 +1930,14 @@ namespace Technoscope
         public static bool Nvidia
         { get { try { return File.Exists(Path.Combine(Environment.SystemDirectory, "nvcuda.dll")); } catch { return false; } } }
 
-        // Kalite: 0 dengeli (4B), 1 yüksek (12B), 2 ekran kartı yok
+        // Kalite: 0 dengeli (4B), 3 orta (12B, sıkıştırılmış), 1 yüksek (12B), 2 ekran kartı yok. Ayarda bu sayı saklanır, listedeki sıra KaliteSirasi
+        public static readonly int[] KaliteSirasi = { 0, 3, 1, 2 };
+        public static Dosya CeviriModeli(int kalite) { return kalite == 1 ? Gemma12B : kalite == 3 ? Gemma12BOrta : Gemma4B; }
         public static List<Dosya> Gerekli(int kalite)
         {
             var l = new List<Dosya> { WhisperCpu };
             if (kalite != 2 && Nvidia) l.Add(WhisperCuda);
-            l.Add(Llama); l.Add(Vad); l.Add(kalite == 2 ? Kucuk : Turbo); l.Add(kalite == 1 ? Gemma12B : Gemma4B);
+            l.Add(Llama); l.Add(Vad); l.Add(kalite == 2 ? Kucuk : Turbo); l.Add(CeviriModeli(kalite));
             return l;
         }
         public static List<Dosya> Eksik(int kalite) { return Gerekli(kalite).Where(d => !d.Var(Kok)).ToList(); }
@@ -2087,7 +2090,7 @@ namespace Technoscope
             durum(Dil.T("Çeviri modeli yükleniyor…", "Loading translation model…", "Übersetzungsmodell wird geladen…"));
             Llama = new Motor { Ad = "Llama" };
             Llama.Baslat(Exe(Depo.Llama.Klasor, "llama-server"),
-                "-m " + (kalite == 1 ? Depo.Gemma12B : Depo.Gemma4B).Ad + " -c 4096 -np 1 --jinja --reasoning-budget 0 --no-webui --offline -t " + Is + (kalite == 2 ? " -ngl 0" : ""), Depo.Kok);
+                "-m " + Depo.CeviriModeli(kalite).Ad + " -c 4096 -np 1 --jinja --reasoning-budget 0 --no-webui --offline -t " + Is + (kalite == 2 ? " -ngl 0" : ""), Depo.Kok);
             Llama.HazirBekle(600, iptal);
             new Ceviri { M = Llama }.Cevir("Good morning.", new Satir[0]);
         }
@@ -2894,6 +2897,7 @@ namespace Technoscope
         const string GitHubAdres = "https://github.com/Technoscope-Tv/canli-altyazi";
         const string MailAdres = "info@technoscopetv.com";
 
+        int Kalite { get { return Depo.KaliteSirasi[Math.Max(0, cmbKalite.SelectedIndex)]; } set { cmbKalite.SelectedIndex = Math.Max(0, Array.IndexOf(Depo.KaliteSirasi, value)); } }
         ComboBox cmbCihaz, cmbGiris, cmbKalite; DilKutusu cmbKaynak, cmbHedef; RadioButton rbCikis, rbGiris;
         Button btnBaslat, btnIndir, btnKaydet, btnTemizle;
         CheckBox chkSerit, chkKaynak; ComboBox cmbMod;
@@ -3026,6 +3030,7 @@ namespace Technoscope
             cmbKalite.Items.AddRange(new object[]
             {
                 Dil.T("Dengeli · 8 GB ekran kartı (ör. RTX 4060)", "Balanced · 8 GB graphics card (e.g. RTX 4060)", "Ausgewogen · Grafikkarte mit 8 GB (z. B. RTX 4060)"),
+                Dil.T("Orta · 8 GB ekran kartı, onu kullanan başka program kapalıyken", "Medium · 8 GB graphics card, with no other program using it", "Mittel · Grafikkarte mit 8 GB, wenn kein anderes Programm sie nutzt"),
                 Dil.T("Yüksek · 12 GB ve üstü ekran kartı", "High · graphics card with 12 GB or more", "Hoch · Grafikkarte ab 12 GB"),
                 Dil.T("Ekran kartı yok · yalnız işlemci (yavaş)", "No graphics card · CPU only (slow)", "Ohne Grafikkarte · nur CPU (langsam)")
             });
@@ -3060,12 +3065,12 @@ namespace Technoscope
 
             KisayollariKur(sekme[2]);
 
-            rbCikis.Checked = true; CihazlariYukle(0, ""); CihazlariYukle(1, ""); cmbKalite.SelectedIndex = Demo || Depo.Nvidia ? 0 : 2;
+            rbCikis.Checked = true; CihazlariYukle(0, ""); CihazlariYukle(1, ""); Kalite = Demo || Depo.Nvidia ? 0 : 2;
             if (!Demo) AyarlariYukle();
             GorunumDegisti(); KayitlariGoster();
             yukleniyor = false;
             AyarDegisti(); BaslatYazisi();
-            SekmeAc(!Demo && Depo.Eksik(cmbKalite.SelectedIndex).Count > 0 ? 3 : 0);
+            SekmeAc(!Demo && Depo.Eksik(Kalite).Count > 0 ? 3 : 0);
             zaman = new System.Windows.Forms.Timer { Interval = 80 };
             zaman.Tick += (o, e) => { OndeMi(); Tik(); };
             zaman.Start();
@@ -3127,7 +3132,7 @@ namespace Technoscope
         void DosyaDurumu()
         {
             if (yukleniyor || Demo || indiriyor) return;
-            var e = Depo.Eksik(cmbKalite.SelectedIndex);
+            var e = Depo.Eksik(Kalite);
             if (e.Count == 0)
             {
                 lblDosya.Text = Dil.T("✓ Hazır · internet gerekmez", "✓ Ready · no internet needed", "✓ Bereit · kein Internet nötig");
@@ -3143,7 +3148,7 @@ namespace Technoscope
         void IndirTikla()
         {
             if (indiriyor) { iptal = true; btnIndir.Enabled = false; return; }
-            int k = cmbKalite.SelectedIndex;
+            int k = Kalite;
             var l = Depo.Eksik(k);
             if (l.Count == 0) { DosyalariDenetle(k); return; }
             long toplam = l.Sum(d => d.Boy);
@@ -3194,7 +3199,7 @@ namespace Technoscope
         // ---- Altyazı ----
         void Baslat()
         {
-            int kalite = cmbKalite.SelectedIndex;
+            int kalite = Kalite;
             var eksik = Depo.Eksik(kalite);
             eksik.Remove(Depo.WhisperCuda); // olmadan da çalışır (yavaş)
             if (eksik.Count > 0)
@@ -3368,7 +3373,7 @@ namespace Technoscope
                 Directory.CreateDirectory(Path.GetDirectoryName(AyarDosyasi));
                 File.WriteAllLines(AyarDosyasi, new[]
                 {
-                    "AYAR|dil|" + Dil.Kodlar[Dil.K], Tema.AyarSatiri(), "N|kalite|" + cmbKalite.SelectedIndex, "N|kayit|" + seciliKayit,
+                    "AYAR|dil|" + Dil.Kodlar[Dil.K], Tema.AyarSatiri(), "N|kalite|" + Kalite, "N|kayit|" + seciliKayit,
                     "N|dilek|" + cmbKaynak.Ek, "N|hedefek|" + cmbHedef.Ek
                 }.Concat(tuslar.Where(t => t.Value != Keys.None).Select(t => "N|tus." + t.Key + "|" + Komutlar.Yaz(t.Value))).Concat(AyarSatirlari()).ToArray(), Encoding.UTF8);
             }
@@ -3400,7 +3405,7 @@ namespace Technoscope
                     else if (a[1] == "hedef") cmbHedef.Kod = v;
                     else if (a[1] == "dilek") cmbKaynak.Ek = v;
                     else if (a[1] == "hedefek") cmbHedef.Ek = v;
-                    else if (a[1] == "kalite") cmbKalite.SelectedIndex = n;
+                    else if (a[1] == "kalite") Kalite = n;
                     else if (a[1] == "servis") cmbServis.SelectedIndex = n >= 0 && n <= 2 ? n : 0;
                     else if (a[1] == "kayit") seciliKayit = v;
                     else if (a[1].StartsWith("tus.")) tuslar[a[1].Substring(4)] = Komutlar.Oku(v);

@@ -70,7 +70,7 @@ Wird das Programm geschlossen oder ein anderer Eintrag gewählt, ohne Aktualisie
 
 | Einstellung | Bedeutung |
 |---|---|
-| Übersetzungsqualität | Ausgewogen: Grafikkarte mit 8 GB. Hoch: ab 12 GB. Ohne Grafikkarte: nur CPU, mit deutlicher Verzögerung. |
+| Übersetzungsqualität | Ausgewogen: Grafikkarte mit 8 GB. Mittel: ebenfalls 8 GB, aber nur, wenn kein anderes Programm (z. B. vMix) die Karte nutzt; übersetzt besser, langsamer. Hoch: ab 12 GB. Ohne Grafikkarte: nur CPU, mit deutlicher Verzögerung. |
 | Modelldateien | **Dateien prüfen** testet, ob die geladenen Dateien unbeschädigt sind; dafür ist kein Internet nötig. Ist eine Datei beschädigt oder fehlt sie, lädt **Herunterladen** nur diese. |
 | Fachbegriffe | Durch Kommas getrennte Liste; hilft beim Erkennen und beim Schreiben. `Kreuzschiene=router` schreibt router in der Übersetzung. |
 | Desktop | Legt eine Verknüpfung an; nach einem Update öffnet sie die neue Version. |

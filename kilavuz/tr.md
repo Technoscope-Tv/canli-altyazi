@@ -70,7 +70,7 @@ Güncelle'ye basmadan programı kapatır ya da başka bir kayda geçerseniz prog
 
 | Ayar | Anlamı |
 |---|---|
-| Çeviri kalitesi | Dengeli: 8 GB ekran kartı. Yüksek: 12 GB ve üstü. Ekran kartı yok: yalnız işlemci, belirgin gecikme olur. |
+| Çeviri kalitesi | Dengeli: 8 GB ekran kartı. Orta: yine 8 GB, ama ekran kartını kullanan başka program (ör. vMix) kapalıyken; daha iyi çevirir, daha yavaştır. Yüksek: 12 GB ve üstü. Ekran kartı yok: yalnız işlemci, belirgin gecikme olur. |
 | Model dosyaları | **Dosyaları denetle** inmiş dosyaların sağlam olup olmadığına bakar; internet gerekmez. Bozuk ya da eksik dosya varsa **İndir** yalnız onu indirir. |
 | Teknik terimler | Virgülle ayrılmış liste; hem doğru duyulmasını hem doğru yazılmasını sağlar. `Kreuzschiene=router` yazarsanız çeviride router kullanılır. |
 | Masaüstü | Masaüstüne kısayol koyar; güncellemeden sonra kısayol yeni sürümü açar. |

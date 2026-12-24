@@ -343,7 +343,7 @@ namespace Technoscope
             var sb = new StringBuilder(); var sw = System.Diagnostics.Stopwatch.StartNew(); var c = CultureInfo.InvariantCulture; int resim = 0; double sonAn = -1; bool gec = false;
             Action<string> yaz = x => sb.AppendLine(sw.Elapsed.TotalSeconds.ToString("0.0", c) + "  " + x);
             var f = new AnaForm(); bool kelimeTamam = false; int kelimeTur = 0, durTur = 0; var t = new System.Windows.Forms.Timer { Interval = 20 }; int son = -1, tur = 0, durCumle = -1; double durAn = -1;
-            f.Shown += (o, e) => { f.cmbKalite.SelectedIndex = kalite; f.G.Mod = 0; f.G.Orijinal.Goster = true; f.G.TakipIc = true; f.VideoAc(dosya); if (f.video == null) { yaz("HATA pencere açılmadı: " + f.lblDurum.Text); f.Close(); } else t.Start(); };
+            f.Shown += (o, e) => { f.Kalite = kalite; f.G.Mod = 0; f.G.Orijinal.Goster = true; f.G.TakipIc = true; f.VideoAc(dosya); if (f.video == null) { yaz("HATA pencere açılmadı: " + f.lblDurum.Text); f.Close(); } else t.Start(); };
             t.Tick += (o, e) =>
             {
                 var v = f.video; if (v == null) { t.Stop(); f.Close(); return; } if (!v.TopMost) { v.TopMost = true; if (f.serit != null) f.serit.BringToFront(); }

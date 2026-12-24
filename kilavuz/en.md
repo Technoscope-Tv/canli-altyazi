@@ -70,7 +70,7 @@ If you close the program or choose another entry without pressing Update, the pr
 
 | Setting | Meaning |
 |---|---|
-| Translation quality | Balanced: 8 GB graphics card. High: 12 GB or more. No graphics card: CPU only, with a noticeable delay. |
+| Translation quality | Balanced: 8 GB graphics card. Medium: also 8 GB, but with no other program (e.g. vMix) using the card; translates better, slower. High: 12 GB or more. No graphics card: CPU only, with a noticeable delay. |
 | Model files | **Check files** tests whether the downloaded files are intact; no internet needed. If a file is damaged or missing, **Download** fetches only that one. |
 | Technical terms | A comma-separated list; helps words to be both heard and written correctly. `Kreuzschiene=router` writes router in the translation. |
 | Desktop | Puts a shortcut on the desktop; after an update it opens the new version. |
