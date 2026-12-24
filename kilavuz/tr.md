@@ -118,6 +118,8 @@ Altyazı sekmesindeki **Tarayıcı…** düğmesi programın kendi tarayıcısı
 2. YouTube'da videoyu açın, adres kutusuna adresini yapıştırın ya da aranacak sözü yazıp Enter'a basın. Bilgisayardaki video için **Dosya…** düğmesini kullanın.
 3. Video birkaç saniye bekler, altyazı hazır olunca kendiliğinden başlar. Başka yere atlayınca da kısa bir süre bekler.
 
+- **Ses çıkışı seçmeniz gerekmez.** Ses doğrudan bu tarayıcıdan alınır; Firefox ya da başka bir tarayıcı kullanılmaz.
+- Altyazı kendiliğinden videoya oturur. **Görünüm** sekmesinden **Videonun hemen altında** ya da **Videonun içinde, altta** seçin.
 - **Canlı yayında, Teams ve Zoom'da olmaz**, çünkü ilerisi dinlenemez. Bunlar için altyazıyı ana pencereden başlatın.
 - Netflix gibi korumalı sitelerin sesi alınamayabilir.
 - Pencere açıkken internete girilir ve video iki kez indirilir. Tanıma ve çeviri yine bilgisayarınızda yapılır.

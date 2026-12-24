@@ -268,7 +268,7 @@ namespace Technoscope
                 case "takip": G.Takip = !G.Takip; break;
                 case "buyut": G.Buyut(2); break;
                 case "kucult": G.Buyut(-2); break;
-                case "alt": case "ust": if (G.Takip) return; if (serit != null) serit.Bounds = SeritYeri(serit, ad == "ust"); else seritYer = SeritYeri(this, ad == "ust"); break;
+                case "alt": case "ust": if (G.Takip || video != null) return; if (serit != null) serit.Bounds = SeritYeri(serit, ad == "ust"); else seritYer = SeritYeri(this, ad == "ust"); break;
                 case "temizle": if (serit != null) serit.Temizle(); return;
                 case "dil": cmbKaynak.Kod = deger != "" ? deger : Sonraki(cmbKaynak.Kisa, cmbKaynak.Kod); return;
                 case "hedef": cmbHedef.Kod = deger != "" ? deger : Sonraki(cmbHedef.Kisa, cmbHedef.Kod); return;

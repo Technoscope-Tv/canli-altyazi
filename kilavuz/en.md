@@ -118,6 +118,8 @@ The **Browser…** button on the Subtitles tab opens the program's own browser. 
 2. Open the video on YouTube, paste its address into the address box, or type something to search for and press Enter. For a video on your computer use **File…**.
 3. The video waits a few seconds and starts by itself once the subtitles are ready. It also waits briefly after you jump to another position.
 
+- **There is no need to choose an audio output.** The sound comes straight from this browser; Firefox or any other browser is not used.
+- The subtitles attach to the video by themselves. In the **Appearance** tab choose **Just below the video** or **Inside the video, at the bottom**.
 - **It does not work with live streams, Teams or Zoom**, because there is nothing ahead to listen to. Start subtitles from the main window for those.
 - The sound of protected sites such as Netflix may not be available.
 - While the window is open it uses the internet and downloads the video twice. Recognition and translation still run on your computer.

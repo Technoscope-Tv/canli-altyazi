@@ -19,7 +19,7 @@ using Microsoft.Web.WebView2.WinForms;
 namespace Technoscope
 {
     // Sayfadaki videonun son bildirdiği durum
-    class VideoYeri { public double An, Sure = -1, Hiz = 1; public bool Dur, Ara, Reklam; public int Hazir; public string Url = ""; public DateTime Zaman; }
+    class VideoYeri { public Rectangle Kutu; public double An, Sure = -1, Hiz = 1; public bool Dur, Ara, Reklam; public int Hazir; public string Url = ""; public DateTime Zaman; }
 
     // İki videoyu eşler. Yalnız karar verir, pencere bilmez (kendi kendine testte ayrıca denenir).
     class Esgudum
@@ -80,7 +80,25 @@ namespace Technoscope
 
         public const string YouTube = "https://www.youtube.com/";
         readonly Panel ust = new Panel(), govde = new Panel(); readonly TextBox adresKutu = new TextBox(); readonly Label durum = new Label(); readonly ToolTip ipuc = new ToolTip();
-        public Rectangle VideoAlani { get { return govde.RectangleToScreen(govde.ClientRectangle); } }
+        // Videonun ekranda görünen bölümü; video yoksa ya da kaydırılıp gittiyse boş
+        public Rectangle VideoAlani
+        {
+            get
+            {
+                var a = A; if (a == null || WindowState == FormWindowState.Minimized) return Rectangle.Empty;
+                var s = govde.RectangleToScreen(govde.ClientRectangle); var k = a.Kutu; k.Offset(s.Location); k = Rectangle.Intersect(k, s);
+                return k.Width >= 200 && k.Height >= 100 ? k : Rectangle.Empty;
+            }
+        }
+        // Şerit videonun hemen altına ya da içine, altta oturur
+        int ortuTur; bool ortulu;
+        public void SeritKoy(AltyaziForm serit, bool ic)
+        {
+            var a = VideoAlani; if (a.IsEmpty) { serit.Sakli = true; return; }
+            if (ortuTur++ % 6 == 0) ortulu = VideoTakip.Ortulu(Handle, a);
+            serit.Olcek = VideoTakip.Olcek(a.Width); var y = VideoTakip.SeritYeri(a, serit.TakipBoyu(), ic, Screen.FromRectangle(a).Bounds); if (serit.Bounds != y) serit.Bounds = y;
+            serit.Sakli = ortulu;
+        }
 
         internal static string Adres(string s)
         {
@@ -197,6 +215,7 @@ namespace Technoscope
             }
             if (t == "yok") { if (onde) O = null; else { A = null; E.Sifirla(); } return; }
             var y = new VideoYeri { An = n("an"), Sure = n("sure"), Hiz = n("hiz"), Hazir = (int)n("hazir"), Dur = (bool)k["dur"], Ara = (bool)k["ara"], Reklam = (bool)k["reklam"], Url = (string)k["url"], Zaman = DateTime.UtcNow };
+            var kt = (object[])k["kutu"]; y.Kutu = new Rectangle(Convert.ToInt32(kt[0]), Convert.ToInt32(kt[1]), Convert.ToInt32(kt[2]), Convert.ToInt32(kt[3]));
             if (onde) { O = Anahtar(y.Url) == Anahtar(onUrl) ? y : null; return; }
             if (Anahtar(y.Url) != Anahtar(onUrl)) { onUrl = y.Url; O = null; E.Sifirla(); on.CoreWebView2.Navigate(onUrl); }
             A = y;
@@ -219,6 +238,7 @@ namespace Technoscope
 
         public void Komut(string k) { Calistir(asil, k); }
 
+        static void Resimle(string yol) { var b = Screen.PrimaryScreen.Bounds; using (var m = new Bitmap(b.Width, b.Height)) { using (var g = Graphics.FromImage(m)) g.CopyFromScreen(b.Location, Point.Empty, b.Size); m.Save(yol); } }
         // --video-dene <çıktı> <video>: gerçek Windows'ta pencereyi açar, iki kopyanın farkını ve gelen sesi ölçer
         public static int Dene(string cikti, string adres)
         {
@@ -234,10 +254,14 @@ namespace Technoscope
                 yaz("izlenen " + (a == null ? "yok" : a.An.ToString("0.00") + (a.Dur ? " duruyor" : " oynuyor")) + "  önde " + (n == null ? "yok" : n.An.ToString("0.00") + (n.Dur ? " duruyor" : " oynuyor")) + "  ses " + (ses.Count / 16000.0).ToString("0.00") + "  kayma " + fark.ToString("0.00") + (f.E.Bekliyor ? "  bekletiyor" : ""));
                 if (!ilkOynadi && a != null && !a.Dur && a.An > 0.3 && !f.E.Bekliyor && f.E.Fark > 5) { ilkOynadi = true; hazirSn = sw.Elapsed.TotalSeconds; yaz("İZLENEN BAŞLADI, öndeki fark " + f.E.Fark.ToString("0.00")); }
                 if (adim == 6) f.Komut("oynat()");
-                if (adim == 40) { using (var m = new Bitmap(f.Width, f.Height)) { using (var g = Graphics.FromImage(m)) g.CopyFromScreen(f.Location, Point.Empty, m.Size); m.Save(cikti + ".png"); } yaz("başa sarma"); f.Komut("git(2)"); }
-                if (adim == 60) f.Close();
+                if (adim == 40) { Resimle(cikti + ".png"); yaz("başa sarma"); f.Komut("git(2)"); }
+                if (adim == 50) Resimle(cikti + ".ic.png"); if (adim == 60) f.Close();
             };
-            t.Start(); Application.Run(f);
+            // Şeridin yeri: önce altta, başa sarınca içinde
+            var se = new AltyaziForm(new Gorunum { Tek = true }); se.Show(f); se.KesinEkle(new Satir { Turkce = "Deneme altyazısı", Kaynak = "Test" }); bool yer = true; int bakilan = 0;
+            var t2 = new System.Windows.Forms.Timer { Interval = 50 }; t2.Tick += (o, e) => { f.SeritKoy(se, adim > 40); var a = f.VideoAlani; if (a.IsEmpty || adim % 10 != 5) return; bakilan++; yer &= !se.Sakli && Math.Abs(se.Left + se.Width / 2 - a.Left - a.Width / 2) < 3 && (adim > 40 ? se.Bottom <= a.Bottom : Math.Abs(se.Top - a.Bottom) < 3); if (adim == 35 && bakilan % 9 == 0) yaz("video " + a + " şerit " + se.Bounds); };
+            f.Shown += (o, e) => t2.Start(); f.FormClosing += (o, e) => t2.Stop();
+            t.Start(); Application.Run(f); yaz("şerit " + (yer && bakilan > 0 ? "videonun üzerinde" : "YANLIŞ YERDE")); if (!yer || bakilan == 0) ilkOynadi = false;
             double e2 = ses.Sum(x => (double)x * x), rms = ses.Count == 0 ? 0 : Math.Sqrt(e2 / ses.Count);
             yaz("parça " + parca + "  ses gücü " + rms.ToString("0.000") + "  en büyük kayma " + enCok.ToString("0.00") + "  " + (ilkOynadi && rms > 0.005 ? "BAŞARILI" : "BAŞARISIZ"));
             File.WriteAllText(cikti, sb.ToString(), Encoding.UTF8); return ilkOynadi && rms > 0.005 ? 0 : 1;
@@ -247,7 +271,7 @@ namespace Technoscope
     partial class AnaForm
     {
         internal static readonly DateTime VideoSifir = new DateTime(2000, 1, 1);
-        VideoForm video; readonly List<Satir> zamanli = new List<Satir>(); int gosterilen = -1; double videoSes; bool videoBosaldi; System.Windows.Forms.Timer videoSaati; int videoTur;
+        VideoForm video; readonly List<Satir> zamanli = new List<Satir>(); int gosterilen = -1; double videoSes; bool videoBosaldi; System.Windows.Forms.Timer videoSaati;
 
         public void VideoAc(string adres = null)
         {
@@ -266,9 +290,15 @@ namespace Technoscope
                 });
             };
             v.Ses = (f, an) => { if (hat == null || !calisiyor) return; videoSes = an; hat.B.Ekle(f); };
-            v.FormClosed += (o, e) => { video = null; videoSaati.Dispose(); if (kapaniyor) return; if (serit != null) serit.Esli = false; Durdur(); TakipGuncelle(); };
+            v.FormClosed += (o, e) => { video = null; videoSaati.Dispose(); if (kapaniyor) return; if (serit != null) serit.Esli = false; Durdur(); TakipGuncelle(); TarayiciDurumu(); };
             videoSaati = new System.Windows.Forms.Timer { Interval = 50 }; videoSaati.Tick += (o, e) => VideoTik(); videoSaati.Start();
-            v.Show(); TakipGuncelle(); if (calisiyor) SesAc();
+            TarayiciDurumu(); v.Show(); TakipGuncelle(); if (calisiyor) SesAc();
+        }
+
+        // Tarayıcı açıkken ses ondan gelir: ses seçimi ve "Videoyu takip et" beklemede kalır
+        void TarayiciDurumu()
+        {
+            bool t = video != null; rbCikis.Enabled = rbGiris.Enabled = !t; gorunum.Tarayici = t; gorunum.Yukle(); BaslatYazisi();
         }
 
         void VideoTik()
@@ -277,8 +307,7 @@ namespace Technoscope
             if (serit != null)
             {
                 serit.Esli = takipte = true;
-                if (videoTur++ % 6 == 0) serit.Sakli = v.WindowState == FormWindowState.Minimized || VideoTakip.Ortulu(v.Handle, v.VideoAlani);
-                var a = v.VideoAlani; if (a.Width > 200 && a.Height > 100) { serit.Olcek = VideoTakip.Olcek(a.Width); var y = VideoTakip.SeritYeri(a, serit.TakipBoyu(), true, Screen.FromRectangle(a).Bounds); if (serit.Bounds != y) serit.Bounds = y; }
+                v.SeritKoy(serit, G.TakipIc);
             }
             var h = hat; if (h == null || !calisiyor) return;
             if (v.E.Bitti && !videoBosaldi) { videoBosaldi = true; for (int i = 0; i < 50; i++) { videoSes += 0.03; h.B.Ekle(new float[Bolucu.Kare]); } } // video bitti: son cümle de yazılsın

@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Konuşmayı internetsiz olarak altyazıya çevirir")]
-[assembly: AssemblyVersion("3.0.0.0")]
-[assembly: AssemblyFileVersion("3.0.0.0")]
+[assembly: AssemblyVersion("3.1.0.0")]
+[assembly: AssemblyFileVersion("3.1.0.0")]
 
 namespace Technoscope
 {
@@ -2704,6 +2704,7 @@ namespace Technoscope
         class Sutun { public CheckBox Kalin, Kontur; public ComboBox Tip, Hiza; public NumericUpDown Punto; public Button Renk; }
         readonly Gorunum G; readonly Action degisti; bool yukleniyor; readonly Sutun[] S = new Sutun[3];
         readonly ComboBox cmbYer, cmbTakip; readonly NumericUpDown nudCumle, nudSure, nudKalma; readonly TrackBar kayOpak; readonly Label lblOpak; readonly CheckBox chkBos, chkKilit, chkTakip, chkVideo; readonly Button btnZemin; readonly Button[] yer = new Button[2];
+        public bool Tarayici; // programın tarayıcısı açık: şerit her zaman videoya oturur
         public bool Soruyor; // renk penceresi açık
 
         public GorunumPaneli(Gorunum g, Action degisti, Action<bool> yerlestir)
@@ -2800,7 +2801,7 @@ namespace Technoscope
             }
             cmbYer.Enabled = G.Orijinal.Goster; nudCumle.Enabled = !G.Tek;
             cmbYer.SelectedIndex = G.OAlt ? 1 : 0; nudCumle.Value = G.Cumle; nudSure.Value = G.Sure; nudKalma.Value = G.Kalma; nudKalma.Enabled = G.Tek; btnZemin.BackColor = G.Zemin; kayOpak.Value = G.Opak; lblOpak.Text = Dil.T("%" + G.Opak, G.Opak + "%", G.Opak + " %");
-            chkBos.Checked = G.BosGizle; chkKilit.Checked = G.Kilit; chkTakip.Checked = G.Takip; chkVideo.Checked = G.YalnizVideo; cmbTakip.SelectedIndex = G.TakipIc ? 1 : 0; cmbTakip.Enabled = G.Takip; yer[0].Enabled = yer[1].Enabled = !G.Takip;
+            chkBos.Checked = G.BosGizle; chkKilit.Checked = G.Kilit; chkTakip.Checked = G.Takip; chkVideo.Checked = G.YalnizVideo; cmbTakip.SelectedIndex = G.TakipIc ? 1 : 0; cmbTakip.Enabled = G.Takip || Tarayici; chkTakip.Enabled = chkVideo.Enabled = !Tarayici; yer[0].Enabled = yer[1].Enabled = !G.Takip && !Tarayici;
             yukleniyor = false;
         }
 
@@ -3026,7 +3027,7 @@ namespace Technoscope
             bool d = calisiyor || basliyor;
             btnBaslat.Text = d ? Dil.T("■ Durdur", "■ Stop", "■ Stopp") : Dil.T("▶ Altyazıyı başlat", "▶ Start subtitles", "▶ Untertitel starten");
             btnBaslat.BackColor = d ? Tema.Kirmizi : Tema.Mavi;
-            cmbKalite.Enabled = !d && !indiriyor; cmbCihaz.Enabled = rbCikis.Checked; cmbGiris.Enabled = rbGiris.Checked;
+            cmbKalite.Enabled = !d && !indiriyor; cmbCihaz.Enabled = rbCikis.Checked && video == null; cmbGiris.Enabled = rbGiris.Checked && video == null;
             btnIndir.Enabled = !d || indiriyor; btnBaslat.Enabled = !indiriyor;
         }
         void Durum(string s, Color c) { lblDurum.Text = s; lblDurum.ForeColor = c; }
@@ -3211,7 +3212,7 @@ namespace Technoscope
             double b = h.BekleyenSaniye; string sh = sesHata[0] ?? sesHata[1];
             if (sh != null) Durum("✕ " + Dil.T("Ses alınamıyor: ", "Cannot capture audio: ", "Kein Audiosignal: ") + sh, Tema.Kirmizi);
             else if (b > 12) Durum(Dil.T("Bilgisayar yetişemiyor, altyazı geriden geliyor", "The computer cannot keep up, subtitles are lagging", "Der Computer kommt nicht nach, Untertitel hinken hinterher"), Tema.Kirmizi);
-            else Durum(Dil.T("✓ Dinleniyor", "✓ Listening", "✓ Hört mit") + ServisDurumu(h), Tema.Yesil);
+            else Durum(Dil.T("✓ Dinleniyor", "✓ Listening", "✓ Hört mit") + (video != null ? Dil.T(" · ses tarayıcıdan", " · browser sound", " · Ton aus dem Browser") : "") + ServisDurumu(h), Tema.Yesil);
             if (motorNot != "") lblAltDurum.Text = motorNot;
         }
 

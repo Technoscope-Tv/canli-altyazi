@@ -24,7 +24,9 @@
     };
     ctx.createMediaElementSource(v).connect(p); p.connect(ctx.destination); tut = p; // p yalnız sessizlik verir
   }
-  function bildir(olay) { if (v) yolla({ t: "yer", olay: olay || "", an: v.currentTime, sure: isFinite(v.duration) ? v.duration : -1, dur: v.paused || v.ended, hazir: v.readyState, ara: v.seeking, hiz: v.playbackRate, reklam: reklam(), url: location.href }); }
+  // Videonun sayfadaki yeri, ekran pikseliyle: şerit buraya oturur
+  function kutu() { var k = v.getBoundingClientRect(), o = window.devicePixelRatio; return [k.left * o, k.top * o, k.width * o, k.height * o].map(Math.round); }
+  function bildir(olay) { if (v) yolla({ t: "yer", kutu: kutu(), olay: olay || "", an: v.currentTime, sure: isFinite(v.duration) ? v.duration : -1, dur: v.paused || v.ended, hazir: v.readyState, ara: v.seeking, hiz: v.playbackRate, reklam: reklam(), url: location.href }); }
   // Sona gelince durur: sıradaki videoya geçmesin
   function hizla() {
     if (rol != "on" || !v || reklam()) return;

@@ -118,6 +118,8 @@ Die Schaltfläche **Browser…** im Reiter Untertitel öffnet den eigenen Browse
 2. Das Video auf YouTube öffnen, seine Adresse in das Adressfeld einfügen oder einen Suchbegriff eingeben und Enter drücken. Für ein Video auf dem Computer **Datei…** verwenden.
 3. Das Video wartet einige Sekunden und startet von selbst, sobald die Untertitel bereit sind. Auch nach einem Sprung wartet es kurz.
 
+- **Eine Audioausgabe muss nicht gewählt werden.** Der Ton kommt direkt aus diesem Browser; Firefox oder ein anderer Browser wird nicht benutzt.
+- Die Untertitel setzen sich von selbst ans Video. Im Reiter **Aussehen** **Direkt unter dem Video** oder **Im Video, unten** wählen.
 - **Mit Livestreams, Teams und Zoom geht es nicht**, weil es dort nichts im Voraus zu hören gibt. Dafür die Untertitel im Hauptfenster starten.
 - Der Ton geschützter Seiten wie Netflix ist möglicherweise nicht verfügbar.
 - Solange das Fenster offen ist, wird das Internet benutzt und das Video zweimal geladen. Erkennung und Übersetzung laufen weiterhin auf Ihrem Computer.

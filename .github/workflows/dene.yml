@@ -41,7 +41,7 @@ jobs:
         timeout-minutes: 2
         run: |
           New-Item -ItemType Directory -Force cikti | Out-Null
-          $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--video-dene","cikti\video.txt","test\konusma.webm" -Wait -PassThru
+          $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--video-dene","cikti\video.txt","test\sayfa.html" -Wait -PassThru
           Get-Content cikti\video.txt -Encoding UTF8
           if ($p.ExitCode -ne 0) { throw "Video penceresi başarısız" }
       - name: Sekme değişince gizlenen şerit
