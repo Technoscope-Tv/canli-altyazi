@@ -98,6 +98,7 @@ namespace Technoscope
             foreach (var o in onceki) { ekle("user", "<text>" + o.Kaynak + "</text>"); ekle("model", o.Turkce); }
             ekle("user", "<text>" + metin + "</text>");
             string g = js.Serialize(new { system_instruction = new { parts = new[] { new { text = yonerge } } }, contents = tur, generationConfig = new { maxOutputTokens = 1000, thinkingConfig = new { thinkingLevel = "minimal" } } });
+            GeminiBugun(1);
             return GeminiOku(Gonder(GeminiAdres + "/v1beta/models/" + GeminiModel + ":generateContent", new Dictionary<string, string> { { "x-goog-api-key", anahtar } }, g, ms));
         }
         internal static string GeminiOku(string j)
@@ -105,6 +106,45 @@ namespace Technoscope
             var p = Yol(js.DeserializeObject(j), "candidates", 0, "content", "parts") as IEnumerable; if (p == null) return "";
             var sb = new StringBuilder(); foreach (var x in p) if (!true.Equals(Yol(x, "thought"))) sb.Append(Yol(x, "text") as string);
             return sb.ToString();
+        }
+
+        // Kalan hak. DeepL bunu bildirir; Google bildirmez, yalnız bu programın gönderdiği istekler sayılabilir
+        public string Hak(int ms)
+        {
+            if (Tur == Gemini) return Dil.T("Bu programdan bugün gönderilen istek: ", "Requests sent by this program today: ", "Heute gesendete Anfragen: ") + GeminiBugun().ToString("N0", Dil.Kultur) + Dil.T(". Kalan hak yalnız Google'ın sayfasında yazar.", ". Only Google's page shows what is left.", ". Den Rest zeigt nur die Seite von Google.");
+            var b = new Dictionary<string, string> { { "Authorization", "DeepL-Auth-Key " + anahtar } };
+            try { return HakOku(Gonder(DeepLAdres + "/v2/usage", b, null, ms)); }
+            catch (ServisHatasi x)
+            {
+                if (x.Kod != 403 || !DeepLAdres.Contains(".deepl.com")) throw;
+                return HakOku(Gonder((DeepLAdres.Contains("api-free") ? "https://api.deepl.com" : "https://api-free.deepl.com") + "/v2/usage", b, null, ms));
+            }
+        }
+        internal static string HakOku(string j)
+        {
+            var o = js.DeserializeObject(j); Func<string, long> al = a => { var v = Yol(o, a); return v == null ? -1 : Convert.ToInt64(v); };
+            long n = al("character_count"), s = al("character_limit"), an = al("api_key_character_count"), sinir = al("api_key_character_limit"); if (n < 0 || s < 0) return "";
+            if (an >= 0 && sinir >= 0 && sinir - an < s - n) { n = an; s = sinir; } // anahtarın kendi sınırı daha önce dolacaksa o geçerlidir
+            if (s >= 1000000000000) return Dil.T("Kullanılan: ", "Used: ", "Verbraucht: ") + n.ToString("N0", Dil.Kultur) + Dil.T(" karakter, sınır yok", " characters, no limit", " Zeichen, kein Limit");
+            return Dil.T("Kalan hak: ", "Remaining: ", "Verbleibend: ") + Math.Max(0, s - n).ToString("N0", Dil.Kultur) + " / " + s.ToString("N0", Dil.Kultur) + Dil.T(" karakter", " characters", " Zeichen");
+        }
+
+        // Google günü Pasifik saatiyle gece yarısı başlatır
+        public static string SayacDosyasi; static readonly object sayacKilit = new object(); static string sayacGun = ""; static int sayac;
+        static string PasifikGun()
+        {
+            foreach (var ad in new[] { "Pacific Standard Time", "America/Los_Angeles" }) try { return TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTime.UtcNow, ad).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture); } catch { }
+            return DateTime.UtcNow.AddHours(-8).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        }
+        static int GeminiBugun(int ekle = 0)
+        {
+            lock (sayacKilit)
+            {
+                if (sayacGun == "" && SayacDosyasi != null) try { var p = File.ReadAllText(SayacDosyasi).Split('|'); sayac = int.Parse(p[1]); sayacGun = p[0]; } catch { }
+                string g = PasifikGun(); if (g != sayacGun) { sayacGun = g; sayac = 0; }
+                if (ekle != 0) { sayac += ekle; if (SayacDosyasi != null) try { File.WriteAllText(SayacDosyasi, g + "|" + sayac); } catch { } }
+                return sayac;
+            }
         }
 
         static object Yol(object o, params object[] yol)
@@ -126,11 +166,11 @@ namespace Technoscope
             try
             {
                 ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; // TLS 1.2
-                var r = (HttpWebRequest)WebRequest.Create(adres); r.Method = "POST"; r.ContentType = "application/json"; r.Timeout = ms; r.ReadWriteTimeout = ms; r.ServicePoint.Expect100Continue = false;
+                var r = (HttpWebRequest)WebRequest.Create(adres); r.Method = govde == null ? "GET" : "POST"; if (govde != null) r.ContentType = "application/json"; r.Timeout = ms; r.ReadWriteTimeout = ms; r.ServicePoint.Expect100Continue = false;
                 r.ServicePoint.MaxIdleTime = 10000; r.ConnectionGroupName = "c" + grup; // boşta kalan bağlantı yeniden kullanılmaz; hatadan sonra yenisi açılır
                 if (r.Proxy != null) r.Proxy.Credentials = CredentialCache.DefaultCredentials;
                 foreach (var b in baslik) r.Headers[b.Key] = b.Value;
-                var v = Encoding.UTF8.GetBytes(govde); using (var s = r.GetRequestStream()) s.Write(v, 0, v.Length);
+                if (govde != null) { var v = Encoding.UTF8.GetBytes(govde); using (var s = r.GetRequestStream()) s.Write(v, 0, v.Length); }
                 using (var y = r.GetResponse()) using (var s = new StreamReader(y.GetResponseStream(), Encoding.UTF8)) return s.ReadToEnd();
             }
             catch (WebException x)
@@ -173,12 +213,12 @@ namespace Technoscope
     // Genel sekmesindeki "Çeviri nerede yapılsın" bölümü
     partial class AnaForm
     {
-        ComboBox cmbServis; TextBox txtAnahtar; Button btnAnahtarDene; LinkLabel lnkAnahtar; Label lblServis, lblTanitim; string[] anahtarlar = { "", "", "" };
+        ComboBox cmbServis; TextBox txtAnahtar; Button btnAnahtarDene; LinkLabel lnkAnahtar, lnkHak; Label lblServis, lblHak, lblTanitim; string[] anahtarlar = { "", "", "" };
         int Servis { get { return cmbServis == null ? 0 : Math.Max(0, cmbServis.SelectedIndex); } }
 
         void ServisKur(Panel p, int x, int y)
         {
-            if (!Demo) anahtarlar = InternetCeviri.AnahtarOku();
+            if (!Demo) { anahtarlar = InternetCeviri.AnahtarOku(); InternetCeviri.SayacDosyasi = Path.Combine(Path.GetDirectoryName(AyarDosyasi), "CanliAltyazi-Gemini.txt"); }
             p.Controls.Add(Et(Dil.T("Çeviri nerede", "Where to translate", "Wo übersetzen"), 12, y + 3));
             cmbServis = new ComboBox { Location = new Point(x, y), Size = new Size(320, 26), DropDownStyle = ComboBoxStyle.DropDownList };
             cmbServis.Items.AddRange(new object[] { Dil.T("Bu bilgisayarda · internetsiz", "On this computer · offline", "Auf diesem Computer · offline"), Dil.T("DeepL · internet", "DeepL · internet", "DeepL · Internet"), Dil.T("Google Gemini · internet", "Google Gemini · internet", "Google Gemini · Internet") });
@@ -186,6 +226,12 @@ namespace Technoscope
             btnAnahtarDene = new Button { Text = Dil.T("Dene", "Test", "Testen"), Location = new Point(x + 578, y - 1), Size = new Size(80, 28), FlatStyle = FlatStyle.System };
             lnkAnahtar = new LinkLabel { Text = Dil.T("Anahtar al", "Get a key", "Schlüssel holen"), Location = new Point(x + 666, y + 4), AutoSize = true, LinkColor = Tema.Koyu ? AcikMavi : Tema.Mavi };
             lblServis = new Label { Location = new Point(x, y + 32), Size = new Size(752, 40), Tag = "sabit" };
+            lblHak = new Label { Location = new Point(x, y + 74), AutoSize = true };
+            lnkHak = new LinkLabel { Text = Dil.T("Sayfayı aç", "Open the page", "Seite öffnen"), Location = new Point(x, y + 74), AutoSize = true, Visible = false, LinkColor = Tema.Koyu ? AcikMavi : Tema.Mavi };
+            lnkHak.LinkClicked += (o, e) => { try { System.Diagnostics.Process.Start("https://aistudio.google.com/rate-limit"); } catch { } };
+            p.Controls.Add(lblHak); p.Controls.Add(lnkHak);
+            // Yalnız bu bölüm ekrandayken sorulur; anahtar yazılırken her harfte sorulmaz
+            var tHak = new System.Windows.Forms.Timer { Interval = 1000, Enabled = !Demo }; tHak.Tick += (o, e) => { if (p.Visible && Visible && WindowState != FormWindowState.Minimized) HakTik(); }; Disposed += (o, e) => tHak.Dispose();
             new ToolTip().SetToolTip(txtAnahtar, Dil.T("Hizmetin verdiği anahtar. Bu bilgisayarda şifreli saklanır.", "The key from the service. Stored encrypted on this computer.", "Der Schlüssel des Dienstes. Wird verschlüsselt auf diesem Computer gespeichert."));
             cmbServis.SelectedIndex = 0;
             cmbServis.SelectedIndexChanged += (o, e) => { ServisGoster(); ServisUygula(); if (!yukleniyor) AyarDegisti(); };
@@ -194,6 +240,21 @@ namespace Technoscope
             lnkAnahtar.LinkClicked += (o, e) => { try { System.Diagnostics.Process.Start(InternetCeviri.AnahtarSayfasi[Servis]); } catch { } };
             p.Controls.AddRange(new Control[] { cmbServis, txtAnahtar, btnAnahtarDene, lnkAnahtar, lblServis }); ServisGoster();
         }
+
+        string hakAnahtar = ""; DateTime hakZaman; bool hakSoruluyor;
+        void HakTik()
+        {
+            string a = Servis == 0 ? "" : Servis + "|" + anahtarlar[Servis];
+            if (a != hakAnahtar) { hakAnahtar = a; hakZaman = DateTime.UtcNow.AddSeconds(Servis == InternetCeviri.DeepL ? 1 : 0); HakYaz(""); }
+            if (hakSoruluyor || Servis == 0 || anahtarlar[Servis] == "" || DateTime.UtcNow < hakZaman) return;
+            var s = YeniServis(); hakSoruluyor = true; hakZaman = DateTime.UtcNow.AddSeconds(Servis == InternetCeviri.Gemini ? 2 : 30);
+            new Thread(() =>
+            {
+                string y; try { y = s.Hak(8000); } catch (Exception x) { y = Dil.T("Kalan hak alınamadı: ", "Could not get the remaining quota: ", "Restkontingent nicht abrufbar: ") + x.Message; }
+                hakSoruluyor = false; Ui(() => { if (a == hakAnahtar) HakYaz(y); });
+            }) { IsBackground = true }.Start();
+        }
+        void HakYaz(string s) { if (lblHak.Text != s) lblHak.Text = s; lnkHak.Visible = s != "" && Servis == InternetCeviri.Gemini; lnkHak.Left = lblHak.Right + 6; }
 
         bool servisYaziyor;
         void ServisGoster()

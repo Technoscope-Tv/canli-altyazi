@@ -439,7 +439,7 @@ namespace Technoscope
                         while (bas < 0 || b.Count < bas + boy)
                         {
                             int n = a.Read(t, 0, t.Length); if (n <= 0) break; b.AddRange(t.Take(n)); string u = System.Text.Encoding.UTF8.GetString(b.ToArray());
-                            if (bas < 0 && u.Contains("\r\n\r\n")) { bas = u.IndexOf("\r\n\r\n") + 4; boy = int.Parse(System.Text.RegularExpressions.Regex.Match(u, @"Content-Length: (\d+)").Groups[1].Value); }
+                            if (bas < 0 && u.Contains("\r\n\r\n")) { bas = u.IndexOf("\r\n\r\n") + 4; boy = int.Parse(System.Text.RegularExpressions.Regex.Match(u, @"Content-Length: (\d+)").Groups[1].Value.PadLeft(1, '0')); }
                         }
                         gelen = System.Text.RegularExpressions.Regex.Unescape(System.Text.Encoding.UTF8.GetString(b.ToArray()).Replace("\\\"", "'")); var g = System.Text.Encoding.UTF8.GetBytes(yanit);
                         var h = System.Text.Encoding.ASCII.GetBytes("HTTP/1.1 " + durum + "\r\nContent-Type: application/json\r\nContent-Length: " + g.Length + "\r\nConnection: close\r\n\r\n"); a.Write(h, 0, h.Length); a.Write(g, 0, g.Length);
@@ -451,10 +451,12 @@ namespace Technoscope
             var dl = new InternetCeviri(InternetCeviri.DeepL, " abc:fx ") { DeepLAdres = yer }; yanit = "{\"translations\":[{\"detected_source_language\":\"DE\",\"text\":\"Nasılsın?\"}]}";
             string s = dl.Dene("Wie geht's?", once, "de", "tr", "");
             k(s == "Nasılsın?" && gelen.StartsWith("POST /v2/translate ") && gelen.Contains("DeepL-Auth-Key abc:fx\r\n") && gelen.Contains("\"text\":[\"Wie geht's?\"]") && gelen.Contains("\"source_lang\":\"DE\",\"target_lang\":\"TR\"") && gelen.Contains("\"context\":\"Guten Tag.\""), "DeepL isteği ve yanıtı");
+            yanit = "{\"character_count\":180118,\"character_limit\":1000000}"; string hak = dl.Hak(3000); k(gelen.StartsWith("GET /v2/usage ") && System.Text.RegularExpressions.Regex.Replace(hak, "[^0-9/]", "") == "819882/1000000", "DeepL kalan hak: " + hak);
+            hak = InternetCeviri.HakOku("{\"character_count\":5947223,\"character_limit\":1000000000000,\"api_key_character_count\":636,\"api_key_character_limit\":1000}"); k(System.Text.RegularExpressions.Regex.Replace(hak, "[^0-9/]", "") == "364/1000", "DeepL anahtar sınırı: " + hak);
             durum = "456 Quota"; yanit = "{\"message\":\"Quota exceeded\"}"; bool bitti = dl.Dene("Hallo", once, "de", "tr", "") == null && dl.Sorun != ""; durum = "200 OK"; gelen = "";
             k(bitti && dl.Dene("Hallo", once, "de", "tr", "") == null && gelen == "", "Hak bitince yerel çeviriye dönülür, yeniden sorulmaz");
             var ge = new InternetCeviri(InternetCeviri.Gemini, "xyz") { GeminiAdres = yer }; yanit = "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"düşünce\",\"thought\":true},{\"text\":\"Nasılsın?\\n\"}]}}]}";
-            s = ge.Dene("Wie geht's?", once, "de", "tr", "Yönerge");
+            string once1 = ge.Hak(0); s = ge.Dene("Wie geht's?", once, "de", "tr", "Yönerge"); string sonra1 = ge.Hak(0); k(once1 != sonra1 && System.Text.RegularExpressions.Regex.IsMatch(sonra1, "[1-9]"), "Gemini istek sayacı: " + sonra1);
             k(s == "Nasılsın?" && gelen.Contains(":generateContent ") && gelen.Contains("x-goog-api-key: xyz\r\n") && gelen.Contains("\"system_instruction\":{\"parts\":[{\"text\":\"Yönerge\"}]}") && gelen.Contains("{\"role\":\"model\",\"parts\":[{\"text\":\"İyi günler.\"}]}"), "Gemini isteği ve yanıtı");
             durum = "429 Too Many"; yanit = "{}"; k(ge.Dene("Hallo", once, "de", "tr", "") == null && ge.Sorun != "", "Hizmet sınırında yerel çeviriye dönülür"); d.Stop();
             k(InternetCeviri.DeepLKodu("en", true) == "EN-US" && InternetCeviri.DeepLKodu("en", false) == "EN" && InternetCeviri.DeepLKodu("no", true) == "NB" && InternetCeviri.DeepLYeri("a") == "https://api.deepl.com", "DeepL dil kodları ve adresi");

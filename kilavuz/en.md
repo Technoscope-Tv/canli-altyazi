@@ -70,7 +70,7 @@ If you close the program or choose another entry without pressing Update, the pr
 
 | Setting | Meaning |
 |---|---|
-| Translation quality | Balanced: 8 GB graphics card. Medium: also 8 GB, but with no other program (e.g. vMix) using the card; translates better, slower. High: 12 GB or more. No graphics card: CPU only, with a noticeable delay. |
+| Translation quality | Balanced: 8 GB graphics card, also while programs like vMix run. Medium: also 8 GB, but with no other program (e.g. vMix) using the card; translates better, slower. High: 12 GB or more. No graphics card: CPU only, with a noticeable delay. |
 | Model files | **Check files** tests whether the downloaded files are intact; no internet needed. If a file is damaged or missing, **Download** fetches only that one. |
 | Technical terms | A comma-separated list; helps words to be both heard and written correctly. `Kreuzschiene=router` writes router in the translation. |
 | Desktop | Puts a shortcut on the desktop; after an update it opens the new version. |
@@ -85,6 +85,7 @@ Translation normally runs on this computer. For better results, choose **DeepL**
 - **What is sent:** the text recognised on this computer and a few previous sentences. With Gemini the technical terms are sent too. The sound is not sent.
 - **Do not use it for confidential meetings.** Keep separate saved settings: **On this computer** for Teams, online for YouTube. While online translation is on, the main tab shows the name of the service.
 - **Cost and limits:** the free allowance of the services is limited and may change; check their pages. Google may use text sent on the free tier to improve its products.
+- **Remaining quota:** shown in the same section. DeepL reports the remaining characters. Google does not report the quota to programs, so for Gemini only the number of requests this program sent today and a link to Google's own page are shown.
 - **If the connection drops, a limit is reached or the quota ends**, the model on this computer takes over. That is why the model files are still needed.
 - The **preview** always runs on this computer; only finished sentences are sent.
 - The key is stored encrypted for your Windows account. It is not part of saved settings and does not move to another computer.

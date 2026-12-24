@@ -70,7 +70,7 @@ Wird das Programm geschlossen oder ein anderer Eintrag gewählt, ohne Aktualisie
 
 | Einstellung | Bedeutung |
 |---|---|
-| Übersetzungsqualität | Ausgewogen: Grafikkarte mit 8 GB. Mittel: ebenfalls 8 GB, aber nur, wenn kein anderes Programm (z. B. vMix) die Karte nutzt; übersetzt besser, langsamer. Hoch: ab 12 GB. Ohne Grafikkarte: nur CPU, mit deutlicher Verzögerung. |
+| Übersetzungsqualität | Ausgewogen: Grafikkarte mit 8 GB, auch neben Programmen wie vMix. Mittel: ebenfalls 8 GB, aber nur, wenn kein anderes Programm (z. B. vMix) die Karte nutzt; übersetzt besser, langsamer. Hoch: ab 12 GB. Ohne Grafikkarte: nur CPU, mit deutlicher Verzögerung. |
 | Modelldateien | **Dateien prüfen** testet, ob die geladenen Dateien unbeschädigt sind; dafür ist kein Internet nötig. Ist eine Datei beschädigt oder fehlt sie, lädt **Herunterladen** nur diese. |
 | Fachbegriffe | Durch Kommas getrennte Liste; hilft beim Erkennen und beim Schreiben. `Kreuzschiene=router` schreibt router in der Übersetzung. |
 | Desktop | Legt eine Verknüpfung an; nach einem Update öffnet sie die neue Version. |
@@ -85,6 +85,7 @@ Normalerweise wird auf diesem Computer übersetzt. Für bessere Ergebnisse im Re
 - **Was gesendet wird:** der auf diesem Computer erkannte Text und einige vorherige Sätze. Bei Gemini auch die Fachbegriffe. Der Ton wird nicht gesendet.
 - **Nicht für vertrauliche Besprechungen verwenden.** Getrennte Einstellungen speichern: **Auf diesem Computer** für Teams, online für YouTube. Solange online übersetzt wird, steht der Name des Dienstes im Hauptreiter.
 - **Kosten und Grenzen:** Das kostenlose Kontingent der Dienste ist begrenzt und kann sich ändern; bitte dort nachsehen. Google darf Texte aus der kostenlosen Nutzung zur Verbesserung seiner Produkte verwenden.
+- **Restliches Kontingent:** steht im selben Bereich. DeepL meldet die verbleibenden Zeichen. Google meldet das Kontingent nicht an Programme; für Gemini erscheinen deshalb nur die heute von diesem Programm gesendeten Anfragen und ein Link zur Seite von Google.
 - **Bei Verbindungsabbruch, erreichtem Limit oder verbrauchtem Kontingent** übernimmt das Modell auf diesem Computer. Deshalb werden die Modelldateien weiterhin gebraucht.
 - Die **Vorschau** entsteht immer auf diesem Computer; nur fertige Sätze werden gesendet.
 - Der Schlüssel wird für Ihr Windows-Konto verschlüsselt gespeichert. Er steht nicht in gespeicherten Einstellungen und wandert nicht auf andere Computer.

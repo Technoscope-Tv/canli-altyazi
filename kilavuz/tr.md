@@ -70,7 +70,7 @@ Güncelle'ye basmadan programı kapatır ya da başka bir kayda geçerseniz prog
 
 | Ayar | Anlamı |
 |---|---|
-| Çeviri kalitesi | Dengeli: 8 GB ekran kartı. Orta: yine 8 GB, ama ekran kartını kullanan başka program (ör. vMix) kapalıyken; daha iyi çevirir, daha yavaştır. Yüksek: 12 GB ve üstü. Ekran kartı yok: yalnız işlemci, belirgin gecikme olur. |
+| Çeviri kalitesi | Dengeli: 8 GB ekran kartı, vMix gibi programlar açıkken de çalışır. Orta: yine 8 GB, ama ekran kartını kullanan başka program (ör. vMix) kapalıyken; daha iyi çevirir, daha yavaştır. Yüksek: 12 GB ve üstü. Ekran kartı yok: yalnız işlemci, belirgin gecikme olur. |
 | Model dosyaları | **Dosyaları denetle** inmiş dosyaların sağlam olup olmadığına bakar; internet gerekmez. Bozuk ya da eksik dosya varsa **İndir** yalnız onu indirir. |
 | Teknik terimler | Virgülle ayrılmış liste; hem doğru duyulmasını hem doğru yazılmasını sağlar. `Kreuzschiene=router` yazarsanız çeviride router kullanılır. |
 | Masaüstü | Masaüstüne kısayol koyar; güncellemeden sonra kısayol yeni sürümü açar. |
@@ -85,6 +85,7 @@ Güncelle'ye basmadan programı kapatır ya da başka bir kayda geçerseniz prog
 - **Ne gönderilir:** konuşmanın bu bilgisayarda tanınan metni ve önceki birkaç cümle. Gemini'de teknik terimler de gider. Ses gönderilmez.
 - **Gizli toplantılarda kullanmayın.** Teams için **Bu bilgisayarda**, YouTube için internetli olan ayrı birer ayar kaydı yapın. İnternetli çeviri açıkken ana sekmede hizmetin adı yazar.
 - **Ücret ve sınır:** hizmetlerin ücretsiz hakkı sınırlıdır ve değişebilir; kendi sayfalarından bakın. Google, ücretsiz kullanımda gönderilen metni ürünlerini geliştirmek için kullanabilir.
+- **Kalan hak:** aynı bölümde yazar. DeepL kalan karakteri bildirir. Google kalan hakkı programlara bildirmez; bu yüzden Gemini için yalnız bugün bu programdan gönderilen istek sayısı ve Google'ın kendi sayfasına giden bir bağlantı görünür.
 - **Bağlantı koparsa, sınır aşılırsa ya da hak biterse** çeviri bu bilgisayardaki modelle sürer. Bu yüzden model dosyaları yine gerekir.
 - **Ara çeviri** her zaman bu bilgisayarda yapılır; yalnız biten cümleler gönderilir.
 - Anahtar Windows hesabınıza bağlı şifreyle saklanır. Ayar kayıtlarına yazılmaz, başka bilgisayara taşınmaz.

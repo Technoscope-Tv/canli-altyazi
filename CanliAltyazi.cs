@@ -3029,9 +3029,9 @@ namespace Technoscope
             cmbKalite = new ComboBox { Location = new Point(X, y), Size = new Size(560, 26), DropDownStyle = ComboBoxStyle.DropDownList };
             cmbKalite.Items.AddRange(new object[]
             {
-                Dil.T("Dengeli · 8 GB ekran kartı (ör. RTX 4060)", "Balanced · 8 GB graphics card (e.g. RTX 4060)", "Ausgewogen · Grafikkarte mit 8 GB (z. B. RTX 4060)"),
-                Dil.T("Orta · 8 GB ekran kartı, onu kullanan başka program kapalıyken", "Medium · 8 GB graphics card, with no other program using it", "Mittel · Grafikkarte mit 8 GB, wenn kein anderes Programm sie nutzt"),
-                Dil.T("Yüksek · 12 GB ve üstü ekran kartı", "High · graphics card with 12 GB or more", "Hoch · Grafikkarte ab 12 GB"),
+                Dil.T("Dengeli · hızlı, 8 GB ekran kartı, vMix gibi programlar açıkken de", "Balanced · fast, 8 GB graphics card, also while programs like vMix run", "Ausgewogen · schnell, Grafikkarte mit 8 GB, auch neben Programmen wie vMix"),
+                Dil.T("Orta · daha iyi çeviri, 8 GB ekran kartı, vMix gibi programlar kapalıyken", "Medium · better translation, 8 GB graphics card, programs like vMix closed", "Mittel · bessere Übersetzung, Grafikkarte mit 8 GB, Programme wie vMix geschlossen"),
+                Dil.T("Yüksek · en iyi çeviri, 12 GB ve üstü ekran kartı", "High · best translation, graphics card with 12 GB or more", "Hoch · beste Übersetzung, Grafikkarte ab 12 GB"),
                 Dil.T("Ekran kartı yok · yalnız işlemci (yavaş)", "No graphics card · CPU only (slow)", "Ohne Grafikkarte · nur CPU (langsam)")
             });
             cmbKalite.SelectedIndexChanged += (o, e) => DosyaDurumu();
@@ -3046,7 +3046,7 @@ namespace Technoscope
             cubuk = new ProgressBar { Location = new Point(X, y + 24), Size = new Size(560, 6), Maximum = 1000, Visible = false };
             p.Controls.Add(cubuk);
             y += 46;
-            ServisKur(p, X, y); y += 82;
+            ServisKur(p, X, y); y += 104;
             p.Controls.Add(Et(Dil.T("Teknik terimler", "Technical terms", "Fachbegriffe"), 12, y + 3));
             txtTerim = new TextBox { Location = new Point(X, y), Size = new Size(752, 72), Multiline = true, ScrollBars = ScrollBars.Vertical };
             txtTerim.TextChanged += (o, e) => { if (yukleniyor) return; G.Terim = Regex.Replace(txtTerim.Text, @"\s*[\r\n]+\s*", ", "); TerimUygula(); AyarDegisti(); };
