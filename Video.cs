@@ -242,7 +242,7 @@ namespace Technoscope
         // --video-dene <çıktı> <video>: gerçek Windows'ta pencereyi açar, iki kopyanın farkını ve gelen sesi ölçer
         public static int Dene(string cikti, string adres)
         {
-            var sb = new StringBuilder(); var ses = new List<float>(); double fark = 0, enCok = 0; int parca = 0; bool ilkOynadi = false; var sw = System.Diagnostics.Stopwatch.StartNew();
+            var sb = new StringBuilder(); var ses = new List<float>(); double fark = 0, enCok = 0; int parca = 0; bool ilkOynadi = false, oynatildi = false; var sw = System.Diagnostics.Stopwatch.StartNew();
             Action<string> yaz = s => sb.AppendLine(sw.Elapsed.TotalSeconds.ToString("0.0", CultureInfo.InvariantCulture) + "  " + s);
             var f = new VideoForm(adres) { TopMost = true }; double bas = 0, hazirSn = 0;
             f.Hata = s => yaz("HATA " + s); f.YeniAkis = s => { yaz("yeni akış " + s); bas = s; ses.Clear(); };
@@ -253,13 +253,13 @@ namespace Technoscope
                 adim++; var a = f.A; var n = f.O;
                 yaz("izlenen " + (a == null ? "yok" : a.An.ToString("0.00") + (a.Dur ? " duruyor" : " oynuyor")) + "  önde " + (n == null ? "yok" : n.An.ToString("0.00") + (n.Dur ? " duruyor" : " oynuyor")) + "  ses " + (ses.Count / 16000.0).ToString("0.00") + "  kayma " + fark.ToString("0.00") + (f.E.Bekliyor ? "  bekletiyor" : ""));
                 if (!ilkOynadi && a != null && !a.Dur && a.An > 0.3 && !f.E.Bekliyor && f.E.Fark > 5) { ilkOynadi = true; hazirSn = sw.Elapsed.TotalSeconds; yaz("İZLENEN BAŞLADI, öndeki fark " + f.E.Fark.ToString("0.00")); }
-                if (adim == 6) f.Komut("oynat()");
+                if (!oynatildi && a != null) { oynatildi = true; f.Komut("oynat()"); }
                 if (adim == 40) { Resimle(cikti + ".png"); yaz("başa sarma"); f.Komut("git(2)"); }
                 if (adim == 50) Resimle(cikti + ".ic.png"); if (adim == 60) f.Close();
             };
             // Şeridin yeri: önce altta, başa sarınca içinde
-            var se = new AltyaziForm(new Gorunum { Tek = true }); se.Show(f); se.KesinEkle(new Satir { Turkce = "Deneme altyazısı", Kaynak = "Test" }); bool yer = true; int bakilan = 0;
-            var t2 = new System.Windows.Forms.Timer { Interval = 50 }; t2.Tick += (o, e) => { f.SeritKoy(se, adim > 40); var a = f.VideoAlani; if (a.IsEmpty || adim % 10 != 5) return; bakilan++; yer &= !se.Sakli && Math.Abs(se.Left + se.Width / 2 - a.Left - a.Width / 2) < 3 && (adim > 40 ? se.Bottom <= a.Bottom : Math.Abs(se.Top - a.Bottom) < 3); if (adim == 35 && bakilan % 9 == 0) yaz("video " + a + " şerit " + se.Bounds); };
+            var se = new AltyaziForm(new Gorunum { Tek = true }); se.Show(f); bool yer = true; int bakilan = 0;
+            var t2 = new System.Windows.Forms.Timer { Interval = 50 }; t2.Tick += (o, e) => { if (se.Bos) se.KesinEkle(new Satir { Turkce = "Deneme altyazısı", Kaynak = "Test" }); f.SeritKoy(se, adim > 40); var a = f.VideoAlani; if (a.IsEmpty || adim % 10 != 5) return; bakilan++; yer &= !se.Sakli && Math.Abs(se.Left + se.Width / 2 - a.Left - a.Width / 2) < 3 && (adim > 40 ? se.Bottom <= a.Bottom : Math.Abs(se.Top - a.Bottom) < 3); if (adim == 35 && bakilan % 9 == 0) yaz("video " + a + " şerit " + se.Bounds); };
             f.Shown += (o, e) => t2.Start(); f.FormClosing += (o, e) => t2.Stop();
             t.Start(); Application.Run(f); yaz("şerit " + (yer && bakilan > 0 ? "videonun üzerinde" : "YANLIŞ YERDE")); if (!yer || bakilan == 0) ilkOynadi = false;
             double e2 = ses.Sum(x => (double)x * x), rms = ses.Count == 0 ? 0 : Math.Sqrt(e2 / ses.Count);
