@@ -65,8 +65,8 @@ namespace Technoscope
         public float[] Duzelt(float[] f, double an)
         {
             if (double.IsNaN(Bas)) { Bas = an - f.Length / 16000.0; sayi = 0; }
-            double eksik = an - Bas - (sayi + f.Length) / 16000.0; if (eksik < -0.3) return null;
-            if (eksik > 0.3 && eksik < 5) { var y = new float[(int)(eksik * 16000) + f.Length]; f.CopyTo(y, y.Length - f.Length); f = y; } else if (eksik >= 5) { Bas = an - f.Length / 16000.0; sayi = 0; }
+            double eksik = an - Bas - (sayi + f.Length) / 16000.0; if (eksik < -0.3 && f.All(x => Math.Abs(x) < 0.003) || eksik < -1) return null; // konuşma küçük kaymada atılmaz
+            if (eksik > 0.5 && eksik < 5) { var y = new float[(int)(eksik * 16000) + f.Length]; f.CopyTo(y, y.Length - f.Length); f = y; } else if (eksik >= 5) { Bas = an - f.Length / 16000.0; sayi = 0; }
             sayi += f.Length; return f;
         }
     }
@@ -328,7 +328,7 @@ namespace Technoscope
                 v.SeritKoy(serit, G.TakipIc); if (v.A != null && v.A.Dur) serit.Tut();
             }
             var h = hat; if (h == null || !calisiyor) return;
-            if (v.E.Bitti && !videoBosaldi) { videoBosaldi = true; for (int i = 0; i < 50; i++) { videoSes += 0.03; h.B.Ekle(new float[Bolucu.Kare]); } } // video bitti: son cümle de yazılsın
+            if (v.E.Bitti && !videoBosaldi) { videoBosaldi = true; for (int i = 0; i < 100; i++) { videoSes += 0.03; h.B.Ekle(new float[Bolucu.Kare]); } } // video bitti: son cümle de yazılsın
             double an = v.An; if (an < 0) return;
             int s = Siradaki(zamanli, an); if (s == gosterilen) return;
             if (s < gosterilen || s > gosterilen + 1) { if (serit != null) serit.Temizle(); } // başka yere atlandı
