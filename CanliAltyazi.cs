@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Konuşmayı internetsiz olarak altyazıya çevirir")]
-[assembly: AssemblyVersion("3.6.0.0")]
-[assembly: AssemblyFileVersion("3.6.0.0")]
+[assembly: AssemblyVersion("3.7.0.0")]
+[assembly: AssemblyFileVersion("3.7.0.0")]
 
 namespace Technoscope
 {
@@ -3029,9 +3029,9 @@ namespace Technoscope
             cmbKalite = new ComboBox { Location = new Point(X, y), Size = new Size(560, 26), DropDownStyle = ComboBoxStyle.DropDownList };
             cmbKalite.Items.AddRange(new object[]
             {
-                Dil.T("Dengeli · hızlı, 8 GB ekran kartı, vMix gibi programlar açıkken de", "Balanced · fast, 8 GB graphics card, also while programs like vMix run", "Ausgewogen · schnell, Grafikkarte mit 8 GB, auch neben Programmen wie vMix"),
-                Dil.T("Orta · daha iyi çeviri, 8 GB ekran kartı, vMix gibi programlar kapalıyken", "Medium · better translation, 8 GB graphics card, programs like vMix closed", "Mittel · bessere Übersetzung, Grafikkarte mit 8 GB, Programme wie vMix geschlossen"),
-                Dil.T("Yüksek · en iyi çeviri, 12 GB ve üstü ekran kartı", "High · best translation, graphics card with 12 GB or more", "Hoch · beste Übersetzung, Grafikkarte ab 12 GB"),
+                Dil.T("Dengeli · en hızlısı", "Balanced · fastest", "Ausgewogen · am schnellsten"),
+                Dil.T("Orta · daha iyi çeviri, daha yavaş", "Medium · better translation, slower", "Mittel · bessere Übersetzung, langsamer"),
+                Dil.T("Yüksek · en iyi çeviri, güçlü ekran kartı ister", "High · best translation, needs a powerful graphics card", "Hoch · beste Übersetzung, braucht eine starke Grafikkarte"),
                 Dil.T("Ekran kartı yok · yalnız işlemci (yavaş)", "No graphics card · CPU only (slow)", "Ohne Grafikkarte · nur CPU (langsam)")
             });
             cmbKalite.SelectedIndexChanged += (o, e) => DosyaDurumu();
