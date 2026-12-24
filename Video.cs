@@ -365,7 +365,7 @@ namespace Technoscope
                     yaz("YAZILDI " + an.ToString("0.00", c) + "  söz " + bas.ToString("0.00", c) + "-" + (s.Son - VideoSifir).TotalSeconds.ToString("0.00", c) + "  " + s.Kaynak + " → " + s.Turkce);
                     if (resim < 3) { Application.DoEvents(); var b = Screen.PrimaryScreen.Bounds; using (var m = new Bitmap(b.Width, b.Height)) { using (var g = Graphics.FromImage(m)) g.CopyFromScreen(b.Location, Point.Empty, b.Size); m.Save(cikti + "." + ++resim + ".png"); } }
                 }
-                if (v.A != null && v.A.Dur && v.A.Sure > 0 && v.A.An >= v.A.Sure - 0.3 || sw.Elapsed.TotalSeconds > 420) { sonAn = an; yaz("bitti"); t.Stop(); f.Close(); }
+                if (v.A != null && v.A.Dur && v.A.Sure > 0 && v.A.An >= v.A.Sure - 0.3 || sw.Elapsed.TotalSeconds > 240) { if (sw.Elapsed.TotalSeconds > 240) { yaz("HATA video sonuna gelmedi"); gec = true; } sonAn = an; yaz("bitti"); t.Stop(); f.Close(); }
             };
             f.FormClosing += (o, e) => { File.WriteAllText(cikti, sb.ToString() + (son >= 0 && sonAn > 0 && !gec ? "BAŞARILI" : "BAŞARISIZ"), Encoding.UTF8); Environment.Exit(son >= 0 && !gec ? 0 : 1); };
             Application.Run(f); return 1;
