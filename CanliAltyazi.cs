@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Konuşmayı internetsiz olarak altyazıya çevirir")]
-[assembly: AssemblyVersion("3.1.0.0")]
-[assembly: AssemblyFileVersion("3.1.0.0")]
+[assembly: AssemblyVersion("3.2.0.0")]
+[assembly: AssemblyFileVersion("3.2.0.0")]
 
 namespace Technoscope
 {
@@ -2471,13 +2471,13 @@ namespace Technoscope
     // ================= Altyazı şeridi =================
     // Her zaman üstte, odağı almaz. Fareyle taşınır, kenarından boyutlanır, sağ tıkla menü.
     // Arka planın saydamlığı yazıyı etkilemesin diye piksel piksel saydam (UpdateLayeredWindow) çizilir.
-    class AltyaziForm : Form
+    partial class AltyaziForm : Form
     {
         readonly List<Satir> satirlar = new List<Satir>(); Satir gecici; DateTime sonHareket = DateTime.UtcNow;
         readonly Gorunum G; public string Bekleme = "";
         readonly System.Windows.Forms.Timer t = new System.Windows.Forms.Timer { Interval = 1000 };
         public Action Kapatildi, Degisti, Gizle, AyarAc;
-        bool cerceve; bool sakli; public bool Sakli { get { return sakli; } set { if (sakli == value) return; sakli = value; Yenile(); } } // video görünmüyor
+        bool cerceve; bool sakli; public bool Sakli { get { return sakli; } set { if (sakli == value) return; sakli = value; if (donuk && value) KelimeBirak(); else Yenile(); } } // video görünmüyor
         public bool Cerceve { get { return cerceve; } set { cerceve = value; Yenile(); } } // Görünüm sekmesi açıkken şeridin sınırı
 
         protected override bool ShowWithoutActivation { get { return true; } }
@@ -2510,9 +2510,9 @@ namespace Technoscope
             m.Items.Add(Dil.T("Altyazıyı durdur", "Stop subtitles", "Untertitel stoppen"), null, (o, e) => { if (Kapatildi != null) Kapatildi(); });
             ContextMenuStrip = m;
             t.Tick += (o, e) => { if (G.Sure > 0 && satirlar.Count > 0 && gecici == null && (DateTime.UtcNow - sonHareket).TotalSeconds > G.Sure) { satirlar.Clear(); Yenile(); } if (G.Tek) { int n = Okunan().Count; if (n < okunan) Yenile(); okunan = n; } };
-            t.Start();
+            t.Start(); KelimeBasla();
         }
-        protected override void Dispose(bool d) { if (d) t.Dispose(); base.Dispose(d); }
+        protected override void Dispose(bool d) { if (d) { t.Dispose(); kelimeSaati.Dispose(); } base.Dispose(d); }
 
         void Bildir() { Yenile(); if (Degisti != null) Degisti(); }
         public void AyarDegisti() { if (!G.AraGerek) gecici = null; if (IsHandleCreated) UpdateStyles(); Yenile(); }
@@ -2561,7 +2561,7 @@ namespace Technoscope
 
         void Yenile()
         {
-            if (!IsHandleCreated || IsDisposed || !Visible || Width < 1 || Height < 1) return;
+            if (donuk || !IsHandleCreated || IsDisposed || !Visible || Width < 1 || Height < 1) return;
             if (!duz)
                 try { if (Aktar()) return; duz = true; UpdateStyles(); }
                 catch (Exception) { duz = true; }
@@ -2616,7 +2616,7 @@ namespace Technoscope
                 else if (hepsi.Count == 0 && satirlar.Count > 0) hepsi.Add(satirlar[satirlar.Count - 1]);
                 ara = null;
             }
-            g.Clear(Color.Transparent); if (sakli && !cerceve) return;
+            bloklar.Clear(); g.Clear(Color.Transparent); if (sakli && !cerceve) return;
             if (hepsi.Count == 0 && G.BosGizle && !cerceve) return;
             // Tamamen saydam piksel fareyi geçirir; kilitli değilken yazıdan tutulabilsin diye 1/255 bırakılır
             var zemin = Color.FromArgb(Math.Max(G.Kilit ? 0 : 1, G.Opak * 255 / 100), G.Zemin);
@@ -2636,11 +2636,11 @@ namespace Technoscope
         void Yazilar(Graphics g, List<Satir> hepsi, Satir ara)
         {
             const int pay = 16; int gen = Width - 2 * pay, y = Height - 10;
-            // En yenisi altta; sığmayan eski satırlar üstten kaybolur
+            yazilan = null; // En yenisi altta; sığmayan eski satırlar üstten kaybolur
             if (hepsi.Count == 0) { Yaz(g, Bekleme, G.Orijinal, false, gen, Height / 2 + 12, pay, true); return; }
             for (int i = hepsi.Count - 1; i >= Math.Max(0, hepsi.Count - G.Cumle) && y > 8; i--)
             {
-                var s = hepsi[i]; bool eski = i < hepsi.Count - (ara != null ? 2 : 1), en = i == hepsi.Count - 1;
+                var s = yazilan = hepsi[i]; bool eski = i < hepsi.Count - (ara != null ? 2 : 1), en = i == hepsi.Count - 1;
                 var m = s == ara ? G.Ara : G.Ceviri;
                 bool org = G.Orijinal.Goster && (s.Kaynak != s.Turkce || !m.Goster);
                 // Çevirisi ya da orijinali sığmayan eski cümle hiç yazılmaz, yarısı tek başına kalmasın
@@ -2674,6 +2674,7 @@ namespace Technoscope
                 if (ust < 2 && !zorunlu) return 0; // yarım satır gösterme
                 if (olcum) { var yer = new RectangleF(m.Sol ? pay : pay + (gen - o.Width) / 2, ust, o.Width, boy); kap = kap.IsEmpty ? yer : RectangleF.Union(kap, yer); return ust; }
                 Color c = eski ? Color.FromArgb(165, m.Renk) : m.Renk; var r = new RectangleF(pay, ust, gen, boy + 2);
+                if (m == G.Orijinal && yazilan != null) bloklar.Add(new YaziBlogu { S = yazilan, Yazi = s, Yer = r, Tip = m.Tip, Punto = Math.Max(6, m.Punto * olcek), Kalin = m.Kalin, Sol = m.Sol });
                 if (m.Kontur)
                 {
                     float k = Math.Max(1f, f.SizeInPoints / 14f);
@@ -3238,7 +3239,7 @@ namespace Technoscope
         {
             if (serit == null) return;
             if (!G.Takip && video == null) seritYer = serit.Bounds;
-            serit.Dispose(); serit = null; AyarlariKaydet();
+            serit.Dispose(); serit = null; if (bakilan != null) KelimeGoster(null); AyarlariKaydet();
         }
 
         void SeritAc()
@@ -3250,7 +3251,7 @@ namespace Technoscope
             serit.Kapatildi = () => Ui(Durdur);
             serit.Gizle = () => Ui(() => chkSerit.Checked = false);
             serit.AyarAc = () => Ui(() => { if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal; SekmeAc(1); Activate(); });
-            serit.Degisti = GorunumDegisti;
+            serit.Degisti = GorunumDegisti; serit.KelimeSecildi = KelimeGoster;
             serit.Show();
         }
 

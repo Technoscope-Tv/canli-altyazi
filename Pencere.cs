@@ -421,6 +421,14 @@ namespace Technoscope
             MetinIsi.Ayir("यह काम करता है। और फिर", out tam, out yarim); k(ok && tam.EndsWith("।") && yarim != "", "Başka yazılarda cümle sonu");
             var c = new Ceviri { Terimler = AnaForm.VarsayilanTerim };
             InternetSinama(k);
+            var kl = AltyaziForm.Kelimeler("Die Audio-Kreuzschiene, geht's?"); var ks = "Die Audio-Kreuzschiene, geht's?"; k(string.Join("|", kl.Select(x => ks.Substring(x.First, x.Length)).ToArray()) == "Die|Audio-Kreuzschiene|geht's", "Kelimelere ayırma");
+            var gk = new Gorunum { Tek = true }; gk.Orijinal.Goster = true; using (var f = new AltyaziForm(gk) { Bounds = new Rectangle(0, 0, 900, 170) })
+            {
+                f.KesinEkle(new Satir { Kaynak = "Der neue Wagen wird morgen geliefert.", Turkce = "Yeni araç yarın teslim edilecek.", DilKodu = "de" }); f.Resim().Dispose();
+                var gor = new List<string>(); for (int yy = 0; yy < 170; yy += 4) for (int x = 0; x < 900; x += 4) { var q = f.KelimeBul(new Point(x, yy)); if (q != null && !gor.Contains(q.Yazi)) gor.Add(q.Yazi); }
+                k(gor.Count == 6 && gor.Contains("Wagen") && gor.Contains("geliefert"), "Farenin altındaki kelime bulunur: " + string.Join(" ", gor.ToArray()));
+            }
+            k(KelimeAnlami.Oku("{\"choices\":[{\"message\":{\"content\":\"teslim edilmek\\nausliefern\"}}]}").SequenceEqual(new[] { "teslim edilmek", "ausliefern" }) && KelimeAnlami.Istek("Er kommt an.", 3, 5, "Geliyor.", "de", "tr").Contains("Er [kommt] an."), "Kelime anlamı isteği ve cevabı");
             k(Hat.Cumleler("Good morning. PTP failed, so two cameras stopped. And then").SequenceEqual(new[] { "Good morning.", "PTP failed, so two cameras stopped.", "And then" }), "Birlikte tanınan cümleler ayrılır");
             k(VideoForm.EsgudumDene() && VideoForm.Anahtar("https://www.youtube.com/watch?t=5&v=aB-1&list=x") == "yt:aB-1" && VideoForm.Adres("youtu.be/abc") == "https://youtu.be/abc" && VideoForm.Adres("tagesschau heute").EndsWith("=tagesschau%20heute") && AnaForm.Siradaki(new List<Satir> { new Satir { Bas = AnaForm.VideoSifir.AddSeconds(2) }, new Satir { Bas = AnaForm.VideoSifir.AddSeconds(9) } }, 8) == 0, "Video penceresi: iki kopyanın eşlenmesi, adres kutusu");
             k(Hat.Sakin("", "", "Ona dün") == "" && Hat.Sakin("", "Ona dün söyledim,", "Ona dün söyledim ki biz") == "Ona dün söyledim" && Hat.Sakin("Ona dün söyledim", "Ona dün söyledim ki", "Ona dün yeni aracı") == "Ona dün söyledim" && Hat.Sakin("Ona dün söyledim", "Ona dün yeni aracı ancak", "Ona dün yeni aracı ancak haftaya") == "Ona dün yeni aracı ancak", "Ara çeviri yalnız kesinleşen kelimeleri yazar");
