@@ -1,9 +1,10 @@
+// Öndeki kopya HIZ kat hızlı, perdesi düzeltilmeden oynar ve HIZ x 16 kHz ile örneklenir: gelen örnekler asıl sesin 16 kHz örnekleridir, ses bozulmaz.
 // Program içindeki video penceresine yüklenir. rol "on": aynı videoyu birkaç saniye önden, sessizce oynatıp sesini programa verir.
 // rol "asil": izlenen video; yalnız nerede olduğunu bildirir. Program ikisine de "oynat", "dur", "git" der.
 (function (rol) {
   if (window.top !== window || window.__tca) return;
   var yolla = window.chrome && chrome.webview ? function (o) { chrome.webview.postMessage(JSON.stringify(o)); } : window.__yolla;
-  var v = null, ctx = null, tut = null;
+  var HIZ = 3, v = null, ctx = null, tut = null;
   function reklam() { return !!document.querySelector(".html5-video-player.ad-showing"); }
   function bul() {
     var e = null, b = -1;
@@ -11,8 +12,8 @@
     return e;
   }
   function dinle() {
-    ctx = new AudioContext({ sampleRate: 16000 });
-    var p = ctx.createScriptProcessor(2048, 1, 1);
+    ctx = new AudioContext({ sampleRate: 16000 * HIZ });
+    var p = ctx.createScriptProcessor(4096, 1, 1);
     p.onaudioprocess = function (e) {
       if (v.paused || v.seeking || v.readyState < 3 || reklam()) return;
       var g = e.inputBuffer.getChannelData(0), s = "", i, n;
@@ -22,6 +23,7 @@
     ctx.createMediaElementSource(v).connect(p); p.connect(ctx.destination); tut = p; // p yalnız sessizlik verir
   }
   function bildir(olay) { if (v) yolla({ t: "yer", olay: olay || "", an: v.currentTime, sure: isFinite(v.duration) ? v.duration : -1, dur: v.paused, hazir: v.readyState, ara: v.seeking, hiz: v.playbackRate, reklam: reklam(), url: location.href }); }
+  function hizla() { if (rol == "on" && v && !reklam()) { v.preservesPitch = false; if (v.playbackRate != HIZ) v.playbackRate = HIZ; } }
   function bak() {
     var y = bul();
     if (y && y !== v) {
@@ -29,8 +31,8 @@
       if (rol == "on") try { dinle(); } catch (x) { yolla({ t: "hata", m: String(x) }); }
       bildir("bulundu");
     }
-    bildir();
+    hizla(); bildir();
   }
-  window.__tca = { oynat: function () { if (ctx) ctx.resume(); if (v) v.play().catch(function (x) { yolla({ t: "hata", m: String(x) }); }); }, dur: function () { if (v) v.pause(); }, git: function (s) { if (v) v.currentTime = s; }, hiz: function (h) { if (v) v.playbackRate = h; } };
+  window.__tca = { oynat: function () { if (ctx) ctx.resume(); hizla(); if (v) v.play().catch(function (x) { yolla({ t: "hata", m: String(x) }); }); }, dur: function () { if (v) v.pause(); }, git: function (s) { if (v) v.currentTime = s; } };
   setInterval(bak, 100);
 })(ROL);

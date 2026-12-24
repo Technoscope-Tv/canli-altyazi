@@ -216,7 +216,7 @@ namespace Technoscope
         }
 
         // Pencerenin (video biliniyorsa videonun) büyük bölümü tek bir pencerenin ardında mı
-        bool Ortulu(IntPtr pencere, Rectangle alan)
+        internal static bool Ortulu(IntPtr pencere, Rectangle alan)
         {
             bool ortulu = false; int ben = Process.GetCurrentProcess().Id;
             EnumWindows((h, p) =>

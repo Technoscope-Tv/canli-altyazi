@@ -1,4 +1,4 @@
-// Program içindeki video penceresi: izlenen videonun ikinci bir kopyası birkaç saniye önden, sessizce oynar. Altyazı onun sesinden
+// Program içindeki video penceresi: izlenen videonun ikinci bir kopyası önden, hızla ve sessizce oynar. Altyazı onun sesinden
 // hazırlanır ve izlenen video o ana gelince yazılır; böylece yazı gecikmez. Canlı yayında önden oynatılacak bir şey olmadığından çalışmaz.
 using System;
 using System.Collections.Generic;
@@ -8,6 +8,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -23,31 +24,34 @@ namespace Technoscope
     // İki videoyu eşler. Yalnız karar verir, pencere bilmez (kendi kendine testte ayrıca denenir).
     class Esgudum
     {
-        public const double Onde = 8, Az = 4, Cok = 20; // öndeki kopya: başlamak için, yeniden beklemek için, durup beklemesi için (saniye)
+        public const double Onde = 14, Az = 3, Cok = 45; // öndeki kopya: başlamak için, yeniden beklemek için, durup beklemesi için (saniye)
         public Action<string> Asil, On;   // videoya komut
         public Action<double> YeniAkis;   // öndeki kopya yeni bir yerden dinlemeye başlıyor
-        public bool Bekliyor; public double Fark; public double Bas = double.NaN; DateTime gitti;
+        public bool Bekliyor, Canli, Bitti; public double Fark; public double Bas = double.NaN; DateTime gitti;
         static string S(double x) { return x.ToString("0.###", CultureInfo.InvariantCulture); }
 
-        public void Sifirla() { Bas = double.NaN; Bekliyor = false; }
+        public void Sifirla() { Bas = double.NaN; Bitti = false; Fark = 0; }
 
         // isSn: tanınmayı bekleyen ses (yavaş bilgisayarda öndeki kopya yetmez, yazının hazır olması gerekir)
-        public void Adim(VideoYeri a, VideoYeri o, double isSn, DateTime simdi)
+        // hazir: 0 altyazı kapalı (video serbest) · 1 altyazı açılıyor (video bekler) · 2 çalışıyor
+        public void Adim(VideoYeri a, VideoYeri o, double isSn, DateTime simdi, int hazir = 2)
         {
+            Canli = a != null && a.Sure < 0 && a.Hazir > 0 && !a.Reklam;
+            if (hazir == 0) { if (Bekliyor) { Bekliyor = false; Asil("oynat()"); } if (o != null && !o.Dur) On("dur()"); return; }
             if (a == null || a.Reklam || a.Ara || a.Hazir < 1) return;
             if (a.Sure < 0) { if (Bekliyor) { Bekliyor = false; Asil("oynat()"); } return; } // canlı yayın
+            if (hazir == 1) { Beklet(a); return; }
             if (o == null || o.Hazir < 1 || o.Reklam) { Beklet(a); if (o != null) On("oynat()"); return; }
             if (double.IsNaN(Bas) || a.An < Bas - 1 || a.An > o.An + 1 && (simdi - gitti).TotalSeconds > 3)
             {
-                Bas = a.An; gitti = simdi; YeniAkis(Bas); On("git(" + S(Bas) + ")"); On("oynat()"); Beklet(a); return;
+                Bas = a.An; Bitti = false; gitti = simdi; YeniAkis(Bas); On("git(" + S(Bas) + ")"); On("oynat()"); Beklet(a); return;
             }
             if (o.Ara || o.An < Bas - 0.5 || (simdi - gitti).TotalSeconds < 0.5) { Beklet(a); return; }
-            bool bitti = o.An >= o.Sure - 0.3; Fark = o.An - a.An;
-            if (!bitti) { if (o.Dur && Fark < Cok - 5) On("oynat()"); else if (!o.Dur && Fark > Cok) On("dur()"); }
-            if (Math.Abs(o.Hiz - a.Hiz) > 0.01) On("hiz(" + S(a.Hiz) + ")");
-            double hazir = Fark - isSn;
-            if (Bekliyor) { if (hazir >= Onde || bitti && isSn < 0.1) { Bekliyor = false; Asil("oynat()"); } else if (!a.Dur) Asil("dur()"); }
-            else if (hazir < Az && !bitti) Beklet(a);
+            bool bitti = o.An >= o.Sure - 0.3; Bitti = bitti && o.Dur; Fark = o.An - a.An;
+            if (!bitti) { if (o.Dur && Fark < Cok - 10) On("oynat()"); else if (!o.Dur && Fark > Cok) On("dur()"); }
+            double yeter = Fark - isSn;
+            if (Bekliyor) { if (yeter >= Onde || bitti && isSn < 0.1) { Bekliyor = false; Asil("oynat()"); } else if (!a.Dur) Asil("dur()"); }
+            else if (yeter < Az && !bitti) Beklet(a);
         }
         // Kullanıcının durdurduğu videoya dokunulmaz
         void Beklet(VideoYeri a) { if (!a.Dur) { Bekliyor = true; Asil("dur()"); } }
@@ -68,22 +72,66 @@ namespace Technoscope
     class VideoForm : Form
     {
         public Action<float[], double> Ses;   // öndeki kopyanın sesi (16 kHz) ve videodaki saniyesi (parçanın sonu)
-        public Action<double> YeniAkis; public Action<string> Hata; public Func<double> IsSn = () => 0;
+        public Action<double> YeniAkis; public Action<string> Hata; public Func<double> IsSn = () => 0; public Func<int> Hazir = () => 2;
         public VideoYeri A, O; public readonly Esgudum E = new Esgudum();
         readonly WebView2 asil = new WebView2(), on = new WebView2(); string onUrl = "", ilk;
         readonly System.Windows.Forms.Timer saat = new System.Windows.Forms.Timer { Interval = 100 };
         readonly JavaScriptSerializer js = new JavaScriptSerializer();
+
+        public const string YouTube = "https://www.youtube.com/";
+        readonly Panel ust = new Panel(), govde = new Panel(); readonly TextBox adresKutu = new TextBox(); readonly Label durum = new Label(); readonly ToolTip ipuc = new ToolTip();
+        public Rectangle VideoAlani { get { return govde.RectangleToScreen(govde.ClientRectangle); } }
+
+        internal static string Adres(string s)
+        {
+            s = s.Trim(); if (Regex.IsMatch(s, @"^https?://", RegexOptions.IgnoreCase)) return s;
+            return Regex.IsMatch(s, @"^[\w-]+(\.[\w-]+)+(/\S*)?$") ? "https://" + s : YouTube + "results?search_query=" + Uri.EscapeDataString(s);
+        }
+        void DosyaSec()
+        {
+            using (var d = new OpenFileDialog { Filter = "Video, Audio|*.mp4;*.m4v;*.webm;*.mov;*.mkv;*.mp3;*.m4a;*.wav;*.ogg;*.flac|*.*|*.*" }) if (d.ShowDialog(this) == DialogResult.OK) Git(d.FileName);
+        }
+        void DurumYaz()
+        {
+            int h = Hazir(); string s = A == null || A.Hazir < 1 ? "" : h == 0 ? Dil.T("Altyazı kapalı", "Subtitles are off", "Untertitel sind aus")
+                : h == 1 ? Dil.T("Altyazı açılıyor…", "Starting subtitles…", "Untertitel starten…")
+                : E.Canli ? Dil.T("Canlı yayın: burada altyazı olmaz", "Live stream: no subtitles here", "Livestream: hier keine Untertitel")
+                : E.Bekliyor ? Dil.T("Altyazı hazırlanıyor… ", "Preparing subtitles… ", "Untertitel werden erstellt… ") + Math.Max(0, Math.Min(99, (int)((E.Fark - IsSn()) / Esgudum.Onde * 100))) + " %"
+                : Dil.T("✓ Altyazı hazır", "✓ Subtitles ready", "✓ Untertitel bereit");
+            if (durum.Text != s) durum.Text = s;
+        }
+        // Sayfa tam ekran isterse pencere de tam ekran olur
+        FormBorderStyle eskiKenar; FormWindowState eskiDurum;
+        void TamEkran(bool tam)
+        {
+            if (tam) { eskiKenar = FormBorderStyle; eskiDurum = WindowState; ust.Visible = false; WindowState = FormWindowState.Normal; FormBorderStyle = FormBorderStyle.None; WindowState = FormWindowState.Maximized; }
+            else { ust.Visible = true; FormBorderStyle = eskiKenar; WindowState = eskiDurum; }
+        }
 
         // İzlenen videonun şu anki saniyesi (bildirimler arasında ilerletilir)
         public double An { get { var a = A; return a == null || a.Reklam ? -1 : a.Dur || a.Ara ? a.An : a.An + (DateTime.UtcNow - a.Zaman).TotalSeconds * a.Hiz; } }
 
         public VideoForm(string adres)
         {
-            ilk = adres; Text = "Video"; ClientSize = new Size(960, 540); StartPosition = FormStartPosition.CenterScreen;
-            asil.Dock = DockStyle.Fill; on.Bounds = new Rectangle(0, 0, 426, 240);
-            Controls.Add(asil); Controls.Add(on); // öndeki kopya izlenenin arkasında kalır
+            ilk = adres; Text = AnaForm.Baslik + " · Video"; ClientSize = new Size(1120, 690); MinimumSize = new Size(640, 420); StartPosition = FormStartPosition.CenterScreen; BackColor = Color.FromArgb(10, 16, 28);
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+            ust.Dock = DockStyle.Top; ust.Height = 40; ust.BackColor = BackColor;
+            int x = 8; Action<string, string, int, Action> d = (ad, ipucu, w, a) =>
+            {
+                var b = new Button { Text = ad, Location = new Point(x, 7), Size = new Size(w, 27), FlatStyle = FlatStyle.Flat, ForeColor = Color.White, BackColor = Color.FromArgb(28, 40, 60), TabStop = false };
+                b.FlatAppearance.BorderColor = Color.FromArgb(70, 90, 120); b.Click += (o, e) => { if (asil.CoreWebView2 != null) a(); }; ust.Controls.Add(b); ipuc.SetToolTip(b, ipucu); x += w + 6;
+            };
+            d("←", Dil.T("Geri", "Back", "Zurück"), 34, () => { if (asil.CoreWebView2.CanGoBack) asil.CoreWebView2.GoBack(); });
+            d("YouTube", "youtube.com", 76, () => Git(YouTube));
+            d(Dil.T("Dosya…", "File…", "Datei…"), Dil.T("Bilgisayardaki bir videoyu aç (mp4, webm, mp3…)", "Open a video from this computer (mp4, webm, mp3…)", "Video von diesem Computer öffnen (mp4, webm, mp3…)"), 70, DosyaSec);
+            adresKutu.Location = new Point(x, 9); adresKutu.Width = 470; adresKutu.KeyDown += (o, e) => { if (e.KeyCode != Keys.Enter) return; e.SuppressKeyPress = true; if (adresKutu.Text.Trim() != "") Git(Adres(adresKutu.Text)); };
+            ipuc.SetToolTip(adresKutu, Dil.T("Video adresi yapıştırın ya da YouTube'da aranacak sözü yazın, Enter'a basın", "Paste a video address or type something to search on YouTube, then press Enter", "Videoadresse einfügen oder YouTube-Suchbegriff eingeben, dann Enter")); ust.Controls.Add(adresKutu);
+            durum.Location = new Point(x + 482, 12); durum.AutoSize = true; durum.ForeColor = Color.FromArgb(140, 190, 255); ust.Controls.Add(durum);
+            govde.Dock = DockStyle.Fill; asil.Dock = DockStyle.Fill; on.Bounds = new Rectangle(0, 0, 426, 240);
+            govde.Controls.Add(asil); govde.Controls.Add(on); // öndeki kopya izlenenin arkasında kalır
+            Controls.Add(govde); Controls.Add(ust);
             E.Asil = k => Calistir(asil, k); E.On = k => Calistir(on, k); E.YeniAkis = s => { if (YeniAkis != null) YeniAkis(s); };
-            saat.Tick += (o, e) => E.Adim(A, O, IsSn(), DateTime.UtcNow);
+            saat.Tick += (o, e) => { E.Adim(A, O, IsSn(), DateTime.UtcNow, Hazir()); DurumYaz(); };
             FormClosed += (o, e) => saat.Dispose();
         }
 
@@ -113,6 +161,8 @@ namespace Technoscope
                 w.CoreWebView2.WebMessageReceived += (o, e) => Geldi(onde, e.TryGetWebMessageAsString());
                 w.CoreWebView2.NewWindowRequested += (o, e) => { e.Handled = true; if (!onde) asil.CoreWebView2.Navigate(e.Uri); };
             }
+            asil.CoreWebView2.ContainsFullScreenElementChanged += (o, e) => TamEkran(asil.CoreWebView2.ContainsFullScreenElement);
+            asil.CoreWebView2.SourceChanged += (o, e) => { if (!adresKutu.Focused) adresKutu.Text = asil.CoreWebView2.Source; };
             saat.Start(); Git(ilk);
         }
 
@@ -136,12 +186,27 @@ namespace Technoscope
             {
                 var b = Convert.FromBase64String((string)k["b"]); var f = new float[b.Length / 2];
                 for (int i = 0; i < f.Length; i++) f[i] = BitConverter.ToInt16(b, i * 2) / 32768f;
-                if (Ses != null && !double.IsNaN(E.Bas) && n("an") >= E.Bas - 0.5) Ses(f, n("an") - 0.1); return; // 0,1 s: ses, sayfaya bu kadar geç ulaşır
+                if (Ses != null && !double.IsNaN(E.Bas) && n("an") >= E.Bas - 0.5) Ses(f, n("an")); return;
             }
             var y = new VideoYeri { An = n("an"), Sure = n("sure"), Hiz = n("hiz"), Hazir = (int)n("hazir"), Dur = (bool)k["dur"], Ara = (bool)k["ara"], Reklam = (bool)k["reklam"], Url = (string)k["url"], Zaman = DateTime.UtcNow };
             if (onde) { O = y.Url == onUrl ? y : null; return; }
             if (y.Url != onUrl) { onUrl = y.Url; O = null; E.Sifirla(); on.CoreWebView2.Navigate(onUrl); }
             A = y;
+        }
+
+        // Kendi kendine test: iki videonun yerine sayılarla denenir
+        internal static bool EsgudumDene()
+        {
+            var e = new Esgudum(); var l = new List<string>(); e.Asil = k => l.Add("a:" + k); e.On = k => l.Add("o:" + k); e.YeniAkis = s => l.Add("akis:" + s); var z = new DateTime(2020, 1, 1);
+            Func<double, bool, VideoYeri> y = (an, dur) => new VideoYeri { An = an, Dur = dur, Sure = 100, Hazir = 4 };
+            Func<string> al = () => { var s = string.Join(" ", l.ToArray()); l.Clear(); return s; };
+            e.Adim(y(5, false), null, 0, z, 1); bool ok = al() == "a:dur()" && e.Bekliyor;                                              // altyazı açılana kadar video bekler
+            e.Adim(y(5, true), y(0, true), 0, z); ok &= al() == "akis:5 o:git(5) o:oynat()";                                             // öndeki kopya aynı yere gider
+            z = z.AddSeconds(4); e.Adim(y(5, true), y(12, false), 0, z); ok &= al() == "" && e.Bekliyor;                                // daha yeterince önde değil
+            e.Adim(y(5, true), y(20, false), 5, z); ok &= al() == "" && e.Bekliyor; e.Adim(y(5, true), y(20, false), 0, z); ok &= al() == "a:oynat()"; // tanınmamış ses sayılmaz
+            e.Adim(y(6, false), y(60, false), 0, z); ok &= al() == "o:dur()"; e.Adim(y(3.5, false), y(60, true), 0, z); ok &= al().StartsWith("akis:3.5");  // çok öndeyse durur; geriye atlanınca yeniden başlar
+            z = z.AddSeconds(4); e.Adim(y(20, true), y(60, true), 0, z); al(); e.Adim(y(20, true), y(60, true), 0, z); ok &= al() == "";        // kullanıcının durdurduğu video kendiliğinden başlamaz
+            return ok;
         }
 
         public void Komut(string k) { Calistir(asil, k); }
@@ -169,5 +234,54 @@ namespace Technoscope
             yaz("parça " + parca + "  ses gücü " + rms.ToString("0.000") + "  en büyük kayma " + enCok.ToString("0.00") + "  " + (ilkOynadi && rms > 0.005 ? "BAŞARILI" : "BAŞARISIZ"));
             File.WriteAllText(cikti, sb.ToString(), Encoding.UTF8); return ilkOynadi && rms > 0.005 ? 0 : 1;
         }
+    }
+    // Ana pencerenin video penceresiyle ilgili bölümü: öndeki kopyanın sesinden cümleler hazırlanır, izlenen video o saniyeye gelince yazılır
+    partial class AnaForm
+    {
+        internal static readonly DateTime VideoSifir = new DateTime(2000, 1, 1);
+        VideoForm video; readonly List<Satir> zamanli = new List<Satir>(); int gosterilen = -1; double videoSes; bool videoBosaldi; System.Windows.Forms.Timer videoSaati; int videoTur;
+
+        public void VideoAc(string adres = null)
+        {
+            if (video != null) { if (video.WindowState == FormWindowState.Minimized) video.WindowState = FormWindowState.Normal; video.Activate(); return; }
+            if (!calisiyor && !basliyor) { Baslat(); if (!basliyor) return; } // model dosyaları eksik
+            var v = video = new VideoForm(adres ?? VideoForm.YouTube);
+            v.Hazir = () => calisiyor && hat != null ? 2 : basliyor ? 1 : 0; v.IsSn = () => hat == null ? 0 : hat.BekleyenSaniye;
+            v.Hata = m => { if (video == v) lblAltDurum.Text = m; };
+            v.YeniAkis = s =>
+            {
+                if (hat != null) hat.Durdur(); zamanli.Clear(); gosterilen = -1; videoSes = s; videoBosaldi = false; if (serit != null) serit.Temizle();
+                hat = HatKur(motorlar, h =>
+                {
+                    h.Ara = false; h.Gecici = null; h.Gecikme = null; h.B.Saat = () => VideoSifir.AddSeconds(videoSes);
+                    h.Kesin = x => Ui(() => { if (hat == h) zamanli.Add(x); });
+                });
+            };
+            v.Ses = (f, an) => { if (hat == null || !calisiyor) return; videoSes = an; hat.B.Ekle(f); };
+            v.FormClosed += (o, e) => { video = null; videoSaati.Dispose(); if (kapaniyor) return; if (serit != null) serit.Esli = false; Durdur(); TakipGuncelle(); };
+            videoSaati = new System.Windows.Forms.Timer { Interval = 50 }; videoSaati.Tick += (o, e) => VideoTik(); videoSaati.Start();
+            v.Show(); TakipGuncelle(); if (calisiyor) SesAc();
+        }
+
+        void VideoTik()
+        {
+            var v = video; if (v == null || v.IsDisposed) return;
+            if (serit != null)
+            {
+                serit.Esli = takipte = true;
+                if (videoTur++ % 6 == 0) serit.Sakli = v.WindowState == FormWindowState.Minimized || VideoTakip.Ortulu(v.Handle, v.VideoAlani);
+                var a = v.VideoAlani; if (a.Width > 200 && a.Height > 100) { serit.Olcek = VideoTakip.Olcek(a.Width); var y = VideoTakip.SeritYeri(a, serit.TakipBoyu(), true, Screen.FromRectangle(a).Bounds); if (serit.Bounds != y) serit.Bounds = y; }
+            }
+            var h = hat; if (h == null || !calisiyor) return;
+            if (v.E.Bitti && !videoBosaldi) { videoBosaldi = true; for (int i = 0; i < 50; i++) { videoSes += 0.03; h.B.Ekle(new float[Bolucu.Kare]); } } // video bitti: son cümle de yazılsın
+            double an = v.An; if (an < 0) return;
+            int s = Siradaki(zamanli, an); if (s == gosterilen) return;
+            if (s < gosterilen || s > gosterilen + 1) { if (serit != null) serit.Temizle(); } // başka yere atlandı
+            gosterilen = s; if (s < 0) return;
+            if (zamanli[s].Yazildi == DateTime.MinValue) KesinGoster(zamanli[s]); else if (serit != null) serit.KesinEkle(zamanli[s]);
+        }
+
+        // Bu saniyede söylenen cümle. Bas ilk kelimenin bittiği andır, cümle ondan biraz önce başlar
+        internal static int Siradaki(List<Satir> l, double an) { int s = -1; while (s + 1 < l.Count && (l[s + 1].Bas - VideoSifir).TotalSeconds - 0.4 <= an) s++; return s; }
     }
 }

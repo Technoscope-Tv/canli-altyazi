@@ -60,7 +60,7 @@ namespace Technoscope
         // ---- Diller, terimler, ses kaynağı: altyazı çalışırken de değişir ----
         void DilDegisti()
         {
-            if (hat != null) { hat.KaynakDil = cmbKaynak.Kod; hat.HedefDil = cmbHedef.Kod; hat.DilDegisti(); }
+            if (hat != null) { hat.KaynakDil = cmbKaynak.Kod; hat.HedefDil = cmbHedef.Kod; hat.DilDegisti(); if (video != null) video.E.Sifirla(); }
             if (!yukleniyor) AyarDegisti();
         }
 
@@ -74,6 +74,7 @@ namespace Technoscope
         void SesAc()
         {
             var h = hat; if (!calisiyor || h == null) return;
+            if (video != null) { SesKapat(); acikSes = "video"; video.E.Sifirla(); return; } // ses video penceresinden gelir
             int k = rbGiris.Checked ? 1 : 0; string cihaz = SeciliCihaz(k), ad = k + "|" + cihaz;
             if (ses[k] != null && acikSes == ad) return;
             SesKapat(); acikSes = ad; sesHata[0] = sesHata[1] = null;
@@ -216,10 +217,10 @@ namespace Technoscope
         void TakipGuncelle()
         {
             // Şerit yalnız video görünürken: ses bir giriş aygıtından (mikrofon) geliyorsa izlenecek pencere yoktur
-            bool izle = G.YalnizVideo && calisiyor && rbCikis.Checked && serit != null && !kapaniyor && !Demo; string prg = rbCikis.Checked ? SeciliCihaz(0) ?? "" : ""; prg = prg.StartsWith(ProgramSesi.On) ? prg.Substring(ProgramSesi.On.Length) : "";
+            bool izle = video == null && G.YalnizVideo && calisiyor && rbCikis.Checked && serit != null && !kapaniyor && !Demo; string prg = rbCikis.Checked ? SeciliCihaz(0) ?? "" : ""; prg = prg.StartsWith(ProgramSesi.On) ? prg.Substring(ProgramSesi.On.Length) : "";
             if (gorunen != null && (!izle || gorunen.Program != prg)) { gorunen.Durdur(); gorunen = null; if (serit != null) serit.Sakli = false; }
             if (izle && gorunen == null) { var s = gorunen = new VideoTakip { Program = prg }; s.Gorunur = x => Ui(() => { if (gorunen == s && serit != null) serit.Sakli = !x; }); s.GorunurlukBaslat(); }
-            bool gerek = G.Takip && serit != null && !kapaniyor && !Demo;
+            bool gerek = video == null && G.Takip && serit != null && !kapaniyor && !Demo;
             if (gerek && takip == null)
             {
                 var t = takip = new VideoTakip();
@@ -420,6 +421,7 @@ namespace Technoscope
             MetinIsi.Ayir("यह काम करता है। और फिर", out tam, out yarim); k(ok && tam.EndsWith("।") && yarim != "", "Başka yazılarda cümle sonu");
             var c = new Ceviri { Terimler = AnaForm.VarsayilanTerim };
             InternetSinama(k);
+            k(VideoForm.EsgudumDene() && VideoForm.Adres("youtu.be/abc") == "https://youtu.be/abc" && VideoForm.Adres("tagesschau heute").EndsWith("=tagesschau%20heute") && AnaForm.Siradaki(new List<Satir> { new Satir { Bas = AnaForm.VideoSifir.AddSeconds(2) }, new Satir { Bas = AnaForm.VideoSifir.AddSeconds(9) } }, 8) == 0, "Video penceresi: iki kopyanın eşlenmesi, adres kutusu");
             k(Hat.Sakin("", "", "Ona dün") == "" && Hat.Sakin("", "Ona dün söyledim,", "Ona dün söyledim ki biz") == "Ona dün söyledim" && Hat.Sakin("Ona dün söyledim", "Ona dün söyledim ki", "Ona dün yeni aracı") == "Ona dün söyledim" && Hat.Sakin("Ona dün söyledim", "Ona dün yeni aracı ancak", "Ona dün yeni aracı ancak haftaya") == "Ona dün yeni aracı ancak", "Ara çeviri yalnız kesinleşen kelimeleri yazar");
             var tg = new Gorunum { Tek = true, Opak = 0 }; using (var f = new AltyaziForm(tg) { Bounds = new Rectangle(0, 0, 900, 170) })
             {

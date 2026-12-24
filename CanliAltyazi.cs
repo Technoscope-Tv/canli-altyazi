@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Konuşmayı internetsiz olarak altyazıya çevirir")]
-[assembly: AssemblyVersion("2.10.0.0")]
-[assembly: AssemblyFileVersion("2.10.0.0")]
+[assembly: AssemblyVersion("3.0.0.0")]
+[assembly: AssemblyFileVersion("3.0.0.0")]
 
 namespace Technoscope
 {
@@ -1094,6 +1094,7 @@ namespace Technoscope
         public int SessizMs = 400, EnUzunMs = 10000, EnKisaMs = 240, OnMs = 300;
         public const int DurakKare = 4;                 // 120 ms susunca parça bitmiş sayılıp önden tanınır
         public Action<Parca> Bitti; public Action Durakladi;
+        public Func<DateTime> Saat = () => DateTime.UtcNow; // son eklenen sesin anı; video penceresinde videonun saati
         readonly List<float> acik = new List<float>();
         readonly List<float> guc = new List<float>();   // acik içindeki karelerin dB değeri
         readonly List<float> on = new List<float>();
@@ -1146,7 +1147,7 @@ namespace Technoscope
                 konusma = false; sesli = 0;
                 int at = Math.Max(0, sessiz * Kare - 200 * 16);
                 if ((acik.Count - sessiz * Kare) / 16 >= EnKisaMs + OnMs)
-                    hazir.Add(new Parca { Ses = acik.GetRange(0, acik.Count - at).ToArray(), Bitis = DateTime.UtcNow.AddMilliseconds(-sessiz * 30), No = no, Soz = acik.Count - sessiz * Kare });
+                    hazir.Add(new Parca { Ses = acik.GetRange(0, acik.Count - at).ToArray(), Bitis = Saat().AddMilliseconds(-sessiz * 30), No = no, Soz = acik.Count - sessiz * Kare });
                 acik.Clear(); guc.Clear(); on.Clear(); no++;
             }
             else if (acik.Count / 16 >= EnUzunMs)
@@ -1155,7 +1156,7 @@ namespace Technoscope
                 int n = guc.Count, en = n - 1; float enaz = float.MaxValue;
                 for (int i = Math.Max(1, n - 100); i < n - 1; i++) { float t = guc[i - 1] + guc[i] + guc[i + 1]; if (t < enaz) { enaz = t; en = i; } }
                 int kes = Math.Min(acik.Count, acik.Count - (n - en) * Kare + Kare / 2);
-                hazir.Add(new Parca { Ses = acik.GetRange(0, kes).ToArray(), Sonrasi = true, Bitis = DateTime.UtcNow.AddMilliseconds(-(n - en) * 30) });
+                hazir.Add(new Parca { Ses = acik.GetRange(0, kes).ToArray(), Sonrasi = true, Bitis = Saat().AddMilliseconds(-(n - en) * 30) });
                 acik.RemoveRange(0, kes); guc.RemoveRange(0, Math.Min(guc.Count, en)); no++;
             }
         }
@@ -1183,7 +1184,7 @@ namespace Technoscope
             Parca p = null;
             lock (kilit)
             {
-                if (konusma && acik.Count / 16 >= EnKisaMs + OnMs) p = new Parca { Ses = acik.ToArray(), Bitis = DateTime.UtcNow };
+                if (konusma && acik.Count / 16 >= EnKisaMs + OnMs) p = new Parca { Ses = acik.ToArray(), Bitis = Saat() };
                 acik.Clear(); guc.Clear(); on.Clear(); konusma = false;
             }
             if (p != null && Bitti != null) Bitti(p);
@@ -1530,7 +1531,8 @@ namespace Technoscope
     }
 
     // ================= Ses → metin → Türkçe hattı =================
-    class Satir { public DateTime Zaman, Yazildi; public string Kaynak, Turkce, DilKodu; }
+    class Satir { public DateTime Zaman, Yazildi, Bas, Son; // Bas, Son: ilk ve son kelimenin bittiği an (Bolucu.Saat)
+        public string Kaynak, Turkce, DilKodu; }
 
     class Hat
     {
@@ -1811,6 +1813,7 @@ namespace Technoscope
         {
             string tr = s == sonKaynak && C.Internet == null ? sonGecici : Hazirdan(s, d) ?? Turkce(s, d, true); sonGecici = sonKaynak = duran = ""; // aynı metin ikinci kez çevrilmez
             var satir = new Satir { Zaman = z, Kaynak = s, Turkce = tr, DilKodu = d };
+            int n = Math.Max(0, soylenen.Count - kalan); if (n > 0) { satir.Bas = soylenen[0]; satir.Son = soylenen[n - 1]; } else satir.Bas = satir.Son = sonSoylenen;
             if (d != gecmisHedef && tr != "") { gecmis.Add(satir); if (gecmis.Count > 3) gecmis.RemoveAt(0); }
             if (Kesin != null) Kesin(satir); Yazildi(kalan);
         }
@@ -2040,6 +2043,7 @@ namespace Technoscope
         [STAThread]
         static int Main(string[] args)
         {
+            VideoKitap.Hazirla();
             if (args.Length > 0 && args[0] == "--selftest") return KendiniSina(args.Length > 1 ? args[1] : "selftest.txt");
             // Gerçek hizmetlere geçersiz anahtarla sorar: adres, TLS ve hata yolu doğru mu
             if (args.Length > 0 && args[0] == "--internet") { var sb = new StringBuilder(); bool iyi = true; for (int i = 1; i <= 2; i++) { var ic = new InternetCeviri(i, "gecersiz-anahtar"); string c = ic.Dene("Hello.", new Satir[0], "en", "tr", "Translate."); iyi &= c == null && ic.Sorun == Dil.T("anahtar kabul edilmedi", "the key was not accepted", "der Schlüssel wurde nicht akzeptiert"); sb.AppendLine(ic.Ad + ": " + (c ?? ic.Sorun)); } File.WriteAllText(args[1], sb.ToString()); return iyi ? 0 : 1; }
@@ -2047,7 +2051,6 @@ namespace Technoscope
             if (args.Length > 0 && args[0] == "--takip-dok") { SetProcessDPIAware(); string dk = ""; var ti = new Thread(() => dk = VideoTakip.Dok(args[2])); ti.SetApartmentState(ApartmentState.MTA); ti.Start(); ti.Join(); File.WriteAllText(args[1], dk); return 0; }
             if (args.Length > 0 && args[0] == "--sekme") { SetProcessDPIAware(); File.WriteAllText(args[1], VideoTakip.SekmeDene(int.Parse(args[2]), args[3])); return 0; }
             if (args.Length > 0 && args[0] == "--takip") { SetProcessDPIAware(); File.WriteAllText(args[1], VideoTakip.Dene(int.Parse(args[2]), args.Length > 3 ? args[3] : "")); return 0; }
-            VideoKitap.Hazirla();
             if (args.Length > 0 && args[0] == "--video-dene") { SetProcessDPIAware(); return VideoKitap.Dene(args[1], args[2]); }
             if (args.Length > 0 && args[0] == "--indir") return Indir(args);
             if (args.Length > 0 && args[0] == "--uctan") return UctanUca(args);
@@ -2494,7 +2497,8 @@ namespace Technoscope
         void Bildir() { Yenile(); if (Degisti != null) Degisti(); }
         public void AyarDegisti() { if (!G.AraGerek) gecici = null; if (IsHandleCreated) UpdateStyles(); Yenile(); }
         // Biteli Kalma saniye olmamış cümleler
-        List<Satir> Okunan() { var an = DateTime.UtcNow; return satirlar.Where(s => (an - s.Yazildi).TotalSeconds < G.Kalma && s.Turkce != "").ToList(); }
+        public bool Esli; // video penceresi: her cümle kendi süresince durur, önceki beklemez
+        List<Satir> Okunan() { var an = DateTime.UtcNow; return satirlar.Where(s => (an - s.Yazildi).TotalSeconds < (Esli ? 0 : G.Kalma) && s.Turkce != "").ToList(); }
         int okunan; // son bakışta duran cümle sayısı
         public void KesinEkle(Satir s) { s.Yazildi = DateTime.UtcNow; satirlar.Add(s); if (satirlar.Count > 6) satirlar.RemoveAt(0); gecici = null; sonHareket = DateTime.UtcNow; Yenile(); }
         public void Temizle() { satirlar.Clear(); gecici = null; Yenile(); }
@@ -2913,7 +2917,10 @@ namespace Technoscope
             btnBaslat.FlatAppearance.BorderSize = 0;
             btnBaslat.Click += (o, e) => { if (calisiyor || basliyor) Durdur(); else Baslat(); };
             p.Controls.Add(btnBaslat);
-            lblDurum = new Label { Location = new Point(402, y - 1), Size = new Size(538, 36), Font = new Font("Segoe UI Semibold", 10f), TextAlign = ContentAlignment.MiddleLeft, Tag = "sabit" };
+            var btnVideo = new Button { Text = Dil.T("Video penceresi…", "Video window…", "Videofenster…"), Location = new Point(X + 210, y), Size = new Size(160, 34), FlatStyle = FlatStyle.System };
+            btnVideo.Click += (o, e) => VideoAc(); p.Controls.Add(btnVideo);
+            new ToolTip().SetToolTip(btnVideo, Dil.T("YouTube'u ya da bir video dosyasını programın içinde açar. Altyazı önceden hazırlanır ve tam sözün söylendiği anda çıkar.", "Opens YouTube or a video file inside the program. Subtitles are prepared ahead and appear exactly when the words are spoken.", "Öffnet YouTube oder eine Videodatei im Programm. Die Untertitel werden vorab erstellt und erscheinen genau dann, wenn gesprochen wird."));
+            lblDurum = new Label { Location = new Point(582, y - 1), Size = new Size(360, 36), Font = new Font("Segoe UI Semibold", 10f), TextAlign = ContentAlignment.MiddleLeft, Tag = "sabit" };
             p.Controls.Add(lblDurum);
             y += 46;
             txtMetin = new TextBox { Location = new Point(12, y), Size = new Size(930, SekmeBoy - y - 48), Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical };
@@ -3120,7 +3127,6 @@ namespace Technoscope
             }
             AyarlariKaydet();
             basliyor = true; iptal = false; motorNot = ""; sesHata[0] = sesHata[1] = null; BaslatYazisi();
-            string terim = G.Terim;
             var m = motorlar = new Motorlar();
             new Thread(() =>
             {
@@ -3131,13 +3137,7 @@ namespace Technoscope
                     {
                         if (motorlar != m || !basliyor) { m.Durdur(); return; }
                         motorNot = m.Not;
-                        var h = hat = new Hat { KaynakDil = cmbKaynak.Kod, HedefDil = cmbHedef.Kod, Ara = m.Cuda, AraGoster = G.AraGerek, T = new Tanima { M = m.Whisper, Terimler = MetinIsi.TanimaTerimleri(terim) }, C = new Ceviri { M = m.Llama, Terimler = terim, Internet = YeniServis() } };
-                        h.Kesin = x => Ui(() => { if (hat == h) KesinGoster(x); });
-                        h.Gecici = x => Ui(() => { if (hat == h && serit != null) serit.GeciciKoy(x); });
-                        double gort = -1;
-                        h.Gecikme = x => Ui(() => { gort = gort < 0 ? x : gort * 0.7 + x * 0.3; x = gort; if (hat == h) lblGecikme.Text = Dil.T("Ortalama gecikme: ", "Average delay: ", "Verzögerung im Mittel: ") + x.ToString("0.0", Dil.Kultur) + " s  ·  " + Dil.T("tanıma ", "recognition ", "Erkennung ") + h.TanimaSn.ToString("0.0", Dil.Kultur) + "  ·  " + Dil.T("çeviri ", "translation ", "Übersetzung ") + h.CeviriSn.ToString("0.0", Dil.Kultur); });
-                        h.Hata = x => Ui(() => { if (hat == h) { Durdur(); Durum("✕ " + x, Tema.Kirmizi); } });
-                        h.Baslat();
+                        var h = hat = HatKur(m);
                         basliyor = false; calisiyor = true; SesAc(); BaslatYazisi();
                         SeritGuncelle();
                     });
@@ -3153,6 +3153,20 @@ namespace Technoscope
                     });
                 }
             }) { IsBackground = true }.Start();
+        }
+
+        // Tanıma ve çeviri sırası; ses kaynağı değişmeden de yeniden kurulabilir (video penceresinde videonun başka yerine atlanınca)
+        Hat HatKur(Motorlar m, Action<Hat> degistir = null)
+        {
+            string terim = G.Terim;
+            var h = new Hat { KaynakDil = cmbKaynak.Kod, HedefDil = cmbHedef.Kod, Ara = m.Cuda, AraGoster = G.AraGerek, T = new Tanima { M = m.Whisper, Terimler = MetinIsi.TanimaTerimleri(terim) }, C = new Ceviri { M = m.Llama, Terimler = terim, Internet = YeniServis() } };
+            h.Kesin = x => Ui(() => { if (hat == h) KesinGoster(x); });
+            h.Gecici = x => Ui(() => { if (hat == h && serit != null) serit.GeciciKoy(x); });
+            double gort = -1;
+            h.Gecikme = x => Ui(() => { gort = gort < 0 ? x : gort * 0.7 + x * 0.3; x = gort; if (hat == h) lblGecikme.Text = Dil.T("Ortalama gecikme: ", "Average delay: ", "Verzögerung im Mittel: ") + x.ToString("0.0", Dil.Kultur) + " s  ·  " + Dil.T("tanıma ", "recognition ", "Erkennung ") + h.TanimaSn.ToString("0.0", Dil.Kultur) + "  ·  " + Dil.T("çeviri ", "translation ", "Übersetzung ") + h.CeviriSn.ToString("0.0", Dil.Kultur); });
+            h.Hata = x => Ui(() => { if (hat == h) { Durdur(); Durum("✕ " + x, Tema.Kirmizi); } });
+            if (degistir != null) degistir(h);
+            h.Baslat(); return h;
         }
 
         void MotorlariKapat()
@@ -3202,7 +3216,7 @@ namespace Technoscope
         void SeritKapat()
         {
             if (serit == null) return;
-            if (!G.Takip) seritYer = serit.Bounds;
+            if (!G.Takip && video == null) seritYer = serit.Bounds;
             serit.Dispose(); serit = null; AyarlariKaydet();
         }
 
