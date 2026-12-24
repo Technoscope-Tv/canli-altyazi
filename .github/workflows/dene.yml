@@ -35,6 +35,10 @@ jobs:
       - name: Video takibi 
         shell: pwsh
         run: ./test/video.ps1 ${{ matrix.t }}
+      - name: Sekme değişince gizlenen şerit
+        if: always()
+        shell: pwsh
+        run: ./test/sekme.ps1 ${{ matrix.t }}
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "p-${{ matrix.t }}", path: cikti }
