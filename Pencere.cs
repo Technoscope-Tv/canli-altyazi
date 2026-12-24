@@ -533,8 +533,8 @@ namespace Technoscope
             k(Komutlar.Yaz(tus) == "Ctrl+Alt+5" && Komutlar.Oku("Ctrl+Alt+5") == tus && Komutlar.Oku("F13") == Keys.F13 && !Komutlar.Gecerli(Keys.A) && Komutlar.Gecerli(Keys.F9) && !Komutlar.Gecerli(Keys.Control | Keys.ControlKey), "Kısayol yazılıp okunur");
 
             var bk = new DilBekcisi(); var an = DateTime.UtcNow;
-            bool ilk = bk.Zamani(an, 6) && bk.Bak(an, "de", "en", 0.97, 0.01) == null, erken = !bk.Zamani(an.AddSeconds(1), 6) && bk.Zamani(an.AddSeconds(2), 6);
-            k(ilk && erken && bk.Bak(an, "de", "en", 0.95, 0.02) == "en" && bk.Bak(an, "de", "en", 0.95, 0.02) == null && bk.Bak(an, "de", "nl", 0.5, 0.3) == null && bk.Bak(an, "de", "de", 0.9, 0.9) == "" && bk.Bak(an, "de", "de", 0.9, 0.9) == null, "Yanlış dil iki bakışta uyarılır, doğru dil dönünce kalkar");
+            bool dIlk = bk.Zamani(an, 6) && bk.Bak(an, "de", "en", 0.97, 0.01) == null, erken = !bk.Zamani(an.AddSeconds(1), 6) && bk.Zamani(an.AddSeconds(2), 6);
+            k(dIlk && erken && bk.Bak(an, "de", "en", 0.95, 0.02) == "en" && bk.Bak(an, "de", "en", 0.95, 0.02) == null && bk.Bak(an, "de", "nl", 0.5, 0.3) == null && bk.Bak(an, "de", "de", 0.9, 0.9) == "" && bk.Bak(an, "de", "de", 0.9, 0.9) == null, "Yanlış dil iki bakışta uyarılır, doğru dil dönünce kalkar");
             var yd = Tanima.Oku("{\"language\":\"german\",\"language_probabilities\":{\"de\":0.02,\"en\":0.96},\"segments\":[]}", false, "de");
             k(yd.DuyulanDil == "en" && yd.DuyulanPay > 0.9 && yd.SeciliPay < 0.05, "Dil olasılıkları okunur");
 
