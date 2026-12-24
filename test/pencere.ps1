@@ -7,7 +7,7 @@ function Resim($ad) { $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $r = Ne
 function Tikla($x,$y) { [W]::SetCursorPos($x,$y) | Out-Null; Start-Sleep -Milliseconds 150; [W]::mouse_event(2,0,0,0,0); [W]::mouse_event(4,0,0,0,0); Start-Sleep 1 }
 $k = "$env:APPDATA\Technoscope"; New-Item -ItemType Directory -Force $k | Out-Null
 "AYAR|dil|tr`nAYAR|tema|koyu`nN|takip|1`nN|orijinal|1`nN|kayit|Teams`n" | Out-File -Encoding utf8 "$k\CanliAltyazi.txt"
-"KAYIT|Teams`nN|opak|10`n" | Out-File -Encoding utf8 "$k\CanliAltyazi-Kayitlar.txt"
+"KAYIT|Teams`nN|opaklik|10`n" | Out-File -Encoding utf8 "$k\CanliAltyazi-Kayitlar.txt"
 $c = Start-Process "C:\Program Files\Google\Chrome\Application\chrome.exe" -PassThru -ArgumentList "--user-data-dir=$env:TEMP\crw","--no-first-run","--no-default-browser-check","--window-position=10,10","--window-size=800,700","file:///$("$pwd".Replace('\','/'))/test/video.html?youtube"
 Start-Sleep 5
 $p = Start-Process ".\$env:EXE" -PassThru; Start-Sleep 5; $p.Refresh()
