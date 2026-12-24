@@ -110,11 +110,11 @@ Ist **Video folgen** im Reiter Aussehen an, sitzt die Leiste unter dem Video im 
 - Es werden keine Bildschirmfotos gemacht; die Position kommt aus der Windows-Schnittstelle für Barrierefreiheit.
 - Nach dem Ausschalten kehrt die Leiste an die von Hand gewählte Stelle zurück.
 
-## Videofenster {#video}
+## Browser {#video}
 
-Die Schaltfläche **Videofenster…** im Reiter Untertitel öffnet YouTube oder ein Video von Ihrem Computer im Programm. Das Programm hört eine zweite Kopie des Videos lautlos im Voraus und bereitet die Untertitel vor. Der Text erscheint **genau dann, wenn gesprochen wird**, und ändert sich danach nicht mehr.
+Die Schaltfläche **Browser…** im Reiter Untertitel öffnet den eigenen Browser des Programms. Dort sehen Sie YouTube oder öffnen ein Video von Ihrem Computer. Das Programm hört eine zweite Kopie des Videos lautlos im Voraus und bereitet die Untertitel vor. Der Text erscheint **genau dann, wenn gesprochen wird**, und ändert sich danach nicht mehr.
 
-1. Gesprochene Sprache und Untertitelsprache wählen, dann **Videofenster…** drücken.
+1. Gesprochene Sprache und Untertitelsprache wählen, dann **Browser…** drücken.
 2. Das Video auf YouTube öffnen, seine Adresse in das Adressfeld einfügen oder einen Suchbegriff eingeben und Enter drücken. Für ein Video auf dem Computer **Datei…** verwenden.
 3. Das Video wartet einige Sekunden und startet von selbst, sobald die Untertitel bereit sind. Auch nach einem Sprung wartet es kurz.
 

@@ -2937,7 +2937,7 @@ namespace Technoscope
             btnBaslat.FlatAppearance.BorderSize = 0;
             btnBaslat.Click += (o, e) => { if (calisiyor || basliyor) Durdur(); else Baslat(); };
             p.Controls.Add(btnBaslat);
-            var btnVideo = new Button { Text = Dil.T("Video penceresi…", "Video window…", "Videofenster…"), Location = new Point(X + 210, y), Size = new Size(160, 34), FlatStyle = FlatStyle.System };
+            var btnVideo = new Button { Text = Dil.T("Tarayıcı…", "Browser…", "Browser…"), Location = new Point(X + 210, y), Size = new Size(160, 34), FlatStyle = FlatStyle.System };
             btnVideo.Click += (o, e) => VideoAc(); p.Controls.Add(btnVideo);
             new ToolTip().SetToolTip(btnVideo, Dil.T("YouTube'u ya da bir video dosyasını programın içinde açar. Altyazı önceden hazırlanır ve tam sözün söylendiği anda çıkar.", "Opens YouTube or a video file inside the program. Subtitles are prepared ahead and appear exactly when the words are spoken.", "Öffnet YouTube oder eine Videodatei im Programm. Die Untertitel werden vorab erstellt und erscheinen genau dann, wenn gesprochen wird."));
             lblDurum = new Label { Location = new Point(582, y - 1), Size = new Size(360, 36), Font = new Font("Segoe UI Semibold", 10f), TextAlign = ContentAlignment.MiddleLeft, Tag = "sabit" };

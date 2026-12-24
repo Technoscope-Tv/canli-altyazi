@@ -110,11 +110,11 @@ Görünüm sekmesindeki **Videoyu takip et** açıkken şerit, tarayıcıdaki vi
 - Ekran görüntüsü alınmaz; yer Windows'un erişilebilirlik arayüzünden öğrenilir.
 - Kapatınca şerit elle koyduğunuz yere döner.
 
-## Video penceresi {#video}
+## Tarayıcı {#video}
 
-Altyazı sekmesindeki **Video penceresi…** düğmesi YouTube'u ya da bilgisayarınızdaki bir videoyu programın içinde açar. Program videonun ikinci bir kopyasını önden ve sessizce dinler, altyazıyı önceden hazırlar. Yazı **tam sözün söylendiği anda** çıkar ve sonradan değişmez.
+Altyazı sekmesindeki **Tarayıcı…** düğmesi programın kendi tarayıcısını açar. YouTube'a girip videoyu orada izlersiniz; bilgisayarınızdaki bir videoyu da açabilirsiniz. Program videonun ikinci bir kopyasını önden ve sessizce dinler, altyazıyı önceden hazırlar. Yazı **tam sözün söylendiği anda** çıkar ve sonradan değişmez.
 
-1. Konuşulan dili ve altyazı dilini seçin, **Video penceresi…** düğmesine basın.
+1. Konuşulan dili ve altyazı dilini seçin, **Tarayıcı…** düğmesine basın.
 2. YouTube'da videoyu açın, adres kutusuna adresini yapıştırın ya da aranacak sözü yazıp Enter'a basın. Bilgisayardaki video için **Dosya…** düğmesini kullanın.
 3. Video birkaç saniye bekler, altyazı hazır olunca kendiliğinden başlar. Başka yere atlayınca da kısa bir süre bekler.
 

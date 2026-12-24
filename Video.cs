@@ -120,7 +120,7 @@ namespace Technoscope
 
         public VideoForm(string adres)
         {
-            ilk = adres; HazirKadar = () => O == null ? 0 : O.An; Text = AnaForm.Baslik + " · Video"; ClientSize = new Size(1120, 690); MinimumSize = new Size(640, 420); StartPosition = FormStartPosition.CenterScreen; BackColor = Color.FromArgb(10, 16, 28);
+            ilk = adres; HazirKadar = () => O == null ? 0 : O.An; Text = AnaForm.Baslik + " · " + Dil.T("Tarayıcı", "Browser", "Browser"); ClientSize = new Size(1120, 690); MinimumSize = new Size(640, 420); StartPosition = FormStartPosition.CenterScreen; BackColor = Color.FromArgb(10, 16, 28);
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
             ust.Dock = DockStyle.Top; ust.Height = 40; ust.BackColor = BackColor;
             int x = 8; Action<string, string, int, Action> d = (ad, ipucu, w, a) =>

@@ -19,7 +19,7 @@ by **Kamil Özgen · Technoscope**
 Bilgisayardan çıkan sesi dinler, konuşmayı tanır ve ekranda altyazı gösterir. En çok İngilizce ve Almancadan Türkçeye çeviri için hazırlandı. Teams, Zoom, YouTube ya da video dosyası fark etmez.
 
 - **İnternetsiz:** ses tanıma (Whisper) ve çeviri (Gemma 4) bu bilgisayarda çalışır; ses ve metin dışarı çıkmaz. Modeller bir kez indirilir.
-- **Video penceresi:** YouTube'u ya da bir video dosyasını programın içinde açar, altyazıyı önceden hazırlayıp tam sözün söylendiği anda gösterir
+- **Tarayıcı:** YouTube'u ya da bir video dosyasını programın kendi tarayıcısında açar, altyazıyı önceden hazırlayıp tam sözün söylendiği anda gösterir
 - **İstersen internetli çeviri:** kendi anahtarınla DeepL ya da Google Gemini. Kapalı gelir; açarsan yalnız metin gönderilir, ses gönderilmez.
 - **Ücretsiz:** internetsiz kullanım için abonelik, hesap ya da API anahtarı gerekmez
 - **Ses seçimi:** çıkış (hoparlör, kulaklık, Dante…) ve giriş (mikrofon, line-in); aynı anda yalnız biri dinlenir

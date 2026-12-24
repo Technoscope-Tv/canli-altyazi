@@ -110,11 +110,11 @@ With **Follow the video** on (Appearance tab), the bar sits below the video in y
 - No screenshots are taken; the position comes from the Windows accessibility interface.
 - When turned off, the bar returns to where you put it by hand.
 
-## Video window {#video}
+## Browser {#video}
 
-The **Video window…** button on the Subtitles tab opens YouTube or a video from your computer inside the program. The program silently listens to a second copy of the video ahead of time and prepares the subtitles. The text appears **exactly when the words are spoken** and does not change afterwards.
+The **Browser…** button on the Subtitles tab opens the program's own browser. Watch YouTube there, or open a video from your computer. The program silently listens to a second copy of the video ahead of time and prepares the subtitles. The text appears **exactly when the words are spoken** and does not change afterwards.
 
-1. Choose the spoken language and the subtitle language, then press **Video window…**.
+1. Choose the spoken language and the subtitle language, then press **Browser…**.
 2. Open the video on YouTube, paste its address into the address box, or type something to search for and press Enter. For a video on your computer use **File…**.
 3. The video waits a few seconds and starts by itself once the subtitles are ready. It also waits briefly after you jump to another position.
 
