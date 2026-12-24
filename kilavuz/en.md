@@ -110,6 +110,19 @@ With **Follow the video** on (Appearance tab), the bar sits below the video in y
 - No screenshots are taken; the position comes from the Windows accessibility interface.
 - When turned off, the bar returns to where you put it by hand.
 
+## Video window {#video}
+
+The **Video window…** button on the Subtitles tab opens YouTube or a video from your computer inside the program. The program silently listens to a second copy of the video ahead of time and prepares the subtitles. The text appears **exactly when the words are spoken** and does not change afterwards.
+
+1. Choose the spoken language and the subtitle language, then press **Video window…**.
+2. Open the video on YouTube, paste its address into the address box, or type something to search for and press Enter. For a video on your computer use **File…**.
+3. The video waits a few seconds and starts by itself once the subtitles are ready. It also waits briefly after you jump to another position.
+
+- **It does not work with live streams, Teams or Zoom**, because there is nothing ahead to listen to. Start subtitles from the main window for those.
+- The sound of protected sites such as Netflix may not be available.
+- While the window is open it uses the internet and downloads the video twice. Recognition and translation still run on your computer.
+- Closing the window also stops the subtitles.
+
 ## Keyboard shortcuts {#kisayol}
 
 In the **Shortcuts** tab click a box and press the keys (e.g. Ctrl + Alt + S). Shortcuts also work while you are in another program. **Delete** clears the box. If it says "Used by another program", choose other keys.
@@ -150,4 +163,6 @@ The plugin talks to the program only inside this computer.
 
 ## Open-source components {#lisans}
 
-whisper.cpp and llama.cpp (MIT) · OpenAI Whisper models (MIT) · Silero VAD (MIT) · Google Gemma 4 (Apache 2.0)
+whisper.cpp and llama.cpp (MIT) · OpenAI Whisper models (MIT) · Silero VAD (MIT) · Google Gemma 4 (Apache 2.0) · Microsoft WebView2 (BSD)
+
+Microsoft WebView2: Copyright (C) Microsoft Corporation. All rights reserved. Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met: · Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer. · Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution. · The name of Microsoft Corporation, or the names of its contributors may not be used to endorse or promote products derived from this software without specific prior written permission. THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

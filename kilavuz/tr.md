@@ -110,6 +110,19 @@ Görünüm sekmesindeki **Videoyu takip et** açıkken şerit, tarayıcıdaki vi
 - Ekran görüntüsü alınmaz; yer Windows'un erişilebilirlik arayüzünden öğrenilir.
 - Kapatınca şerit elle koyduğunuz yere döner.
 
+## Video penceresi {#video}
+
+Altyazı sekmesindeki **Video penceresi…** düğmesi YouTube'u ya da bilgisayarınızdaki bir videoyu programın içinde açar. Program videonun ikinci bir kopyasını önden ve sessizce dinler, altyazıyı önceden hazırlar. Yazı **tam sözün söylendiği anda** çıkar ve sonradan değişmez.
+
+1. Konuşulan dili ve altyazı dilini seçin, **Video penceresi…** düğmesine basın.
+2. YouTube'da videoyu açın, adres kutusuna adresini yapıştırın ya da aranacak sözü yazıp Enter'a basın. Bilgisayardaki video için **Dosya…** düğmesini kullanın.
+3. Video birkaç saniye bekler, altyazı hazır olunca kendiliğinden başlar. Başka yere atlayınca da kısa bir süre bekler.
+
+- **Canlı yayında, Teams ve Zoom'da olmaz**, çünkü ilerisi dinlenemez. Bunlar için altyazıyı ana pencereden başlatın.
+- Netflix gibi korumalı sitelerin sesi alınamayabilir.
+- Pencere açıkken internete girilir ve video iki kez indirilir. Tanıma ve çeviri yine bilgisayarınızda yapılır.
+- Pencereyi kapatınca altyazı da durur.
+
 ## Klavye kısayolları {#kisayol}
 
 **Kısayollar** sekmesinde bir kutuya tıklayıp tuşlara basın (ör. Ctrl + Alt + S). Kısayollar başka bir programdayken de çalışır. **Sil** tuşu kutuyu boşaltır. "Başka bir program kullanıyor" yazarsa başka bir tuş seçin.
@@ -152,4 +165,6 @@ Eklenti programla yalnız bu bilgisayarın içinde konuşur.
 
 ## Kullanılan açık kaynak bileşenler {#lisans}
 
-whisper.cpp ve llama.cpp (MIT) · OpenAI Whisper modelleri (MIT) · Silero VAD (MIT) · Google Gemma 4 (Apache 2.0)
+whisper.cpp ve llama.cpp (MIT) · OpenAI Whisper modelleri (MIT) · Silero VAD (MIT) · Google Gemma 4 (Apache 2.0) · Microsoft WebView2 (BSD)
+
+Microsoft WebView2: Copyright (C) Microsoft Corporation. All rights reserved. Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met: · Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer. · Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution. · The name of Microsoft Corporation, or the names of its contributors may not be used to endorse or promote products derived from this software without specific prior written permission. THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

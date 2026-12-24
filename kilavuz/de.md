@@ -110,6 +110,19 @@ Ist **Video folgen** im Reiter Aussehen an, sitzt die Leiste unter dem Video im 
 - Es werden keine Bildschirmfotos gemacht; die Position kommt aus der Windows-Schnittstelle für Barrierefreiheit.
 - Nach dem Ausschalten kehrt die Leiste an die von Hand gewählte Stelle zurück.
 
+## Videofenster {#video}
+
+Die Schaltfläche **Videofenster…** im Reiter Untertitel öffnet YouTube oder ein Video von Ihrem Computer im Programm. Das Programm hört eine zweite Kopie des Videos lautlos im Voraus und bereitet die Untertitel vor. Der Text erscheint **genau dann, wenn gesprochen wird**, und ändert sich danach nicht mehr.
+
+1. Gesprochene Sprache und Untertitelsprache wählen, dann **Videofenster…** drücken.
+2. Das Video auf YouTube öffnen, seine Adresse in das Adressfeld einfügen oder einen Suchbegriff eingeben und Enter drücken. Für ein Video auf dem Computer **Datei…** verwenden.
+3. Das Video wartet einige Sekunden und startet von selbst, sobald die Untertitel bereit sind. Auch nach einem Sprung wartet es kurz.
+
+- **Mit Livestreams, Teams und Zoom geht es nicht**, weil es dort nichts im Voraus zu hören gibt. Dafür die Untertitel im Hauptfenster starten.
+- Der Ton geschützter Seiten wie Netflix ist möglicherweise nicht verfügbar.
+- Solange das Fenster offen ist, wird das Internet benutzt und das Video zweimal geladen. Erkennung und Übersetzung laufen weiterhin auf Ihrem Computer.
+- Beim Schließen des Fensters stoppen auch die Untertitel.
+
 ## Tastenkürzel {#kisayol}
 
 Im Reiter **Tastenkürzel** in ein Feld klicken und die Tasten drücken (z. B. Strg + Alt + S). Die Kürzel wirken auch, während ein anderes Programm aktiv ist. **Entf** leert das Feld. Steht dort „Von einem anderen Programm belegt“, andere Tasten wählen.
@@ -150,4 +163,6 @@ Das Plug-in spricht nur innerhalb dieses Computers mit dem Programm.
 
 ## Open-Source-Komponenten {#lisans}
 
-whisper.cpp und llama.cpp (MIT) · OpenAI-Whisper-Modelle (MIT) · Silero VAD (MIT) · Google Gemma 4 (Apache 2.0)
+whisper.cpp und llama.cpp (MIT) · OpenAI-Whisper-Modelle (MIT) · Silero VAD (MIT) · Google Gemma 4 (Apache 2.0) · Microsoft WebView2 (BSD)
+
+Microsoft WebView2: Copyright (C) Microsoft Corporation. All rights reserved. Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met: · Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer. · Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution. · The name of Microsoft Corporation, or the names of its contributors may not be used to endorse or promote products derived from this software without specific prior written permission. THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
