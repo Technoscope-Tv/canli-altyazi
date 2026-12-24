@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Konuşmayı internetsiz olarak altyazıya çevirir")]
-[assembly: AssemblyVersion("2.9.0.0")]
-[assembly: AssemblyFileVersion("2.9.0.0")]
+[assembly: AssemblyVersion("2.10.0.0")]
+[assembly: AssemblyFileVersion("2.10.0.0")]
 
 namespace Technoscope
 {
@@ -2045,6 +2045,7 @@ namespace Technoscope
             if (args.Length > 0 && args[0] == "--internet") { var sb = new StringBuilder(); bool iyi = true; for (int i = 1; i <= 2; i++) { var ic = new InternetCeviri(i, "gecersiz-anahtar"); string c = ic.Dene("Hello.", new Satir[0], "en", "tr", "Translate."); iyi &= c == null && ic.Sorun == Dil.T("anahtar kabul edilmedi", "the key was not accepted", "der Schlüssel wurde nicht akzeptiert"); sb.AppendLine(ic.Ad + ": " + (c ?? ic.Sorun)); } File.WriteAllText(args[1], sb.ToString()); return iyi ? 0 : 1; }
             if (args.Length > 0 && args[0] == "--ekran") return EkranGoruntusu(args);
             if (args.Length > 0 && args[0] == "--takip-dok") { SetProcessDPIAware(); string dk = ""; var ti = new Thread(() => dk = VideoTakip.Dok(args[2])); ti.SetApartmentState(ApartmentState.MTA); ti.Start(); ti.Join(); File.WriteAllText(args[1], dk); return 0; }
+            if (args.Length > 0 && args[0] == "--sekme") { SetProcessDPIAware(); File.WriteAllText(args[1], VideoTakip.SekmeDene(int.Parse(args[2]), args[3])); return 0; }
             if (args.Length > 0 && args[0] == "--takip") { SetProcessDPIAware(); File.WriteAllText(args[1], VideoTakip.Dene(int.Parse(args[2]), args.Length > 3 ? args[3] : "")); return 0; }
             if (args.Length > 0 && args[0] == "--indir") return Indir(args);
             if (args.Length > 0 && args[0] == "--uctan") return UctanUca(args);
@@ -2214,7 +2215,7 @@ namespace Technoscope
                 ProgramSesi.Kok(40, isl); k(true, "İşlem döngüsü takılmaz");
 
                 // Şeridin görünümü
-                var g1 = new Gorunum { Tek = true, Kalma = 7, Terim = "PTP, A=B", OAlt = true, BosGizle = true, Kilit = true, Goster = false, Opak = 0, Cumle = 2, Sure = 0, Takip = true, TakipIc = true, Zemin = Color.FromArgb(9, 8, 7) };
+                var g1 = new Gorunum { Tek = true, Kalma = 7, Terim = "PTP, A=B", OAlt = true, BosGizle = true, Kilit = true, Goster = false, Opak = 0, Cumle = 2, Sure = 0, Takip = true, TakipIc = true, YalnizVideo = false, Zemin = Color.FromArgb(9, 8, 7) };
                 for (int i = 0; i < 3; i++) { var m = g1.Uclu[i]; m.Goster = i != 1; m.Tip = "Arial" + i; m.Punto = 30 + i; m.Kalin = i != 1; m.Kontur = i != 0; m.Sol = i == 1; m.Renk = Color.FromArgb(i + 1, 2, 3); }
                 var g2 = new Gorunum(); foreach (var x in g1.Satirlar()) { var q = x.Split(new[] { '|' }, 3); g2.Oku(q[1], q[2]); }
                 k(g1.Satirlar().SequenceEqual(g2.Satirlar()) && !g1.Satirlar().SequenceEqual(new Gorunum().Satirlar()), "Görünüm kaydedilip geri okunur");
@@ -2338,7 +2339,7 @@ namespace Technoscope
         public bool OAlt, BosGizle, Kilit, Goster = true;                          // OAlt: orijinal metin çevirinin altında
         bool saydamaGecti; // eski ayarda kenar çizgisi kapalı olsa da açılır: saydam zeminde yazı okunsun
         public int Opak = 0, Cumle = 6, Sure = 12, Kalma = 4;                          // Opak: yalnız arka plan (0 = görünmez) · Sure: 0 = silinmez
-        public bool Takip, TakipIc;                                                // videoyu takip et · videonun içinde (yoksa hemen altında)
+        public bool Takip, TakipIc, YalnizVideo = true;                                                // videoyu takip et · videonun içinde (yoksa hemen altında)
         public string Terim = AnaForm.VarsayilanTerim;
         public Color Zemin = Color.FromArgb(10, 12, 16);
 
@@ -2355,7 +2356,7 @@ namespace Technoscope
         {
             var l = new List<string>(); Action<string, object> y = (ad, v) => l.Add("N|" + ad + "|" + v);
             y("goster", B(Goster)); y("tek", B(Tek)); y("oalt", B(OAlt)); y("bosgizle", B(BosGizle)); y("kilit", B(Kilit)); y("opaklik", Opak); y("cumle", Cumle); y("sure", Sure); y("kalma", Kalma);
-            y("renkzemin", R(Zemin)); y("takip", B(Takip)); y("takipic", B(TakipIc)); y("terim", Terim);
+            y("renkzemin", R(Zemin)); y("takip", B(Takip)); y("takipic", B(TakipIc)); y("yalnizvideo", B(YalnizVideo)); y("terim", Terim);
             for (int i = 0; i < 3; i++)
             {
                 var m = Uclu[i]; string o = On[i] + ".";
@@ -2393,6 +2394,7 @@ namespace Technoscope
                 case "bosgizle": BosGizle = b; break;
                 case "kilit": Kilit = b; break;
                 case "takip": Takip = b; break;
+                case "yalnizvideo": YalnizVideo = b; break;
                 case "takipic": TakipIc = b; break;
                 case "cumle": Cumle = S(v, 1, 6); break;
                 case "kalma": Kalma = S(v, 0, 20); break;
@@ -2450,7 +2452,8 @@ namespace Technoscope
         readonly Gorunum G; public string Bekleme = "";
         readonly System.Windows.Forms.Timer t = new System.Windows.Forms.Timer { Interval = 1000 };
         public Action Kapatildi, Degisti, Gizle, AyarAc;
-        bool cerceve; public bool Cerceve { get { return cerceve; } set { cerceve = value; Yenile(); } } // Görünüm sekmesi açıkken şeridin sınırı
+        bool cerceve; bool sakli; public bool Sakli { get { return sakli; } set { if (sakli == value) return; sakli = value; Yenile(); } } // video görünmüyor
+        public bool Cerceve { get { return cerceve; } set { cerceve = value; Yenile(); } } // Görünüm sekmesi açıkken şeridin sınırı
 
         protected override bool ShowWithoutActivation { get { return true; } }
         protected override CreateParams CreateParams
@@ -2587,7 +2590,7 @@ namespace Technoscope
                 else if (hepsi.Count == 0 && satirlar.Count > 0) hepsi.Add(satirlar[satirlar.Count - 1]);
                 ara = null;
             }
-            g.Clear(Color.Transparent);
+            g.Clear(Color.Transparent); if (sakli && !cerceve) return;
             if (hepsi.Count == 0 && G.BosGizle && !cerceve) return;
             // Tamamen saydam piksel fareyi geçirir; kilitli değilken yazıdan tutulabilsin diye 1/255 bırakılır
             var zemin = Color.FromArgb(Math.Max(G.Kilit ? 0 : 1, G.Opak * 255 / 100), G.Zemin);
@@ -2674,7 +2677,7 @@ namespace Technoscope
     {
         class Sutun { public CheckBox Kalin, Kontur; public ComboBox Tip, Hiza; public NumericUpDown Punto; public Button Renk; }
         readonly Gorunum G; readonly Action degisti; bool yukleniyor; readonly Sutun[] S = new Sutun[3];
-        readonly ComboBox cmbYer, cmbTakip; readonly NumericUpDown nudCumle, nudSure, nudKalma; readonly TrackBar kayOpak; readonly Label lblOpak; readonly CheckBox chkBos, chkKilit, chkTakip; readonly Button btnZemin; readonly Button[] yer = new Button[2];
+        readonly ComboBox cmbYer, cmbTakip; readonly NumericUpDown nudCumle, nudSure, nudKalma; readonly TrackBar kayOpak; readonly Label lblOpak; readonly CheckBox chkBos, chkKilit, chkTakip, chkVideo; readonly Button btnZemin; readonly Button[] yer = new Button[2];
         public bool Soruyor; // renk penceresi açık
 
         public GorunumPaneli(Gorunum g, Action degisti, Action<bool> yerlestir)
@@ -2724,7 +2727,9 @@ namespace Technoscope
             y += 38;
             Yaz(Dil.T("Şerit", "Bar", "Leiste"), y + 2);
             chkBos = Kutu(Dil.T("Konuşma yokken gizle", "Hide when nobody speaks", "Ausblenden, wenn niemand spricht"), X, y);
-            chkKilit = Kutu(Dil.T("Kilitle: tıklama alttaki pencereye geçer", "Lock: clicks go to the window below", "Sperren: Klicks gehen an das Fenster darunter"), X + W, y);
+            chkKilit = Kutu(Dil.T("Kilitle: tıklama alttaki pencereye geçer", "Lock: clicks go to the window below", "Sperren: Klicks gehen hindurch"), X + W, y);
+            chkVideo = Kutu(Dil.T("Yalnız video görünürken göster", "Only while the video is visible", "Nur bei sichtbarem Video"), X + 2 * W, y);
+            tt.SetToolTip(chkVideo, Dil.T("Tarayıcıda başka sekmeye geçince ya da videonun önüne başka bir pencere gelince altyazı gizlenir, geri dönünce görünür. Altyazıyı başlattığınızda açık olan sekme her zaman izlenen sayılır.", "Subtitles hide when you switch to another tab or another window covers the video, and return with it. The tab open when you start subtitles always counts as the watched one.", "Die Untertitel verschwinden beim Wechsel in einen anderen Tab oder wenn ein Fenster das Video verdeckt, und kommen danach zurück. Der beim Start geöffnete Tab gilt immer als der angesehene."));
             y += 34;
             Yaz(Dil.T("Yeri", "Position", "Position"), y + 4);
             yer[0] = Dugme(Dil.T("Alta yerleştir", "Move to bottom", "Nach unten"), X, y, 122, () => yerlestir(false));
@@ -2769,7 +2774,7 @@ namespace Technoscope
             }
             cmbYer.Enabled = G.Orijinal.Goster; nudCumle.Enabled = !G.Tek;
             cmbYer.SelectedIndex = G.OAlt ? 1 : 0; nudCumle.Value = G.Cumle; nudSure.Value = G.Sure; nudKalma.Value = G.Kalma; nudKalma.Enabled = G.Tek; btnZemin.BackColor = G.Zemin; kayOpak.Value = G.Opak; lblOpak.Text = Dil.T("%" + G.Opak, G.Opak + "%", G.Opak + " %");
-            chkBos.Checked = G.BosGizle; chkKilit.Checked = G.Kilit; chkTakip.Checked = G.Takip; cmbTakip.SelectedIndex = G.TakipIc ? 1 : 0; cmbTakip.Enabled = G.Takip; yer[0].Enabled = yer[1].Enabled = !G.Takip;
+            chkBos.Checked = G.BosGizle; chkKilit.Checked = G.Kilit; chkTakip.Checked = G.Takip; chkVideo.Checked = G.YalnizVideo; cmbTakip.SelectedIndex = G.TakipIc ? 1 : 0; cmbTakip.Enabled = G.Takip; yer[0].Enabled = yer[1].Enabled = !G.Takip;
             yukleniyor = false;
         }
 
@@ -2783,7 +2788,7 @@ namespace Technoscope
                 m.Tip = (string)c.Tip.SelectedItem ?? m.Tip; m.Punto = (int)c.Punto.Value; m.Kalin = c.Kalin.Checked; m.Renk = c.Renk.BackColor; m.Kontur = c.Kontur.Checked; m.Sol = c.Hiza.SelectedIndex == 1;
             }
             G.OAlt = cmbYer.SelectedIndex == 1; G.Cumle = (int)nudCumle.Value; G.Sure = (int)nudSure.Value; G.Kalma = (int)nudKalma.Value; G.Zemin = btnZemin.BackColor; G.Opak = kayOpak.Value;
-            G.BosGizle = chkBos.Checked; G.Kilit = chkKilit.Checked; G.Takip = chkTakip.Checked; G.TakipIc = cmbTakip.SelectedIndex == 1;
+            G.BosGizle = chkBos.Checked; G.Kilit = chkKilit.Checked; G.Takip = chkTakip.Checked; G.YalnizVideo = chkVideo.Checked; G.TakipIc = cmbTakip.SelectedIndex == 1;
             degisti();
         }
     }

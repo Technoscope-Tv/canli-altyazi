@@ -93,6 +93,7 @@ Normalerweise wird auf diesem Computer übersetzt. Für bessere Ergebnisse im Re
 
 - Mit der Maus verschieben, am Rand in der Größe ändern; die Position wird gemerkt. **Nach unten** und **Nach oben** setzen sie an den Bildschirmrand.
 - Ist **Auf dem Bildschirm zeigen** aus, erscheint keine Leiste; die Übersetzung steht nur im Textfeld des Hauptfensters.
+- Mit **Nur bei sichtbarem Video** verschwinden die Untertitel beim Wechsel in einen anderen Tab oder wenn ein Fenster das Video verdeckt, und kommen danach zurück. Der beim Start geöffnete Tab gilt immer als der angesehene.
 - Bei Deckkraft 0 ist nur der Text sichtbar. Dann **Kontur** eingeschaltet lassen, damit er überall lesbar bleibt.
 - Ist **Sperren** an, ignoriert die Maus die Leiste und Klicks gehen an das Fenster darunter. Zum Verschieben die Sperre im Reiter Aussehen aufheben.
 - Die **Vorschau** erscheint vor dem Satzende (anfangs gelb) und wird durch die endgültige Übersetzung ersetzt. Ist sie aus, erscheint jeder Satz einmal, nach seinem Ende. Die Vorschau braucht eine NVIDIA-Grafikkarte.

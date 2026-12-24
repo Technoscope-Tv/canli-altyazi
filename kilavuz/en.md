@@ -93,6 +93,7 @@ Translation normally runs on this computer. For better results, choose **DeepL**
 
 - Drag it with the mouse, resize it at the edges; the position is remembered. **Move to bottom** and **Move to top** place it at the edge of the screen.
 - If **Show on screen** is off, the bar does not appear; the translation is only written to the text box in the main window.
+- With **Only while the video is visible** on, subtitles hide when you switch to another browser tab or a window covers the video, and return with it. The tab open when you start subtitles always counts as the watched one.
 - With opacity 0 only the text is visible. Keep **Outline** on then, so it stays readable on any background.
 - With **Lock** on, the mouse ignores the bar and clicks go to the window below. To move the bar, turn the lock off in the Appearance tab.
 - The **preview** is shown before the sentence ends (yellow by default) and is replaced by the final translation. When off, each sentence appears once, after it has ended. The preview needs an NVIDIA graphics card.

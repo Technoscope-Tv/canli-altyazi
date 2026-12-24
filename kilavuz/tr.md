@@ -93,6 +93,7 @@ Güncelle'ye basmadan programı kapatır ya da başka bir kayda geçerseniz prog
 
 - Fareyle tutup taşıyın, kenarından boyutlandırın; yeri hatırlanır. **Alta yerleştir** ve **Üste yerleştir** ekranın kenarına koyar.
 - **Ekranda göster** kapalıysa şerit çıkmaz; çeviri yalnız ana penceredeki metin kutusuna yazılır.
+- **Yalnız video görünürken göster** açıkken, tarayıcıda başka sekmeye geçince ya da videonun önüne pencere gelince altyazı gizlenir, dönünce geri gelir. Altyazıyı başlattığınızda açık olan sekme her zaman izlenen sayılır.
 - Opaklık 0 ise yalnız yazı görünür. O zaman **Kenar çizgisi** açık kalsın, her zeminde okunur.
 - **Kilitle** açıkken fare şeridi görmez, tıklamalar alttaki pencereye geçer. Taşımak için Görünüm sekmesinden kilidi kaldırın.
 - **Ara çeviri** cümle bitmeden gösterilir (ilk ayarda sarı), cümle bitince kesin çeviriye döner. Kapalıysa her cümle bittikten sonra bir kez yazılır. Ara çeviri NVIDIA ekran kartıyla çalışır.

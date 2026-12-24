@@ -70,9 +70,10 @@ namespace Technoscope
         public void Durdur() { dur = true; }
 
         // Önceki pencere öndeyken sıra değişse de aynı kalmaz: hep en öndeki uygun pencere seçilir (resim içinde resim de ayrı ve en önde bir penceredir)
-        IntPtr PencereBul()
+        IntPtr PencereBul() { var l = Pencereler(true); return l.Count > 0 ? l[0] : IntPtr.Zero; }
+        List<IntPtr> Pencereler(bool yalnizIlk)
         {
-            IntPtr bulunan = IntPtr.Zero; int ben = Process.GetCurrentProcess().Id; string yalniz = Program;
+            var bulunan = new List<IntPtr>(); int ben = Process.GetCurrentProcess().Id; string yalniz = Program;
             EnumWindows((h, p) =>
             {
                 if (!IsWindowVisible(h) || IsIconic(h) || GetWindow(h, 4) != IntPtr.Zero) return true; // sahibi olan: açılır kutu, ipucu
@@ -82,7 +83,7 @@ namespace Technoscope
                 var s = new StringBuilder(4); if (GetWindowText(h, s, 4) == 0) return true;
                 int gizli; if (DwmGetWindowAttribute(h, 14, out gizli, 4) == 0 && gizli != 0) return true; // başka masaüstünde
                 var r = Alan(h); if (r.Width < 240 || r.Height < 130) return true;
-                bulunan = h; return false;
+                bulunan.Add(h); return !yalnizIlk;
             }, IntPtr.Zero);
             return bulunan;
         }
@@ -109,7 +110,7 @@ namespace Technoscope
         }
 
         // Penceredeki en büyük görünür video
-        IUIAutomationElement VideoBul(IntPtr h, Rectangle pencere)
+        IUIAutomationElement VideoBul(IntPtr h, Rectangle pencere, bool kesin = false)
         {
             IUIAutomationElement kok; if (oto.ElementFromHandle(h, out kok) != 0 || kok == null) return null;
             foreach (var c in kosullar)
@@ -123,12 +124,12 @@ namespace Technoscope
                 }
                 if (en != null) return en;
             }
-            return Benzeyen(kok, pencere);
+            return Benzeyen(kok, pencere, kesin);
         }
 
         // Chrome, Edge ve Firefox <video> öğesine ad vermez, yalnız "grup" der. Video sayılan: süre çubuğunu taşıyan en küçük video biçimli grup;
         // denetimler gizliyse içi boş (yazısız, düğmesiz) en büyük video biçimli grup.
-        IUIAutomationElement Benzeyen(IUIAutomationElement kok, Rectangle pencere)
+        IUIAutomationElement Benzeyen(IUIAutomationElement kok, Rectangle pencere, bool kesin)
         {
             var cubuklar = new List<Rectangle>(); IUIAutomationElementArray l; int n;
             if (kok.FindAll(4, cubuk, out l) == 0 && l != null && l.GetLength(out n) == 0)
@@ -144,7 +145,7 @@ namespace Technoscope
                 IUIAutomationElement ic;
                 if (alan < enk && (cubuklar.Any(c => c.Width * 5 >= k.Width * 2 && c.Bottom > k.Y + k.Height / 2 && Rectangle.Inflate(k, 4, 4).Contains(c))
                     || (e.FindFirst(4, cubuk, out ic) == 0 && ic != null && Kutu(ic).IsEmpty))) { enk = alan; cubuklu = e; } // Firefox gizli denetimleri boyutsuz verir
-                if (alan > enb && IciBos(e)) { enb = alan; bosGrup = e; }
+                if (!kesin && alan > enb && IciBos(e)) { enb = alan; bosGrup = e; }
             }
             return cubuklu ?? bosGrup;
         }
@@ -194,6 +195,84 @@ namespace Technoscope
                 catch (Exception) { video = null; fark = Rectangle.Empty; }
                 Thread.Sleep(30);
             }
+        }
+
+        // ---- Altyazı yalnız video görünürken: başka sekmeye geçilince ya da videonun önüne başka pencere gelince şerit gizlenir ----
+        public Action<bool> Gorunur; object seciliSekme;
+        class Pencere { public string Baslik = "", Ev = "", Sekme = ""; public bool Video; public IUIAutomationElement Oge; public long Bakildi = -10000; }
+
+        public void GorunurlukBaslat() { is_ = new Thread(GorunurlukCalis) { IsBackground = true, Name = "Sekme takibi" }; is_.SetApartmentState(ApartmentState.MTA); is_.Start(); }
+
+        // Tarayıcının açık sekmesinin kimliği; başlık değişse de aynı kalır. Sekmesi olmayan pencerede boş.
+        string SekmeKimligi(IUIAutomationElement kok)
+        {
+            IUIAutomationElementArray l; int n; if (kok.FindAll(4, seciliSekme, out l) != 0 || l == null || l.GetLength(out n) != 0) return "";
+            for (int i = 0; i < Math.Min(n, 20); i++)
+            {
+                IUIAutomationElement e; if (l.GetElement(i, out e) != 0 || e == null || !50019.Equals(Ozellik(e, 30003))) continue;
+                var no = Ozellik(e, 30000) as int[]; if (no != null) return string.Join(".", no.Select(x => x.ToString()).ToArray());
+            }
+            return "";
+        }
+
+        // Pencerenin (video biliniyorsa videonun) büyük bölümü tek bir pencerenin ardında mı
+        bool Ortulu(IntPtr pencere, Rectangle alan)
+        {
+            bool ortulu = false; int ben = Process.GetCurrentProcess().Id;
+            EnumWindows((h, p) =>
+            {
+                if (h == pencere) return false;
+                int pid; if (!IsWindowVisible(h) || IsIconic(h)) return true; GetWindowThreadProcessId(h, out pid); if (pid == ben) return true;
+                if ((GetWindowLong(h, -20) & 0x20) != 0) return true; // tıklama geçiren kaplama (ekran kaydı, overlay)
+                int gizli; if (DwmGetWindowAttribute(h, 14, out gizli, 4) == 0 && gizli != 0) return true;
+                var k = Rectangle.Intersect(Alan(h), alan); if ((long)k.Width * k.Height * 10 < (long)alan.Width * alan.Height * 7) return true;
+                ortulu = true; return false;
+            }, IntPtr.Zero);
+            return ortulu;
+        }
+        [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int i);
+
+        void GorunurlukCalis()
+        {
+            try { Hazirla(); if (oto.CreatePropertyCondition(30079, true, out seciliSekme) != 0) return; } catch { return; } // öğrenilemiyorsa şerit hep görünür
+            var p = new Dictionary<IntPtr, Pencere>(); bool verilen = true, ilk = true; var saat = Stopwatch.StartNew();
+            while (!dur)
+            {
+                try
+                {
+                    var acik = Pencereler(false); bool gor = acik.Count == 0 && !p.Values.Any(x => x.Ev != "" || x.Video); // izlenecek pencere hiç olmadıysa gizlenmez
+                    foreach (var h in p.Keys.ToList()) if (!IsWindow(h)) p.Remove(h);
+                    foreach (var h in acik)
+                    {
+                        Pencere w; if (!p.TryGetValue(h, out w)) p[h] = w = new Pencere();
+                        var sb = new StringBuilder(300); GetWindowText(h, sb, 300); var a = Alan(h); long t = saat.ElapsedMilliseconds;
+                        if (sb.ToString() != w.Baslik || t - w.Bakildi > (w.Video ? 2000 : 1000))
+                        {
+                            w.Baslik = sb.ToString();
+                            IUIAutomationElement kok; if (oto.ElementFromHandle(h, out kok) != 0 || kok == null) { gor = true; continue; }
+                            w.Sekme = SekmeKimligi(kok); if (w.Sekme == "") w.Sekme = "-";
+                            if (ilk) w.Ev = w.Sekme; // altyazı başlatıldığında açık olan sekme, içindeki video tanınmasa da izlenen sayılır
+                            w.Oge = VideoBul(h, a, true); w.Video = w.Oge != null; w.Bakildi = saat.ElapsedMilliseconds;
+                        }
+                        if (!w.Video && w.Sekme != w.Ev) continue;
+                        var alan = w.Video ? Rectangle.Intersect(Kutu(w.Oge), a) : a; if (alan.Width < 100 || alan.Height < 60) alan = a;
+                        if (!Ortulu(h, alan)) gor = true;
+                    }
+                    if (acik.Count > 0) ilk = false;
+                    if (gor != verilen && !dur) { verilen = gor; if (Gorunur != null) Gorunur(gor); }
+                }
+                catch (Exception) { }
+                Thread.Sleep(200);
+            }
+        }
+        [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
+
+        // Deneme için: şeridin görünüp görünmeyeceği (--sekme)
+        internal static string SekmeDene(int sn, string program)
+        {
+            var sb = new StringBuilder(); var t = new VideoTakip { Program = program }; var saat = Stopwatch.StartNew();
+            t.Gorunur = g => { lock (sb) sb.AppendLine((g ? "görünür" : "gizli") + " @" + saat.ElapsedMilliseconds); };
+            t.GorunurlukBaslat(); Thread.Sleep(sn * 1000); t.Durdur(); lock (sb) return sb.ToString();
         }
 
         // Şeridin yeri: videonun hemen altı; ekranda yer yoksa (tam ekran) ya da istenirse videonun içinde altta

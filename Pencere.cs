@@ -211,10 +211,14 @@ namespace Technoscope
         }
 
         // ---- Videoyu takip et ----
-        VideoTakip takip; bool takipte, takipSirada; Rectangle? takipYer; readonly object takipKilit = new object();
+        VideoTakip gorunen; VideoTakip takip; bool takipte, takipSirada; Rectangle? takipYer; readonly object takipKilit = new object();
 
         void TakipGuncelle()
         {
+            // Şerit yalnız video görünürken: ses bir giriş aygıtından (mikrofon) geliyorsa izlenecek pencere yoktur
+            bool izle = G.YalnizVideo && calisiyor && rbCikis.Checked && serit != null && !kapaniyor && !Demo; string prg = rbCikis.Checked ? SeciliCihaz(0) ?? "" : ""; prg = prg.StartsWith(ProgramSesi.On) ? prg.Substring(ProgramSesi.On.Length) : "";
+            if (gorunen != null && (!izle || gorunen.Program != prg)) { gorunen.Durdur(); gorunen = null; if (serit != null) serit.Sakli = false; }
+            if (izle && gorunen == null) { var s = gorunen = new VideoTakip { Program = prg }; s.Gorunur = x => Ui(() => { if (gorunen == s && serit != null) serit.Sakli = !x; }); s.GorunurlukBaslat(); }
             bool gerek = G.Takip && serit != null && !kapaniyor && !Demo;
             if (gerek && takip == null)
             {
