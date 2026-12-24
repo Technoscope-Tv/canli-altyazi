@@ -416,6 +416,11 @@ namespace Technoscope
             MetinIsi.Ayir("यह काम करता है। और फिर", out tam, out yarim); k(ok && tam.EndsWith("।") && yarim != "", "Başka yazılarda cümle sonu");
             var c = new Ceviri { Terimler = AnaForm.VarsayilanTerim };
             InternetSinama(k);
+            foreach (var f in new[] { Soru.AdPenceresi("Ad?", "Kamil"), Soru.GuncellePenceresi("Kamil") }) using (f)
+            {
+                f.CreateControl(); var l = f.Controls.Cast<Control>().ToList();
+                k(l.All(a => f.ClientRectangle.Contains(a.Bounds) && l.All(b => a == b || !a.Bounds.IntersectsWith(b.Bounds))), "Soru penceresinde öğeler birbirini kapatmaz");
+            }
             Func<string, Taninan> tan = m => { var t = new Taninan { Metin = m, DilKodu = "de" }; double z = 0; foreach (var w in m.Split(' ')) t.Kelimeler.Add(new Kelime { Yazi = " " + w, Bitis = z += 0.4 }); return t; };
             double bt; var yc = tan("Ich habe ihm gesagt, dass wir morgen nicht kommen können und dass er allein fahren muss");
             k(yc.SonYanCumle(99, false, out bt) == "Ich habe ihm gesagt," && Math.Abs(bt - 1.6) < 0.01 && yc.SonYanCumle(99, true, out bt) == "Ich habe ihm gesagt, dass wir morgen nicht kommen können" && yc.SonYanCumle(1, true, out bt) == null && tan("Ja, das ist so gut").SonYanCumle(99, true, out bt) == null, "Uzun cümle yan cümlesinden bölünür");

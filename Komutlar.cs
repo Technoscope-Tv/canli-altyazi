@@ -235,22 +235,23 @@ namespace Technoscope
     // Kısa soru penceresi: ad sorma ve üç düğmeli uyarı
     static class Soru
     {
-        static Form Pencere(string metin, int boy)
+        static Form Pencere(string metin, int boy, int yaziBoy = 40)
         {
             var f = new Form { Text = AnaForm.Baslik, FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, ShowInTaskbar = false, StartPosition = FormStartPosition.CenterParent, Font = new Font("Segoe UI", 9.5f), AutoScaleMode = AutoScaleMode.Dpi, AutoScaleDimensions = new SizeF(96f, 96f), ClientSize = new Size(440, boy) };
-            f.Controls.Add(new Label { Text = metin, Location = new Point(16, 16), Size = new Size(408, boy - 90 > 40 ? boy - 90 : 40) }); return f;
+            f.Controls.Add(new Label { Text = metin, Location = new Point(16, 16), Size = new Size(408, yaziBoy) }); return f;
         }
         static Button Dugme(Form f, string s, int x, int w, DialogResult r) { var b = new Button { Text = s, Location = new Point(x, f.ClientSize.Height - 44), Size = new Size(w, 30), DialogResult = r, FlatStyle = FlatStyle.System }; f.Controls.Add(b); return b; }
 
         public static string Ad(Form sahip, string metin, string ilk)
         {
-            using (var f = Pencere(metin, 140))
-            {
-                var t = new TextBox { Location = new Point(16, 52), Size = new Size(408, 26), Text = ilk, MaxLength = 40 }; f.Controls.Add(t);
-                f.AcceptButton = Dugme(f, Dil.T("Tamam", "OK", "OK"), 218, 100, DialogResult.OK); f.CancelButton = Dugme(f, Dil.T("Vazgeç", "Cancel", "Abbrechen"), 324, 100, DialogResult.Cancel);
-                Tema.Uygula(f); f.Shown += (o, e) => { t.Focus(); t.SelectAll(); };
-                return f.ShowDialog(sahip) == DialogResult.OK && AyarKayitlari.Temiz(t.Text) != "" ? AyarKayitlari.Temiz(t.Text) : null;
-            }
+            using (var f = AdPenceresi(metin, ilk))
+                return f.ShowDialog(sahip) == DialogResult.OK && AyarKayitlari.Temiz(f.Controls["ad"].Text) != "" ? AyarKayitlari.Temiz(f.Controls["ad"].Text) : null;
+        }
+        internal static Form AdPenceresi(string metin, string ilk)
+        {
+            var f = Pencere(metin, 146, 32); var t = new TextBox { Name = "ad", Location = new Point(16, 54), Size = new Size(408, 26), Text = ilk, MaxLength = 40 }; f.Controls.Add(t);
+            f.AcceptButton = Dugme(f, Dil.T("Tamam", "OK", "OK"), 218, 100, DialogResult.OK); f.CancelButton = Dugme(f, Dil.T("Vazgeç", "Cancel", "Abbrechen"), 324, 100, DialogResult.Cancel);
+            Tema.Uygula(f); f.Shown += (o, e) => { t.Focus(); t.SelectAll(); }; return f;
         }
 
         // Yes: güncelle · No: güncelleme · Cancel: vazgeç
