@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Konuşmayı internetsiz olarak altyazıya çevirir")]
-[assembly: AssemblyVersion("2.4.0.0")]
-[assembly: AssemblyFileVersion("2.4.0.0")]
+[assembly: AssemblyVersion("2.5.0.0")]
+[assembly: AssemblyFileVersion("2.5.0.0")]
 
 namespace Technoscope
 {
@@ -1374,16 +1374,18 @@ namespace Technoscope
         // Son biten cümlenin metni ve saniyesi; yoksa null. enGec'ten sonra bitenler sayılmaz: Whisper kesilen sesin sonuna nokta uydurabilir
         public string SonCumle(double enGec, out double bitis) { return Son(enGec, out bitis, m => { string tam, yarim; MetinIsi.Ayir(m, out tam, out yarim); return tam != "" && yarim == ""; }, null); }
 
-        // Uzun süren cümlede yazılabilecek son yan cümle: virgül gibi bir yerde ya da bağlaçtan önce biter, iki yanında da en az dört kelime vardır
-        public string SonYanCumle(double enGec, bool baglac, out double bitis)
+        // Uzun süren cümlede yazılabilecek son yan cümle: virgül gibi bir yerde ya da bağlaçtan önce biter, önünde en az dört, ardında en az "sonra" kelime vardır
+        public string SonYanCumle(double enGec, bool baglac, out double bitis, int sonra = 2)
         {
             int n = Kelimeler.Count;
             return Son(enGec, out bitis, m => Regex.IsMatch(m, @"[,;:–—、，]$") || baglac, i =>
             {
-                if (i < 3 || n - 1 - i < 4) return false;
+                if (i < 3 || n - 1 - i < sonra) return false;
                 return Regex.IsMatch(Kelimeler[i].Yazi.TrimEnd(), @"[,;:–—、，]$") || baglac && Baglac.IsMatch(Kelimeler[i + 1].Yazi.Trim()) && !Baglac.IsMatch(Kelimeler[i].Yazi.Trim());
             });
         }
+        // Verilen andan sonra başlayan kelime sayısı
+        public int Sonraki(double an) { return Kelimeler.Count(k => k.Bitis > an + 0.05 && k.Yazi.Any(char.IsLetterOrDigit)); }
         static readonly Regex Baglac = new Regex(@"^(?:und|aber|oder|denn|weil|dass|wenn|als|sondern|sodass|obwohl|während|bevor|nachdem|and|but|or|because|so|when|which|who|while|although|then|ve|ama|çünkü|fakat|et|mais|parce|y|pero|porque|e|ma|perché)$", RegexOptions.IgnoreCase);
 
         string Son(double enGec, out double bitis, Func<string, bool> uygun, Func<int, bool> yer)
@@ -1545,7 +1547,7 @@ namespace Technoscope
         int araUzunluk; float[] artan; string onceki = "", sonGecici = "", sonKaynak = ""; volatile bool dur, bitir; Thread is_;
         Taninan onden; int ondenNo, ondenSoz = -1; // kısa duraklamada önden tanınan parça
         public int EnCokBekleyenSn = 45;
-        public const double YanSn = 4;         // bundan uzun süren cümle yan cümlelerinden bölünebilir
+        public const double YanSn = 3;         // bundan uzun süren cümle yan cümlelerinden bölünebilir
         public double TanimaSn, CeviriSn; // son tanıma ve çeviri kaç saniye sürdü
         public double CumlePayi = 0.7; // cümle sonundan sonra en az bu kadar ses gelmiş olmalı: Whisper kesilen sesin sonuna nokta uydurabilir
 
@@ -1665,7 +1667,7 @@ namespace Technoscope
             // Konuşma duraklayınca (cümle bitmiş olabilir) parçanın kapanması beklenmeden tanınır ve çevrilir
             int soz = a.Length - sus * Bolucu.Kare;
             bool durak = sus >= Bolucu.DurakKare && soz >= (B.EnKisaMs + B.OnMs) * 16 && !(no == ondenNo && soz == ondenSoz);
-            if (!durak && (a.Length < 1.1 * 16000 || a.Length - araUzunluk < (AraGoster ? 0.6 : 0.4) * 16000)) return false;
+            if (!durak && (a.Length < 1.1 * 16000 || a.Length - araUzunluk < (AraGoster ? 0.6 : 0.3) * 16000)) return false;
             araUzunluk = a.Length;
             var ses = Birlestir(artan, a);
             var t = Coz(ses);
@@ -1674,11 +1676,19 @@ namespace Technoscope
             if (t.Metin == "") { onceki = ""; return true; }
 
             // Biten cümle, konuşmanın susması beklenmeden kesinleşir. Üst üste iki tanımada aynı çıkması gerekir.
+            // Ardından yeni kelimeler duyulduysa cümle sonu uydurma değildir, ikinci tanıma beklenmez.
             double sn; string tamam = t.SonCumle(ses.Length / 16000.0 - CumlePayi, out sn);
-            // Ara çeviri kapalıyken uzun süren cümle bitmeden, yan cümle yan cümle yazılır
-            double sure = ses.Length / 16000.0; bool yan = false;
-            if (tamam == null && !AraGoster && !durak && sure > YanSn) { tamam = t.SonYanCumle(sure - CumlePayi, sure > YanSn + 3, out sn); yan = tamam != null; }
-            bool ayni = tamam != null && onceki == tamam; onceki = tamam ?? "";
+            if (tamam == null) { tamam = t.SonCumle(ses.Length / 16000.0 - 0.3, out sn); if (tamam != null && t.Sonraki(sn) < 2) { if (!AraGoster) HazirlaBiten(tamam, t.DilKodu, false); tamam = null; } }
+            // Uzun süren cümle bitmeden, yan cümle yan cümle yazılır; ara çeviri açıkken daha geç, çünkü çevirisi zaten ekrandadır
+            double sure = ses.Length / 16000.0, yanSn = AraGoster ? 2 * YanSn : YanSn; bool yan = false;
+            if (tamam == null && !durak && sure > yanSn)
+            {
+                tamam = t.SonYanCumle(sure - 0.5, sure > yanSn + 3, out sn); yan = tamam != null;
+                double s1; string erken = tamam != null || AraGoster ? null : t.SonYanCumle(sure - 0.3, sure > yanSn + 3, out s1, 1);
+                if (erken != null) HazirlaBiten(erken, t.DilKodu, true);
+            }
+            bool ayni = tamam != null && (onceki == tamam || t.Sonraki(sn) >= 2); onceki = tamam ?? "";
+            if (tamam != null && !ayni && !AraGoster) HazirlaBiten(tamam, t.DilKodu, yan);
             if (ayni && !durak)
             {
                 int kes = KesimYeri(ses, (int)(sn * 16000)), eski = artan == null ? 0 : artan.Length;
@@ -1718,6 +1728,28 @@ namespace Technoscope
             s = c ?? C.Cevir(s, gecmis, d, h); CeviriSn = sa.Elapsed.TotalSeconds; return s;
         }
 
+        // Biten cümlenin çevirisi, cümle sonu doğrulanırken arka planda başlar; KesinYaz aynı metni bulursa onu kullanır
+        class Hazirlik { public string Kaynak, D, H, Sonuc; public double Sn; public Thread Is; }
+        Hazirlik hazir;
+        void HazirlaBiten(string tamam, string d, bool yan)
+        {
+            string s = ((bekleyenDil == d ? bekleyen : "") + " " + tamam).Trim(), tam, yarim, h = HedefDil;
+            if (!yan) { MetinIsi.Ayir(s, out tam, out yarim); s = tam; }
+            if (s == "" || d == h || h != gecmisHedef || hazir != null && (hazir.Kaynak == s || hazir.Is.IsAlive)) return;
+            var z = new Hazirlik { Kaynak = s, D = d, H = h }; var once = gecmis.ToArray(); var net = C.Internet;
+            z.Is = new Thread(() =>
+            {
+                try { var sa = Stopwatch.StartNew(); z.Sonuc = (net == null ? null : net.Dene(s, once, d, h, C.Sistem(d, h))) ?? C.Cevir(s, once, d, h); z.Sn = sa.Elapsed.TotalSeconds; }
+                catch (Exception) { } // KesinYaz yeniden çevirir, hatayı o bildirir
+            }) { IsBackground = true, Name = "Hazırlık" };
+            hazir = z; z.Is.Start();
+        }
+        string Hazirdan(string s, string d)
+        {
+            var z = hazir; if (z == null || z.Kaynak != s || z.D != d || z.H != HedefDil) return null;
+            hazir = null; z.Is.Join(); if (z.Sonuc != null) CeviriSn = z.Sn; return z.Sonuc;
+        }
+
         // Dil değişince yarım kalan eski dildeki metin ve hazır çevirisi yeni dile karışmasın
         public void DilDegisti() { sonGecici = sonKaynak = ""; }
 
@@ -1734,7 +1766,7 @@ namespace Technoscope
 
         void KesinYaz(string s, string d, DateTime z)
         {
-            string tr = s == sonKaynak && C.Internet == null ? sonGecici : Turkce(s, d, true); sonGecici = sonKaynak = ""; // aynı metin ikinci kez çevrilmez
+            string tr = s == sonKaynak && C.Internet == null ? sonGecici : Hazirdan(s, d) ?? Turkce(s, d, true); sonGecici = sonKaynak = ""; // aynı metin ikinci kez çevrilmez
             var satir = new Satir { Zaman = z, Kaynak = s, Turkce = tr, DilKodu = d };
             if (d != gecmisHedef && tr != "") { gecmis.Add(satir); if (gecmis.Count > 3) gecmis.RemoveAt(0); }
             if (Kesin != null) Kesin(satir);
