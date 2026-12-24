@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Konuşmayı internetsiz olarak altyazıya çevirir")]
-[assembly: AssemblyVersion("3.7.0.0")]
-[assembly: AssemblyFileVersion("3.7.0.0")]
+[assembly: AssemblyVersion("3.8.0.0")]
+[assembly: AssemblyFileVersion("3.8.0.0")]
 
 namespace Technoscope
 {
@@ -2523,7 +2523,7 @@ namespace Technoscope
     partial class AltyaziForm : Form
     {
         readonly List<Satir> satirlar = new List<Satir>(); Satir gecici; DateTime sonHareket = DateTime.UtcNow;
-        readonly Gorunum G; public string Bekleme = "";
+        readonly Gorunum G;
         readonly System.Windows.Forms.Timer t = new System.Windows.Forms.Timer { Interval = 1000 };
         public Action Kapatildi, Degisti, Gizle, AyarAc;
         bool cerceve; bool sakli; public bool Sakli { get { return sakli; } set { if (sakli == value) return; sakli = value; if (donuk && value) KelimeBirak(); else Yenile(); } } // video görünmüyor
@@ -2687,7 +2687,7 @@ namespace Technoscope
         {
             const int pay = 16; int gen = Width - 2 * pay, y = Height - 10;
             yazilan = null; // En yenisi altta; sığmayan eski satırlar üstten kaybolur
-            if (hepsi.Count == 0) { Yaz(g, Bekleme, G.Orijinal, false, gen, Height / 2 + 12, pay, true); return; }
+            if (hepsi.Count == 0) return; // konuşma yokken şeritte hiçbir yazı durmaz
             for (int i = hepsi.Count - 1; i >= Math.Max(0, hepsi.Count - G.Cumle) && y > 8; i--)
             {
                 var s = yazilan = hepsi[i]; bool eski = i < hepsi.Count - (ara != null ? 2 : 1), en = i == hepsi.Count - 1;
@@ -3305,7 +3305,7 @@ namespace Technoscope
 
         void SeritAc()
         {
-            serit = new AltyaziForm(G) { Bekleme = Dil.T("Konuşma bekleniyor…", "Waiting for speech…", "Warte auf Sprache…") };
+            serit = new AltyaziForm(G);
             bool gecerli = seritYer.Width >= 300 && Screen.AllScreens.Any(x => { var k = Rectangle.Intersect(x.WorkingArea, seritYer); return k.Width > 100 && k.Height > 40; });
             serit.Bounds = gecerli ? seritYer : SeritYeri(this, false);
             // Menüden gelen istek, menü kapandıktan sonra işlensin (şerit menüsüyle birlikte yok ediliyor)
