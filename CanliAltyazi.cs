@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Konuşmayı internetsiz olarak altyazıya çevirir")]
-[assembly: AssemblyVersion("2.7.0.0")]
-[assembly: AssemblyFileVersion("2.7.0.0")]
+[assembly: AssemblyVersion("2.8.0.0")]
+[assembly: AssemblyFileVersion("2.8.0.0")]
 
 namespace Technoscope
 {
@@ -1728,7 +1728,7 @@ namespace Technoscope
             if (AraGoster)
             {
                 Duyuldu(t, an, ses.Length / 16000.0, 99);
-                GeciciYaz(hepsi, t.DilKodu);
+                GeciciYaz(hepsi, t.DilKodu, durak);
             }
             else if (durak && B.Susuyor(no, soz))
             {
@@ -1773,22 +1773,43 @@ namespace Technoscope
         }
 
         // Dil değişince yarım kalan eski dildeki metin ve hazır çevirisi yeni dile karışmasın
-        public void DilDegisti() { sonGecici = sonKaynak = ""; }
+        public void DilDegisti() { sonGecici = sonKaynak = duran = ""; }
 
-        void GeciciSil() { sonGecici = sonKaynak = ""; if (Gecici != null) Gecici(null); }
+        void GeciciSil() { sonGecici = sonKaynak = duran = ""; if (Gecici != null) Gecici(null); }
 
-        void GeciciYaz(string s, string d)
+        // Ara çeviri her yeni kelimede baştan yapılır. Yazı sürekli değişmesin diye bir kelime ancak art arda iki çeviride aynı çıkınca yazılır.
+        string duran = "";
+        internal static string Sakin(string duran, string onceki, string yeni)
         {
-            if (!AraGoster || Gecici == null || s == sonKaynak) return; // yeni kelime yok: ekrandaki çeviri geçerli
+            var y = yeni.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); int o = Ortak(y, onceki), n = KelimeSay(duran);
+            return o > n || o == n && Ortak(y, duran) == n ? string.Join(" ", y.Take(o).ToArray()) : duran;
+        }
+        static int Ortak(string[] a, string metin)
+        {
+            var b = metin.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); int i = 0;
+            Func<string, string> yalin = w => new string(w.Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
+            while (i < a.Length && i < b.Length && yalin(a[i]) == yalin(b[i])) i++; return i;
+        }
+        void GeciciGoster(string s, string d, string yazi)
+        {
+            duran = yazi; Gecici(new Satir { Zaman = DateTime.Now, Kaynak = s, Turkce = duran, DilKodu = d });
+            int n = KelimeSay(sonGecici); if (duran != "" && n > 0) Yazildi(KelimeSay(s) * (n - Math.Min(n, KelimeSay(duran))) / n);
+        }
+
+        // sustu: konuşma durdu, metnin devamı şimdilik yok; çevirinin tamamı yazılır
+        void GeciciYaz(string s, string d, bool sustu = false)
+        {
+            if (!AraGoster || Gecici == null) return;
+            if (s == sonKaynak) { if (duran != sonGecici) GeciciGoster(s, d, sonGecici); return; } // yeni kelime yok: çeviri değişmeyecek
             // Orijinal metin çeviriyi beklemeden görünür
-            if (d != HedefDil) Gecici(new Satir { Zaman = DateTime.Now, Kaynak = s, Turkce = sonGecici, DilKodu = d });
-            sonGecici = Turkce(s, d); sonKaynak = s;
-            Gecici(new Satir { Zaman = DateTime.Now, Kaynak = s, Turkce = sonGecici, DilKodu = d }); Yazildi(0);
+            if (d != HedefDil) Gecici(new Satir { Zaman = DateTime.Now, Kaynak = s, Turkce = duran, DilKodu = d });
+            string once = sonGecici; sonGecici = Turkce(s, d); sonKaynak = s;
+            GeciciGoster(s, d, sustu ? sonGecici : Sakin(duran, once, sonGecici));
         }
 
         void KesinYaz(string s, string d, DateTime z, int kalan = 0)
         {
-            string tr = s == sonKaynak && C.Internet == null ? sonGecici : Hazirdan(s, d) ?? Turkce(s, d, true); sonGecici = sonKaynak = ""; // aynı metin ikinci kez çevrilmez
+            string tr = s == sonKaynak && C.Internet == null ? sonGecici : Hazirdan(s, d) ?? Turkce(s, d, true); sonGecici = sonKaynak = duran = ""; // aynı metin ikinci kez çevrilmez
             var satir = new Satir { Zaman = z, Kaynak = s, Turkce = tr, DilKodu = d };
             if (d != gecmisHedef && tr != "") { gecmis.Add(satir); if (gecmis.Count > 3) gecmis.RemoveAt(0); }
             if (Kesin != null) Kesin(satir); Yazildi(kalan);

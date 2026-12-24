@@ -416,6 +416,7 @@ namespace Technoscope
             MetinIsi.Ayir("यह काम करता है। और फिर", out tam, out yarim); k(ok && tam.EndsWith("।") && yarim != "", "Başka yazılarda cümle sonu");
             var c = new Ceviri { Terimler = AnaForm.VarsayilanTerim };
             InternetSinama(k);
+            k(Hat.Sakin("", "", "Ona dün") == "" && Hat.Sakin("", "Ona dün söyledim,", "Ona dün söyledim ki biz") == "Ona dün söyledim" && Hat.Sakin("Ona dün söyledim", "Ona dün söyledim ki", "Ona dün yeni aracı") == "Ona dün söyledim" && Hat.Sakin("Ona dün söyledim", "Ona dün yeni aracı ancak", "Ona dün yeni aracı ancak haftaya") == "Ona dün yeni aracı ancak", "Ara çeviri yalnız kesinleşen kelimeleri yazar");
             var tg = new Gorunum { Tek = true, Opak = 0 }; using (var f = new AltyaziForm(tg) { Bounds = new Rectangle(0, 0, 900, 170) })
             {
                 tg.Ceviri.Renk = Color.Red; tg.Ara.Renk = tg.Orijinal.Renk = Color.Lime;
