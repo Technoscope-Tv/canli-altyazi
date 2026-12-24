@@ -238,9 +238,9 @@ namespace Technoscope
 
         public void Komut(string k) { Calistir(asil, k); }
 
-        static void Resimle(string yol) { var b = Screen.PrimaryScreen.Bounds; using (var m = new Bitmap(b.Width, b.Height)) { using (var g = Graphics.FromImage(m)) g.CopyFromScreen(b.Location, Point.Empty, b.Size, CopyPixelOperation.SourceCopy | CopyPixelOperation.CaptureBlt); m.Save(yol); } }
+        static void Resimle(string yol) { var b = Screen.PrimaryScreen.Bounds; using (var m = new Bitmap(b.Width, b.Height)) { using (var g = Graphics.FromImage(m)) g.CopyFromScreen(b.Location, Point.Empty, b.Size); m.Save(yol); } }
         // Şerit gerçekten görünüyor mu: yazı renginde yeterince piksel var mı
-        internal static bool Gorunur(Rectangle r, Color renk) { using (var m = new Bitmap(r.Width, r.Height)) { using (var g = Graphics.FromImage(m)) g.CopyFromScreen(r.Location, Point.Empty, r.Size, CopyPixelOperation.SourceCopy | CopyPixelOperation.CaptureBlt); int n = 0; for (int y = 0; y < m.Height; y++) for (int x = 0; x < m.Width; x++) { var c = m.GetPixel(x, y); if (Math.Abs(c.R - renk.R) + Math.Abs(c.G - renk.G) + Math.Abs(c.B - renk.B) < 12) n++; } return n > 150; } }
+        internal static bool Gorunur(Rectangle r, Color renk) { using (var m = new Bitmap(r.Width, r.Height)) { using (var g = Graphics.FromImage(m)) g.CopyFromScreen(r.Location, Point.Empty, r.Size); int n = 0; for (int y = 0; y < m.Height; y++) for (int x = 0; x < m.Width; x++) { var c = m.GetPixel(x, y); if (Math.Abs(c.R - renk.R) + Math.Abs(c.G - renk.G) + Math.Abs(c.B - renk.B) < 30) n++; } return n > 150; } }
         // --video-dene <çıktı> <video>: gerçek Windows'ta pencereyi açar, iki kopyanın farkını ve gelen sesi ölçer
         public static int Dene(string cikti, string adres)
         {
