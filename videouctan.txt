@@ -1,0 +1,30 @@
+﻿1.3  an -1.0 önde 0.0 cümle 0  Çeviri modeli yükleniyor…
+9.5  an 0.0 önde 0.0 cümle 0 bekliyor  Çeviri modeli yükleniyor…
+17.6  an 0.0 önde 9.4 cümle 0 bekliyor  ✓ Dinleniyor · ses tarayıcıdan
+25.4  an 0.0 önde 24.7 cümle 0 bekliyor  Bilgisayar yetişemiyor, altyazı geriden geliyor
+33.2  an 0.0 önde 24.7 cümle 0 bekliyor  Bilgisayar yetişemiyor, altyazı geriden geliyor
+41.0  an 0.0 önde 24.7 cümle 0 bekliyor  Bilgisayar yetişemiyor, altyazı geriden geliyor
+44.7  YAZILDI 0.04  söz 0.27-1.04  Good morning everyone. → Herkese günaydın.
+48.9  an 0.0 önde 24.7 cümle 1 bekliyor  ✓ Dinleniyor · ses tarayıcıdan
+56.7  an 0.0 önde 24.7 cümle 1 bekliyor  ✓ Dinleniyor · ses tarayıcıdan
+64.5  an 0.0 önde 24.7 cümle 2 bekliyor  ✓ Dinleniyor · ses tarayıcıdan
+72.3  an 0.0 önde 24.7 cümle 3 bekliyor  ✓ Dinleniyor · ses tarayıcıdan
+80.1  an 0.0 önde 24.7 cümle 4 bekliyor  ✓ Dinleniyor · ses tarayıcıdan
+82.7  YAZILDI 1.31  söz 1.68-7.64  PTP, grandmaster, failed over last night, so two cameras lost their multicast streams for about 10 seconds. → PTP grandmaster dün gece çöktü, bu yüzden iki kamera yaklaşık 10 saniyeliğine multicast akışlarını kaybetti.
+82.7  an 2.3 önde 22.4 cümle 5  ✓ Dinleniyor · ses tarayıcıdan
+82.7  KELİME grandmaster → Büyük ustası, şampiyonu | grandmaster  video durdu
+82.7  kutu {X=240,Y=401,Width=266,Height=68} şerit {X=202,Y=444,Width=640,Height=89} görünüyor
+84.6  an 3.9 önde 21.0 cümle 5  ✓ Dinleniyor · ses tarayıcıdan
+88.1  YAZILDI 7.39  söz 7.75-10.80  We need to check the IGMP querier on the spine switch before Friday. → Cuma gününden önce spine switch'teki IGMP querier'ı kontrol etmemiz gerekiyor.
+88.1  an 7.4 önde 17.4 cümle 5  ✓ Dinleniyor · ses tarayıcıdan
+88.1  an 7.4 önde 17.4 cümle 5  ✓ Dinleniyor · ses tarayıcıdan
+88.1  DURDURULDU 7.39 → 7.39  yazı duruyor
+91.2  YAZILDI 10.61  söz 10.94-12.72  Can you send me the log files after the meeting? → Toplantıdan sonra bana log dosyalarını gönderebilir misin?
+93.2  YAZILDI 12.54  söz 12.91-13.76  Good morning, everyone. → Herkese günaydın.
+95.6  an 13.6 önde 11.1 cümle 6 bekliyor  ✓ Dinleniyor · ses tarayıcıdan
+98.8  YAZILDI 13.75  söz 14.09-19.87  PTP, grandmaster, failed over last night, so two cameras lost their multicast streams for about 10 seconds. → PTP grandmaster dün gece yedeklemeye geçti, bu yüzden iki kamera yaklaşık 10 saniye multicast akışlarını kaybetti.
+103.4  an 18.3 önde 6.5 cümle 7  ✓ Dinleniyor · ses tarayıcıdan
+104.7  YAZILDI 19.62  söz 19.98-23.07  We need to check the IGMP querier on the spine switch before Friday. → Cuma gününden önce spine switch'teki IGMP querier'ı kontrol etmemiz gerekiyor.
+108.1  YAZILDI 22.94  söz 23.30-24.84  Can you send me the log files after the → Bundan sonra log dosyalarını bana gönderebilir misin?
+110.2  bitti
+BAŞARILI
