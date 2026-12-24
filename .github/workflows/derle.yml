@@ -50,6 +50,14 @@ jobs:
           $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--uctan","uctan.txt","2","Dosyalar","test\en.wav","test\de.wav" -Wait -PassThru
           Get-Content uctan.txt
           if ($p.ExitCode -ne 0) { throw "Uçtan uca test başarısız" }
+          $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--video-uctan","videouctan.txt","2","Dosyalar","test\konusma.webm" -Wait -PassThru
+          Get-Content videouctan.txt -Encoding UTF8
+          if ($env:GITHUB_REF -ne "refs/heads/main") {
+            New-Item -ItemType Directory -Force "$env:TEMP\vr" | Out-Null; Copy-Item videouctan* "$env:TEMP\vr"; Push-Location "$env:TEMP\vr"
+            git init -q -b deneme-video; git config user.name technoscope-bot; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"; git add -A; git commit -qm "Video penceresi görüntüleri"
+            git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" deneme-video; Pop-Location
+          }
+          if ($p.ExitCode -ne 0) { throw "Video penceresi testi başarısız" }
           if (Get-Process whisper-server,llama-server -ErrorAction SilentlyContinue) { throw "Motorlar açık kaldı" }
       - name: Ekran görüntüleri
         shell: pwsh

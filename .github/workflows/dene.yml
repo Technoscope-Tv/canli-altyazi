@@ -2,7 +2,7 @@
 name: Dene
 on:
   push:
-    branches: ['**', '!main', '!deneme-cikti']
+    branches: ['**', '!main', '!deneme-cikti', '!deneme-video']
 permissions:
   contents: write
 jobs:
@@ -44,6 +44,10 @@ jobs:
           $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--video-dene","cikti\video.txt","test\konusma.webm" -Wait -PassThru
           Get-Content cikti\video.txt -Encoding UTF8
           if ($p.ExitCode -ne 0) { throw "Video penceresi başarısız" }
+      - name: Sekme değişince gizlenen şerit
+        if: always()
+        shell: pwsh
+        run: ./test/sekme.ps1 ${{ matrix.t }}
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "p-${{ matrix.t }}", path: cikti }

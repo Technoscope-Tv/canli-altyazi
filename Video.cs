@@ -281,6 +281,29 @@ namespace Technoscope
             if (zamanli[s].Yazildi == DateTime.MinValue) KesinGoster(zamanli[s]); else if (serit != null) serit.KesinEkle(zamanli[s]);
         }
 
+        // --video-uctan <çıktı> <kalite> <dosyalar> <video>: gerçek modellerle, cümlelerin videonun hangi saniyesinde yazıldığı
+        internal static int VideoUctan(string cikti, int kalite, string dosya)
+        {
+            var sb = new StringBuilder(); var sw = System.Diagnostics.Stopwatch.StartNew(); var c = CultureInfo.InvariantCulture; int resim = 0; double sonAn = -1; bool gec = false;
+            Action<string> yaz = x => sb.AppendLine(sw.Elapsed.TotalSeconds.ToString("0.0", c) + "  " + x);
+            var f = new AnaForm(); var t = new System.Windows.Forms.Timer { Interval = 20 }; int son = -1, tur = 0;
+            f.Shown += (o, e) => { f.cmbKalite.SelectedIndex = kalite; f.G.Mod = 0; f.VideoAc(dosya); if (f.video == null) { yaz("HATA pencere açılmadı: " + f.lblDurum.Text); f.Close(); } else t.Start(); };
+            t.Tick += (o, e) =>
+            {
+                var v = f.video; if (v == null) { t.Stop(); f.Close(); return; }
+                double an = v.An; if (tur++ % 250 == 0) yaz("an " + an.ToString("0.0", c) + " önde " + v.E.Fark.ToString("0.0", c) + " cümle " + f.zamanli.Count + (v.E.Bekliyor ? " bekliyor" : "") + "  " + f.lblDurum.Text);
+                if (f.gosterilen != son && f.gosterilen >= 0)
+                {
+                    son = f.gosterilen; var s = f.zamanli[son]; double bas = (s.Bas - VideoSifir).TotalSeconds, fark = an - bas; if (fark > 0.3) gec = true;
+                    yaz("YAZILDI " + an.ToString("0.00", c) + "  söz " + bas.ToString("0.00", c) + "-" + (s.Son - VideoSifir).TotalSeconds.ToString("0.00", c) + "  " + s.Kaynak + " → " + s.Turkce);
+                    if (resim < 3) { Application.DoEvents(); var b = Screen.PrimaryScreen.Bounds; using (var m = new Bitmap(b.Width, b.Height)) { using (var g = Graphics.FromImage(m)) g.CopyFromScreen(b.Location, Point.Empty, b.Size); m.Save(cikti + "." + ++resim + ".png"); } }
+                }
+                if (v.A != null && v.A.Dur && v.A.Sure > 0 && v.A.An >= v.A.Sure - 0.3 || sw.Elapsed.TotalSeconds > 420) { sonAn = an; yaz("bitti"); t.Stop(); f.Close(); }
+            };
+            f.FormClosing += (o, e) => { File.WriteAllText(cikti, sb.ToString() + (son >= 0 && sonAn > 0 && !gec ? "BAŞARILI" : "BAŞARISIZ"), Encoding.UTF8); Environment.Exit(son >= 0 && !gec ? 0 : 1); };
+            Application.Run(f); return 1;
+        }
+
         // Bu saniyede söylenen cümle. Bas ilk kelimenin bittiği andır, cümle ondan biraz önce başlar
         internal static int Siradaki(List<Satir> l, double an) { int s = -1; while (s + 1 < l.Count && (l[s + 1].Bas - VideoSifir).TotalSeconds - 0.4 <= an) s++; return s; }
     }
