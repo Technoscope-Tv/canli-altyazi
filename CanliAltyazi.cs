@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Konuşmayı internetsiz olarak altyazıya çevirir")]
-[assembly: AssemblyVersion("3.3.0.0")]
-[assembly: AssemblyFileVersion("3.3.0.0")]
+[assembly: AssemblyVersion("3.4.0.0")]
+[assembly: AssemblyFileVersion("3.4.0.0")]
 
 namespace Technoscope
 {
@@ -1212,12 +1212,31 @@ namespace Technoscope
             return !Kisaltma.Contains(k) && !Regex.IsMatch(k, @"^(\d{1,2}|\p{L})\.$");
         }
 
+        // "von 2 bis 4. Und du?": sayıdan sonraki nokta cümle sonu mu, sıra sayısı mı ("am 3. Mai", "der 4. Stock")
+        static readonly Regex SayiSonu = new Regex(@"(?:^|\s)(?<once>\S+)\s+\d{1,2}\.$"), SiraOncesi = new Regex(@"^(am|dem|den|der|die|das|des|zum|zur|vom|beim|im|ins|ab|seit|jeden|jede|jedes|jeder|ein|eine|einen|einem|einer|mein|meine|meinen|unser|unsere|the)$", RegexOptions.IgnoreCase),
+            SiraSonrasi = new Regex(@"^(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Jahrhunderts?|Stock|Klasse|Platz|Etage|Runde|Geburtstag|Weltkrieg|Semester|Schuljahr|Mal|Tag)\b");
+        static bool SayiylaBitti(string bas, string sonra)
+        {
+            var m = SayiSonu.Match(bas); sonra = sonra.TrimStart(' ', '"', '„', '“', '»', '«', '(');
+            return m.Success && sonra != "" && char.IsUpper(sonra[0]) && !SiraOncesi.IsMatch(m.Groups["once"].Value) && !SiraSonrasi.IsMatch(sonra);
+        }
+        // Cümlelerin bittiği yerler
+        static List<int> Sonlar(string s)
+        {
+            var l = new List<int>();
+            foreach (Match m in Regex.Matches(s, @"[.!?؟۔।։።][""”“»«')]*(?=\s|$)|[。！？][」』”]*"))
+            { int i = m.Index + m.Length; string b = s.Substring(0, i); if (SonMu(b) || SayiylaBitti(b, s.Substring(i))) l.Add(i); }
+            return l;
+        }
+        internal static List<string> Cumleler(string s)
+        {
+            var l = new List<string>(); int b = 0; foreach (int i in Sonlar(s).Concat(new[] { s.Length })) { string c = s.Substring(b, i - b).Trim(); b = i; if (c != "") l.Add(c); } return l;
+        }
+
         // Biten cümleler ile yarım kalan kısmı ayırır
         public static void Ayir(string s, out string tam, out string yarim)
         {
-            int son = 0;
-            foreach (Match m in Regex.Matches(s, @"[.!?؟۔।։።][""”“»«')]*(?=\s|$)|[。！？][」』”]*"))
-                if (SonMu(s.Substring(0, m.Index + m.Length))) son = m.Index + m.Length;
+            var l = Sonlar(s); int son = l.Count == 0 ? 0 : l[l.Count - 1];
             tam = s.Substring(0, son).Trim(); yarim = s.Substring(son).Trim();
         }
 
@@ -1433,6 +1452,9 @@ namespace Technoscope
         static string Kod(string ad)
         { return ad == "english" ? "en" : ad == "german" ? "de" : ad == "turkish" ? "tr" : ad ?? ""; }
 
+        // Whisper'ın sessizlik ayıklayıcısı sessiz (ya da yalnız müzik olan) yerleri atar ve yalnız bölümlerin süresini asıl sese göre düzeltir,
+        // bölüm içindeki kelimeler öne kayar. Her kelime ayrı bölüm istenince hepsinin süresi doğru gelir (video penceresi).
+        public bool KelimeKelime;
         public Taninan Coz(float[] ses, string dil, int ms = 180000)
         {
             // Whisper bir saniyeden kısa sesi atlar
@@ -1440,18 +1462,19 @@ namespace Technoscope
             string sinir = "----ts" + Guid.NewGuid().ToString("N");
             var alan = new Dictionary<string, string> { { "response_format", "verbose_json" }, { "temperature", "0" }, { "language", dil } };
             if (Terimler != "") alan["prompt"] = Terimler;
+            if (KelimeKelime) { alan["max_len"] = "1"; alan["split_on_word"] = "true"; }
             string j = Http.Gonder("http://127.0.0.1:" + M.Port + "/inference", "multipart/form-data; boundary=" + sinir, Form(sinir, Wav(ses), alan), ms);
-            return Oku(j);
+            return Oku(j, KelimeKelime);
         }
 
-        internal static Taninan Oku(string j)
+        internal static Taninan Oku(string j, bool kelimeKelime = false)
         {
             var d = js.Deserialize<Dictionary<string, object>>(j); object o;
             if (d.TryGetValue("error", out o)) throw new Exception("Whisper: " + o);
             var t = new Taninan { DilKodu = Kod(d.TryGetValue("language", out o) ? o as string : "") };
             var sb = new StringBuilder(); bool zayif = false;
             if (d.TryGetValue("segments", out o) && o is System.Collections.IEnumerable)
-                foreach (var x in (System.Collections.IEnumerable)o)
+                foreach (var x in kelimeKelime ? Topla((System.Collections.IEnumerable)o) : (System.Collections.IEnumerable)o)
                 {
                     var s = x as Dictionary<string, object>; if (s == null) continue;
                     double ns = Sayi(s, "no_speech_prob"), lp = Sayi(s, "avg_logprob");
@@ -1470,6 +1493,25 @@ namespace Technoscope
                 }
             t.Metin = MetinIsi.Temizle(sb.ToString().Replace("\n", " "), zayif);
             return t;
+        }
+
+        // Kelime kelime gelen bölümleri cümle cümle birleştirir: güven değerleri cümlenin bütünü için ortalanır, süreler kelimenin kendi bölümünden alınır
+        static List<Dictionary<string, object>> Topla(System.Collections.IEnumerable bolumler)
+        {
+            var l = new List<Dictionary<string, object>>(); Dictionary<string, object> c = null; double lp = 0; int n = 0;
+            foreach (var x in bolumler)
+            {
+                var s = x as Dictionary<string, object>; object o; if (s == null) continue; string y = s.TryGetValue("text", out o) ? o as string ?? "" : ""; if (y.Trim() == "") continue;
+                if (c == null) { c = new Dictionary<string, object> { { "text", "" }, { "start", 0.0 }, { "words", new List<object>() } }; lp = 0; n = 0; l.Add(c); }
+                var ws = s.TryGetValue("words", out o) ? ((System.Collections.IEnumerable)o).Cast<object>().ToList() : new List<object>(); int k = Math.Max(1, ws.Count);
+                lp += Sayi(s, "avg_logprob") * k; n += k; c["text"] = (string)c["text"] + y; c["no_speech_prob"] = Sayi(s, "no_speech_prob"); c["avg_logprob"] = lp / n; c["end"] = Sayi(s, "end");
+                double bas = Sayi(s, "start"), son = Sayi(s, "end"); var hedef = (List<object>)c["words"];
+                // Boşluksuz yazılan dillerde bölüm uzun olabilir: içindeki parçalar bölümün başına göre yerleşir
+                if (ws.Count > 1 && y.Trim().Any(h => h >= 0x2E80 || h >= 0xE00 && h < 0xE80)) { double b0 = Sayi((Dictionary<string, object>)ws[0], "start"); foreach (Dictionary<string, object> w in ws) hedef.Add(new Dictionary<string, object> { { "word", w["word"] }, { "start", 0.0 }, { "end", Math.Min(son, Sayi(w, "end") - b0 + bas) } }); }
+                else hedef.Add(new Dictionary<string, object> { { "word", y }, { "start", 0.0 }, { "end", son } });
+                if (MetinIsi.Tam.IndexOf(y.TrimEnd()[y.TrimEnd().Length - 1]) >= 0) c = null;
+            }
+            return l;
         }
 
         static double Sayi(Dictionary<string, object> s, string a) { object o; return s.TryGetValue(a, out o) && o != null ? Convert.ToDouble(o) : 0; }
@@ -1604,7 +1646,8 @@ namespace Technoscope
             foreach (var k in t.Kelimeler)
             {
                 if (k.Bitis > kadar + 0.01 || !k.Yazi.Any(char.IsLetterOrDigit)) continue;
-                var z = sesSonu.AddSeconds(k.Bitis - uzun); if ((z - sonSoylenen).TotalSeconds < 0.08) continue; // yeniden tanınan kelime
+                var z = sesSonu.AddSeconds(k.Bitis - uzun); if (TekTek) { if (z < sonSoylenen) z = sonSoylenen; } // sayısı metindeki kelimelerle aynı kalsın
+                else if ((z - sonSoylenen).TotalSeconds < 0.08) continue; // yeniden tanınan kelime
                 soylenen.Add(z); sonSoylenen = z;
             }
         }
@@ -1614,7 +1657,7 @@ namespace Technoscope
             var an = DateTime.UtcNow; double o = soylenen.Take(n).Average(z => (an - z).TotalSeconds); soylenen.RemoveRange(0, n);
             if (Gecikme != null) Gecikme(Math.Max(0, o));
         }
-        static int KelimeSay(string s) { return s.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Length; }
+        static int KelimeSay(string s) { return s.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Count(w => w.Any(char.IsLetterOrDigit)); }
 
         Taninan Coz(float[] ses)
         {
@@ -1636,8 +1679,9 @@ namespace Technoscope
             // Böylece kelime ya da cümle ortasından kesilen ses yanlış anlaşılmaz.
             if (p.Sonrasi && t.Metin != "")
             {
-                double sn; string tamam = t.SonCumle(ses.Length / 16000.0 - 1.2, out sn); Duyuldu(t, p.Bitis, soz, tamam == null ? 99 : sn); int kes = tamam == null ? 0 : KesimYeri(ses, (int)(sn * 16000));
-                if (ses.Length - kes < 14 * 16000 && ses.Length - kes > 1600)
+                double sn; string tamam = t.SonCumle(ses.Length / 16000.0 - 1.2, out sn); int kes = tamam == null ? 0 : KesimYeri(ses, (int)(sn * 16000)); bool kalan = ses.Length - kes < 14 * 16000 && ses.Length - kes > 1600;
+                if (!TekTek || !kalan || tamam != null) Duyuldu(t, p.Bitis, soz, tamam == null || !kalan ? 99 : sn); // kalan ses sonraki parçayla yeniden tanınacak
+                if (kalan)
                 {
                     artan = new float[ses.Length - kes]; Array.Copy(ses, kes, artan, 0, artan.Length); artanBas = p.Bitis.AddSeconds(-artan.Length / 16000.0).Ticks;
                     if (tamam == null) { GeciciYaz((bekleyen + " " + t.Metin).Trim(), t.DilKodu); return; }
@@ -1670,12 +1714,7 @@ namespace Technoscope
         }
 
         public bool TekTek; // birlikte tanınan cümleler ayrı ayrı yazılır (video penceresi: her cümle kendi saniyesinde)
-        internal static List<string> Cumleler(string s)
-        {
-            var l = new List<string>(); string c = "", tam, yarim;
-            foreach (var w in s.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)) { c = c == "" ? w : c + " " + w; MetinIsi.Ayir(c, out tam, out yarim); if (tam != "" && yarim == "") { l.Add(c); c = ""; } }
-            if (c != "") l.Add(c); return l;
-        }
+        internal static List<string> Cumleler(string s) { return MetinIsi.Cumleler(s); }
 
         static float[] Birlestir(float[] a, float[] b)
         {
@@ -1829,11 +1868,13 @@ namespace Technoscope
             GeciciGoster(s, d, sustu ? sonGecici : Sakin(duran, once, sonGecici));
         }
 
+        // Cümlenin ilk kelimesinin bittiği an. İlk kelime ikinciden çok önce görünüyorsa Whisper onu önceki sessizliğin içine koymuştur
+        internal static DateTime Basladi(List<DateTime> l, int n) { var z = l[0]; if (n > 1 && (l[1] - z).TotalSeconds > 1) z = l[1].AddSeconds(-0.6); return z; }
         void KesinYaz(string s, string d, DateTime z, int kalan = 0)
         {
             string tr = s == sonKaynak && C.Internet == null ? sonGecici : Hazirdan(s, d) ?? Turkce(s, d, true); sonGecici = sonKaynak = duran = ""; // aynı metin ikinci kez çevrilmez
             var satir = new Satir { Zaman = z, Kaynak = s, Turkce = tr, DilKodu = d };
-            int n = Math.Max(0, soylenen.Count - kalan); if (n > 0) { satir.Bas = soylenen[0]; satir.Son = soylenen[n - 1]; } else satir.Bas = satir.Son = sonSoylenen;
+            int n = Math.Max(0, soylenen.Count - kalan); if (n > 0) { satir.Bas = Basladi(soylenen, n); satir.Son = soylenen[n - 1]; } else satir.Bas = satir.Son = sonSoylenen;
             if (d != gecmisHedef && tr != "") { gecmis.Add(satir); if (gecmis.Count > 3) gecmis.RemoveAt(0); }
             if (Kesin != null) Kesin(satir); Yazildi(kalan);
         }
@@ -2145,19 +2186,21 @@ namespace Technoscope
                     var s0 = Stopwatch.StartNew();
                     mo.Baslat(kalite, x => w.WriteLine(x), () => false);
                     w.WriteLine("Hazır: " + s0.Elapsed.TotalSeconds.ToString("0.0") + " s  cuda=" + mo.Cuda + " " + mo.Not);
-                    bool gizli = a[4] == "gizli", ara = gizli || a[4] == "ara"; int satir = 0; string hata = null;
+                    bool gizli = a[4] == "gizli", ara = gizli || a[4] == "ara", vid = a[4] == "video"; double an = 0; // video: program içindeki tarayıcı gibi, cümlelerin sesteki saniyesiyle
+                     int satir = 0; string hata = null;
                     var h = new Hat { T = new Tanima { M = mo.Whisper, Terimler = MetinIsi.TanimaTerimleri(AnaForm.VarsayilanTerim) }, C = new Ceviri { M = mo.Llama, Terimler = AnaForm.VarsayilanTerim }, Ara = ara, AraGoster = !gizli, EnCokBekleyenSn = 9999 };
                     h.Gecikme = x => w.WriteLine("   (" + x.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " s)");
                     if (Environment.GetEnvironmentVariable("ALTYAZI_DIL") != null) { var q = Environment.GetEnvironmentVariable("ALTYAZI_DIL").Split('>'); h.KaynakDil = q[0]; h.HedefDil = q[1]; }
                     h.Kesin = x => { satir++; w.WriteLine("[" + x.DilKodu + "] " + x.Kaynak + "\r\n  → " + x.Turkce); };
+                    if (vid) { h.TekTek = h.T.KelimeKelime = true; h.B.Saat = () => AnaForm.VideoSifir.AddSeconds(an); h.Gecikme = null; var c = System.Globalization.CultureInfo.InvariantCulture; h.Kesin = x => { satir++; w.WriteLine((x.Bas - AnaForm.VideoSifir).TotalSeconds.ToString("0.00", c) + "-" + (x.Son - AnaForm.VideoSifir).TotalSeconds.ToString("0.00", c) + "  " + x.Kaynak); }; }
                     h.Gecici = x => { if (x != null && x.Turkce != "") w.WriteLine("   ~ " + x.Turkce); };
                     h.Hata = x => hata = x;
                     h.Baslat();
-                    foreach (var f in a.Skip(ara ? 5 : 4))
+                    foreach (var f in a.Skip(ara || vid ? 5 : 4))
                     {
                         var ses = WavOku(f);
-                        for (int i = 0; i < ses.Length; i += 1600) { h.B.Ekle(ses.Skip(i).Take(1600).ToArray()); if (ara) Thread.Sleep(100); }
-                        for (int i = 0; i < 20; i++) { h.B.Ekle(new float[1600]); if (ara) Thread.Sleep(100); }
+                        for (int i = 0; i < ses.Length; i += 1600) { an += 0.1; h.B.Ekle(ses.Skip(i).Take(1600).ToArray()); if (ara) Thread.Sleep(100); }
+                        for (int i = 0; i < 20; i++) { an += 0.1; h.B.Ekle(new float[1600]); if (ara) Thread.Sleep(100); }
                     }
                     h.BitirVeBekle();
                     w.WriteLine("Toplam " + s0.Elapsed.TotalSeconds.ToString("0.0") + " s, satır " + satir + (hata != null ? " HATA " + hata : ""));
@@ -2524,6 +2567,7 @@ namespace Technoscope
         List<Satir> Okunan() { var an = DateTime.UtcNow; return satirlar.Where(s => (an - s.Yazildi).TotalSeconds < (Esli ? 0 : G.Kalma) && s.Turkce != "").ToList(); }
         int okunan; // son bakışta duran cümle sayısı
         public void KesinEkle(Satir s) { s.Yazildi = DateTime.UtcNow; satirlar.Add(s); if (satirlar.Count > 6) satirlar.RemoveAt(0); gecici = null; sonHareket = DateTime.UtcNow; Yenile(); }
+        public void Tut() { sonHareket = DateTime.UtcNow; } // video durdu: yazı ekranda kalır
         public void Temizle() { satirlar.Clear(); gecici = null; Yenile(); }
         public bool Bos { get { return satirlar.Count == 0 && gecici == null; } }
         public void GeciciKoy(Satir s) { if (gecici == null && s == null) return; gecici = s; sonHareket = DateTime.UtcNow; Yenile(); }
@@ -2691,13 +2735,20 @@ namespace Technoscope
             }
         }
 
-        // Takipte şeridin boyu: üç satır çeviri + (gösteriliyorsa) bir satır orijinal
+        // Ekrandaki yazının tamamı için gereken boy
+        int Gerekli(Graphics g)
+        {
+            var l = G.Tek ? Okunan() : new List<Satir>(); if (l.Count == 0 && gecici == null && satirlar.Count > 0) l.Add(satirlar[satirlar.Count - 1]); if (gecici != null) l.Add(gecici);
+            int gen = Width - 32, b = 18; foreach (var s in l) { var m = s == gecici ? G.Ara : G.Ceviri; b += 4 + (m.Goster || G.Tek ? Boy(g, s.Turkce, m, gen) : 0) + (G.Orijinal.Goster && s.Kaynak != s.Turkce ? Boy(g, G.SayiYaziyla ? s.Yaziyla : s.Kaynak, G.Orijinal, gen) : 0); }
+            return b;
+        }
+        // Takipte şeridin boyu: üç satır çeviri + (gösteriliyorsa) bir satır orijinal; uzun cümlede yazı kadar
         public int TakipBoyu()
         {
             using (var e = Graphics.FromHwnd(IntPtr.Zero))
             {
                 float n = olcek * e.DpiY / 72f * 1.4f;
-                return (int)(n * 3 * Math.Max(G.Ceviri.Goster ? G.Ceviri.Punto : 0, G.Ara.Goster ? G.Ara.Punto : 0) + (G.Orijinal.Goster ? n * G.Orijinal.Punto * (G.Ceviri.Goster ? 1 : 2) : 0)) + 22;
+                return Math.Max(Gerekli(e), (int)(n * 3 * Math.Max(G.Ceviri.Goster ? G.Ceviri.Punto : 0, G.Ara.Goster ? G.Ara.Punto : 0) + (G.Orijinal.Goster ? n * G.Orijinal.Punto * (G.Ceviri.Goster ? 1 : 2) : 0)) + 22);
             }
         }
     }

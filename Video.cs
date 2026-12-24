@@ -57,6 +57,20 @@ namespace Technoscope
         void Beklet(VideoYeri a) { if (!a.Dur) { Bekliyor = true; Asil("dur()"); } }
     }
 
+    // Gelen sesin uzunluğu videonun saatiyle aynı kalsın: video takılıp ses sessizlik olarak akarsa fazlası atılır, ses eksik gelirse yeri sessizlikle dolar.
+    // Yoksa kelimelerin saniyesi kayar, altyazı erken ya da geç çıkar.
+    class SesSaati
+    {
+        public double Bas = double.NaN; long sayi;
+        public float[] Duzelt(float[] f, double an)
+        {
+            if (double.IsNaN(Bas)) { Bas = an - f.Length / 16000.0; sayi = 0; }
+            double eksik = an - Bas - (sayi + f.Length) / 16000.0; if (eksik < -0.3) return null;
+            if (eksik > 0.3 && eksik < 5) { var y = new float[(int)(eksik * 16000) + f.Length]; f.CopyTo(y, y.Length - f.Length); f = y; } else if (eksik >= 5) { Bas = an - f.Length / 16000.0; sayi = 0; }
+            sayi += f.Length; return f;
+        }
+    }
+
     static class VideoKitap
     {
         public static byte[] Kaynak(string ad) { using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream(ad)) { var b = new byte[s.Length]; int n = 0; while (n < b.Length) n += s.Read(b, n, b.Length - n); return b; } }
@@ -275,7 +289,7 @@ namespace Technoscope
     partial class AnaForm
     {
         internal static readonly DateTime VideoSifir = new DateTime(2000, 1, 1);
-        VideoForm video; readonly List<Satir> zamanli = new List<Satir>(); int gosterilen = -1; double videoSes; bool videoBosaldi; System.Windows.Forms.Timer videoSaati;
+        VideoForm video; readonly List<Satir> zamanli = new List<Satir>(); int gosterilen = -1; double videoSes; readonly SesSaati sesSaati = new SesSaati(); bool videoBosaldi; System.Windows.Forms.Timer videoSaati;
 
         public void VideoAc(string adres = null)
         {
@@ -286,14 +300,14 @@ namespace Technoscope
             v.Hata = m => { if (video == v) lblAltDurum.Text = m; };
             v.YeniAkis = s =>
             {
-                if (hat != null) hat.Durdur(); zamanli.Clear(); gosterilen = -1; videoSes = s; videoBosaldi = false; if (serit != null) serit.Temizle();
+                if (hat != null) hat.Durdur(); zamanli.Clear(); gosterilen = -1; videoSes = s; sesSaati.Bas = double.NaN; videoBosaldi = false; if (serit != null) serit.Temizle();
                 hat = HatKur(motorlar, h =>
                 {
-                    h.EnCokBekleyenSn = 9999; h.TekTek = true; h.Ara = false; h.Gecici = null; h.Gecikme = null; h.B.Saat = () => VideoSifir.AddSeconds(videoSes);
+                    h.EnCokBekleyenSn = 9999; h.TekTek = h.T.KelimeKelime = true; h.Ara = false; h.Gecici = null; h.Gecikme = null; h.B.Saat = () => VideoSifir.AddSeconds(videoSes);
                     h.Kesin = x => Ui(() => { if (hat == h) zamanli.Add(x); });
                 });
             };
-            v.Ses = (f, an) => { if (hat == null || !calisiyor) return; videoSes = an; hat.B.Ekle(f); };
+            v.Ses = (f, an) => { if (hat == null || !calisiyor) return; f = sesSaati.Duzelt(f, an); if (f == null) return; videoSes = an; hat.B.Ekle(f); };
             v.FormClosed += (o, e) => { video = null; videoSaati.Dispose(); if (kapaniyor) return; if (serit != null) serit.Esli = false; Durdur(); TakipGuncelle(); TarayiciDurumu(); };
             videoSaati = new System.Windows.Forms.Timer { Interval = 50 }; videoSaati.Tick += (o, e) => VideoTik(); videoSaati.Start();
             TarayiciDurumu(); v.Show(); TakipGuncelle(); if (calisiyor) SesAc();
@@ -311,7 +325,7 @@ namespace Technoscope
             if (serit != null)
             {
                 serit.Esli = takipte = true;
-                v.SeritKoy(serit, G.TakipIc);
+                v.SeritKoy(serit, G.TakipIc); if (v.A != null && v.A.Dur) serit.Tut();
             }
             var h = hat; if (h == null || !calisiyor) return;
             if (v.E.Bitti && !videoBosaldi) { videoBosaldi = true; for (int i = 0; i < 50; i++) { videoSes += 0.03; h.B.Ekle(new float[Bolucu.Kare]); } } // video bitti: son cümle de yazılsın
@@ -320,6 +334,7 @@ namespace Technoscope
             if (s < gosterilen || s > gosterilen + 1) { if (serit != null) serit.Temizle(); } // başka yere atlandı
             gosterilen = s; if (s < 0) return;
             if (zamanli[s].Yazildi == DateTime.MinValue) KesinGoster(zamanli[s]); else if (serit != null) serit.KesinEkle(zamanli[s]);
+            if (serit != null) v.SeritKoy(serit, G.TakipIc); // uzun cümle sığsın
         }
 
         // --video-uctan <çıktı> <kalite> <dosyalar> <video>: gerçek modellerle, cümlelerin videonun hangi saniyesinde yazıldığı
@@ -327,7 +342,7 @@ namespace Technoscope
         {
             var sb = new StringBuilder(); var sw = System.Diagnostics.Stopwatch.StartNew(); var c = CultureInfo.InvariantCulture; int resim = 0; double sonAn = -1; bool gec = false;
             Action<string> yaz = x => sb.AppendLine(sw.Elapsed.TotalSeconds.ToString("0.0", c) + "  " + x);
-            var f = new AnaForm(); bool kelimeTamam = false; int kelimeTur = 0; var t = new System.Windows.Forms.Timer { Interval = 20 }; int son = -1, tur = 0;
+            var f = new AnaForm(); bool kelimeTamam = false; int kelimeTur = 0, durTur = 0; var t = new System.Windows.Forms.Timer { Interval = 20 }; int son = -1, tur = 0, durCumle = -1; double durAn = -1;
             f.Shown += (o, e) => { f.cmbKalite.SelectedIndex = kalite; f.G.Mod = 0; f.G.Orijinal.Goster = true; f.G.TakipIc = true; f.VideoAc(dosya); if (f.video == null) { yaz("HATA pencere açılmadı: " + f.lblDurum.Text); f.Close(); } else t.Start(); };
             t.Tick += (o, e) =>
             {
@@ -341,6 +356,8 @@ namespace Technoscope
                     if (kelimeTur > 60 && f.anlamlar.Count > 0 && f.kutu != null) { kelimeTamam = true; var a = f.anlamlar.Values.First(); yaz("KELİME " + (f.bakilan == null ? "?" : f.bakilan.Yazi) + " → " + a[0] + " | " + a[1] + "  video " + (v.A.Dur ? "durdu" : "DURMADI")); Application.DoEvents(); VideoForm.Resimle(cikti + ".kelime.png"); bool kg = VideoForm.Gorunur(f.kutu.Bounds, f.kutu.BackColor) && f.bakilan != null && !f.kutu.Bounds.IntersectsWith(f.bakilan.Cumle); yaz("kutu " + f.kutu.Bounds + " şerit " + se.Bounds + (kg ? " görünüyor" : " GÖRÜNMÜYOR")); if (!v.A.Dur || !kg) gec = true; Cursor.Position = new Point(5, 5); sw.Start(); }
                     else if (kelimeTur > 1500) { yaz("HATA kelime anlamı gelmedi"); gec = kelimeTamam = true; Cursor.Position = new Point(5, 5); sw.Start(); }
                 }
+                // İzleyen videoyu durdurup yeniden başlatır: saat ilerlememeli, yazı ekranda kalmalı, sonraki cümle yine zamanında çıkmalı
+                if (kelimeTamam && f.gosterilen >= 2 && durTur < 400 && v.A != null) { if (durTur++ == 0) { v.Komut("dur()"); sw.Stop(); durAn = -1; } if (durTur == 100) { durAn = v.An; durCumle = f.gosterilen; } if (durTur == 399) { yaz("DURDURULDU " + durAn.ToString("0.00", c) + " → " + v.An.ToString("0.00", c) + (f.serit != null && !f.serit.Bos && f.gosterilen == durCumle ? "  yazı duruyor" : "  YAZI DEĞİŞTİ")); if (Math.Abs(v.An - durAn) > 0.05 || f.gosterilen != durCumle) gec = true; v.Komut("oynat()"); sw.Start(); } }
                 double an = v.An; if (tur++ % 250 == 0) yaz("an " + an.ToString("0.0", c) + " önde " + v.E.Fark.ToString("0.0", c) + " cümle " + f.zamanli.Count + (v.E.Bekliyor ? " bekliyor" : "") + "  " + f.lblDurum.Text);
                 if (f.gosterilen != son && f.gosterilen >= 0)
                 {
