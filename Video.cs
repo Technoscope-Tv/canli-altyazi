@@ -335,9 +335,10 @@ namespace Technoscope
                 // Fare bir kelimenin üstüne götürülür: kutu çıkmalı, video durmalı; çekilince sürmeli
                 if (f.gosterilen == 1 && f.serit != null && !kelimeTamam)
                 {
+                    // Application.DoEvents bu saati yeniden çağırabilir: kelimeTamam ondan önce konur
                     kelimeTur++; var se = f.serit; if (kelimeTur == 1) sw.Stop();
                     if (kelimeTur == 20 || kelimeTur == 24) for (int y = se.Height - 1; y > 0 && f.bakilan == null; y -= 4) for (int x = 0; x < se.Width; x += 6) { var q = se.KelimeBul(new Point(x, y)); if (q != null && q.Yazi.Length > 6) { Cursor.Position = new Point(q.Yer.X + q.Yer.Width / 2 + (kelimeTur == 24 ? 1 : 0), q.Yer.Y + q.Yer.Height / 2); y = 0; break; } }
-                    if (kelimeTur > 60 && f.anlamlar.Count > 0 && f.kutu != null) { var a = f.anlamlar.Values.First(); yaz("KELİME " + (f.bakilan == null ? "?" : f.bakilan.Yazi) + " → " + a[0] + " | " + a[1] + "  video " + (v.A.Dur ? "durdu" : "DURMADI")); Application.DoEvents(); VideoForm.Resimle(cikti + ".kelime.png"); bool kg = VideoForm.Gorunur(f.kutu.Bounds, f.kutu.BackColor); yaz("kutu " + f.kutu.Bounds + " şerit " + se.Bounds + (kg ? " görünüyor" : " GÖRÜNMÜYOR")); if (!v.A.Dur || !kg) gec = true; Cursor.Position = new Point(5, 5); kelimeTamam = true; sw.Start(); }
+                    if (kelimeTur > 60 && f.anlamlar.Count > 0 && f.kutu != null) { kelimeTamam = true; var a = f.anlamlar.Values.First(); yaz("KELİME " + (f.bakilan == null ? "?" : f.bakilan.Yazi) + " → " + a[0] + " | " + a[1] + "  video " + (v.A.Dur ? "durdu" : "DURMADI")); Application.DoEvents(); VideoForm.Resimle(cikti + ".kelime.png"); bool kg = VideoForm.Gorunur(f.kutu.Bounds, f.kutu.BackColor); yaz("kutu " + f.kutu.Bounds + " şerit " + se.Bounds + (kg ? " görünüyor" : " GÖRÜNMÜYOR")); if (!v.A.Dur || !kg) gec = true; Cursor.Position = new Point(5, 5); sw.Start(); }
                     else if (kelimeTur > 1500) { yaz("HATA kelime anlamı gelmedi"); gec = kelimeTamam = true; Cursor.Position = new Point(5, 5); sw.Start(); }
                 }
                 double an = v.An; if (tur++ % 250 == 0) yaz("an " + an.ToString("0.0", c) + " önde " + v.E.Fark.ToString("0.0", c) + " cümle " + f.zamanli.Count + (v.E.Bekliyor ? " bekliyor" : "") + "  " + f.lblDurum.Text);
