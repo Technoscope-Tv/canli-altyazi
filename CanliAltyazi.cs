@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Konuşmayı internetsiz olarak altyazıya çevirir")]
-[assembly: AssemblyVersion("2.6.0.0")]
-[assembly: AssemblyFileVersion("2.6.0.0")]
+[assembly: AssemblyVersion("2.7.0.0")]
+[assembly: AssemblyFileVersion("2.7.0.0")]
 
 namespace Technoscope
 {
@@ -2308,6 +2308,8 @@ namespace Technoscope
             Orijinal = new YaziStili { Goster = false, Tip = "Segoe UI", Punto = 12, Renk = Color.FromArgb(150, 165, 185) };
         public YaziStili[] Uclu { get { return new[] { Ceviri, Ara, Orijinal }; } }
         static readonly string[] On = { "ceviri", "ara", "orj" };
+        public bool Tek;                                                           // şeritte yalnız o an konuşulan cümlenin çevirisi, tek yazı olarak
+        public bool AraGerek { get { return Ara.Goster || Tek; } }
         public bool OAlt, BosGizle, Kilit, Goster = true;                          // OAlt: orijinal metin çevirinin altında
         public int Opak = 85, Cumle = 6, Sure = 12;                                // Opak: yalnız arka plan (0 = görünmez) · Sure: 0 = silinmez
         public bool Takip, TakipIc;                                                // videoyu takip et · videonun içinde (yoksa hemen altında)
@@ -2326,7 +2328,7 @@ namespace Technoscope
         public string[] Satirlar()
         {
             var l = new List<string>(); Action<string, object> y = (ad, v) => l.Add("N|" + ad + "|" + v);
-            y("goster", B(Goster)); y("oalt", B(OAlt)); y("bosgizle", B(BosGizle)); y("kilit", B(Kilit)); y("opak", Opak); y("cumle", Cumle); y("sure", Sure);
+            y("goster", B(Goster)); y("tek", B(Tek)); y("oalt", B(OAlt)); y("bosgizle", B(BosGizle)); y("kilit", B(Kilit)); y("opak", Opak); y("cumle", Cumle); y("sure", Sure);
             y("renkzemin", R(Zemin)); y("takip", B(Takip)); y("takipic", B(TakipIc)); y("terim", Terim);
             for (int i = 0; i < 3; i++)
             {
@@ -2357,6 +2359,7 @@ namespace Technoscope
             switch (ad)
             {
                 case "terim": Terim = v; break;
+                case "tek": Tek = b; break;
                 case "oalt": OAlt = b; break;
                 case "opak": Opak = S(v, 0, 100); break;
                 case "goster": Goster = b; break;
@@ -2443,6 +2446,7 @@ namespace Technoscope
             m.Items.Add(Dil.T("Yazıyı büyüt", "Larger text", "Größere Schrift"), null, (o, e) => { G.Buyut(2); Bildir(); });
             m.Items.Add(Dil.T("Yazıyı küçült", "Smaller text", "Kleinere Schrift"), null, (o, e) => { G.Buyut(-2); Bildir(); });
             m.Items.Add(Dil.T("Orijinal metni göster / gizle", "Show / hide original text", "Originaltext ein / aus"), null, (o, e) => { G.Orijinal.Goster = !G.Orijinal.Goster; Bildir(); });
+            m.Items.Add(Dil.T("Tek yazı aç / kapat", "Single text on / off", "Nur ein Text ein / aus"), null, (o, e) => { G.Tek = !G.Tek; Bildir(); });
             m.Items.Add(Dil.T("Ara çeviriyi göster / gizle", "Show / hide preview", "Vorschau ein / aus"), null, (o, e) => { G.Ara.Goster = !G.Ara.Goster; Bildir(); });
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add(Dil.T("Şeridi gizle (ana pencereden geri açılır)", "Hide the bar (show it again in the main window)", "Leiste ausblenden (im Hauptfenster wieder einblenden)"), null, (o, e) => { if (Gizle != null) Gizle(); });
@@ -2454,8 +2458,9 @@ namespace Technoscope
         protected override void Dispose(bool d) { if (d) t.Dispose(); base.Dispose(d); }
 
         void Bildir() { Yenile(); if (Degisti != null) Degisti(); }
-        public void AyarDegisti() { if (!G.Ara.Goster) gecici = null; if (IsHandleCreated) UpdateStyles(); Yenile(); }
-        public void KesinEkle(Satir s) { satirlar.Add(s); if (satirlar.Count > 6) satirlar.RemoveAt(0); gecici = null; sonHareket = DateTime.UtcNow; Yenile(); }
+        public void AyarDegisti() { if (!G.AraGerek) gecici = null; if (IsHandleCreated) UpdateStyles(); Yenile(); }
+        internal DateTime sonKesin;
+        public void KesinEkle(Satir s) { sonKesin = DateTime.UtcNow; satirlar.Add(s); if (satirlar.Count > 6) satirlar.RemoveAt(0); gecici = null; sonHareket = DateTime.UtcNow; Yenile(); }
         public void Temizle() { satirlar.Clear(); gecici = null; Yenile(); }
         public bool Bos { get { return satirlar.Count == 0 && gecici == null; } }
         public void GeciciKoy(Satir s) { if (gecici == null && s == null) return; gecici = s; sonHareket = DateTime.UtcNow; Yenile(); }
@@ -2544,6 +2549,13 @@ namespace Technoscope
         void Ciz(Graphics g)
         {
             var hepsi = new List<Satir>(satirlar); Satir ara = gecici; if (ara != null) hepsi.Add(ara);
+            if (G.Tek) // Orijinal ve eski cümleler yazılmaz
+            {
+                // Yeni cümlenin çevirisi hazır olana ve biten cümle en az 0,8 s görünene kadar biten cümle kalır
+                bool bekle = ara != null && satirlar.Count > 0 && (string.IsNullOrEmpty(ara.Turkce) || (DateTime.UtcNow - sonKesin).TotalSeconds < 0.8);
+                var tek = ara != null && !bekle ? ara : satirlar.LastOrDefault(); hepsi.Clear(); ara = null;
+                if (tek != null && !string.IsNullOrEmpty(tek.Turkce)) hepsi.Add(tek);
+            }
             g.Clear(Color.Transparent);
             if (hepsi.Count == 0 && G.BosGizle && !cerceve) return;
             // Tamamen saydam piksel fareyi geçirir; kilitli değilken şerit tutulabilsin diye 1/255 bırakılır
@@ -2559,12 +2571,12 @@ namespace Technoscope
             {
                 var s = hepsi[i]; bool eski = i < hepsi.Count - (ara != null ? 2 : 1), en = i == hepsi.Count - 1;
                 var m = s == ara ? G.Ara : G.Ceviri;
-                bool org = G.Orijinal.Goster && (s.Kaynak != s.Turkce || !m.Goster);
+                bool org = G.Orijinal.Goster && !G.Tek && (s.Kaynak != s.Turkce || !m.Goster);
                 // Çevirisi ya da orijinali sığmayan eski cümle hiç yazılmaz, yarısı tek başına kalmasın
                 if (!en && y - (org ? Boy(g, s.Kaynak, G.Orijinal, gen) : 0) - (m.Goster ? Boy(g, s.Turkce, m, gen) : 0) < 2) break;
                 // Alttan yukarı doğru yazılır
                 if (org && G.OAlt) y = Yaz(g, s.Kaynak, G.Orijinal, eski, gen, y, pay, en);
-                if (m.Goster) y = Yaz(g, s.Turkce, m, eski, gen, y, pay, en);
+                if (m.Goster || G.Tek) y = Yaz(g, s.Turkce, m, eski, gen, y, pay, en);
                 if (org && !G.OAlt) y = Yaz(g, s.Kaynak, G.Orijinal, eski, gen, y, pay, en);
                 y -= 4;
             }
@@ -2606,7 +2618,7 @@ namespace Technoscope
         {
             using (var e = Graphics.FromHwnd(IntPtr.Zero))
             {
-                float n = olcek * e.DpiY / 72f * 1.4f;
+                float n = olcek * e.DpiY / 72f * 1.4f; if (G.Tek) return (int)(n * 2 * G.Ceviri.Punto) + 22;
                 return (int)(n * 2 * Math.Max(G.Ceviri.Goster ? G.Ceviri.Punto : 0, G.Ara.Goster ? G.Ara.Punto : 0) + (G.Orijinal.Goster ? n * G.Orijinal.Punto * (G.Ceviri.Goster ? 1 : 2) : 0)) + 22;
             }
         }
@@ -2746,7 +2758,7 @@ namespace Technoscope
 
         ComboBox cmbCihaz, cmbGiris, cmbKalite; DilKutusu cmbKaynak, cmbHedef; RadioButton rbCikis, rbGiris;
         Button btnBaslat, btnIndir, btnKaydet, btnTemizle;
-        CheckBox chkSerit, chkKaynak, chkAra;
+        CheckBox chkSerit, chkKaynak, chkAra, chkTek;
         TextBox txtMetin;
         Label lblDurum, lblDosya, lblAltDurum, lblGecikme;
         ProgressBar cubuk; readonly Panel[] seviye = new Panel[2];
@@ -2837,6 +2849,10 @@ namespace Technoscope
             chkAra.CheckedChanged += (o, e) => { if (yukleniyor) return; G.Ara.Goster = chkAra.Checked; GorunumDegisti(); };
             new ToolTip().SetToolTip(chkAra, Dil.T("Kapalıyken çeviri yalnız cümle bitince, bir kez yazılır.", "When off, the translation appears once, after the sentence has ended.", "Wenn aus, erscheint die Übersetzung einmal, nach dem Satzende."));
             p.Controls.Add(chkAra);
+            chkTek = new CheckBox { Text = Dil.T("Tek yazı", "Single text", "Nur ein Text"), Location = new Point(822, y + 2), AutoSize = true };
+            chkTek.CheckedChanged += (o, e) => { if (yukleniyor) return; G.Tek = chkTek.Checked; GorunumDegisti(); };
+            new ToolTip().SetToolTip(chkTek, Dil.T("Şeritte yalnız o an konuşulan cümlenin çevirisi durur. Konuşma sürerken yazılır, cümle bitince aynı yerde düzelir.", "The bar shows only the translation of the sentence being spoken. It is written during speech and corrected in place when the sentence ends.", "Die Leiste zeigt nur die Übersetzung des gerade gesprochenen Satzes. Sie erscheint beim Sprechen und wird am Satzende an gleicher Stelle korrigiert."));
+            p.Controls.Add(chkTek);
             y += 36;
             btnBaslat = new Button { Location = new Point(X, y), Size = new Size(200, 34), FlatStyle = FlatStyle.Flat, BackColor = Tema.Mavi, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 10.5f), Tag = "sabit", Cursor = Cursors.Hand };
             btnBaslat.FlatAppearance.BorderSize = 0;
@@ -3060,7 +3076,7 @@ namespace Technoscope
                     {
                         if (motorlar != m || !basliyor) { m.Durdur(); return; }
                         motorNot = m.Not;
-                        var h = hat = new Hat { KaynakDil = cmbKaynak.Kod, HedefDil = cmbHedef.Kod, Ara = m.Cuda, AraGoster = G.Ara.Goster, T = new Tanima { M = m.Whisper, Terimler = MetinIsi.TanimaTerimleri(terim) }, C = new Ceviri { M = m.Llama, Terimler = terim, Internet = YeniServis() } };
+                        var h = hat = new Hat { KaynakDil = cmbKaynak.Kod, HedefDil = cmbHedef.Kod, Ara = m.Cuda, AraGoster = G.AraGerek, T = new Tanima { M = m.Whisper, Terimler = MetinIsi.TanimaTerimleri(terim) }, C = new Ceviri { M = m.Llama, Terimler = terim, Internet = YeniServis() } };
                         h.Kesin = x => Ui(() => { if (hat == h) KesinGoster(x); });
                         h.Gecici = x => Ui(() => { if (hat == h && serit != null) serit.GeciciKoy(x); });
                         double gort = -1;
@@ -3157,10 +3173,10 @@ namespace Technoscope
         // Ayar nereden değişirse değişsin (ana sekme, Görünüm, sağ tık, kısayol) hepsi aynı değeri göstersin
         void GorunumDegisti()
         {
-            bool y = yukleniyor; yukleniyor = true; chkKaynak.Checked = G.Orijinal.Goster; chkSerit.Checked = G.Goster; chkAra.Checked = G.Ara.Goster;
+            bool y = yukleniyor; yukleniyor = true; chkKaynak.Checked = G.Orijinal.Goster; chkSerit.Checked = G.Goster; chkAra.Checked = G.Ara.Goster; chkTek.Checked = G.Tek; chkKaynak.Enabled = chkAra.Enabled = !G.Tek;
             string t = G.Terim; if (Regex.Replace(txtTerim.Text, @"\s*[\r\n]+\s*", ", ") != t) txtTerim.Text = t;
             yukleniyor = y;
-            if (hat != null) hat.AraGoster = G.Ara.Goster;
+            if (hat != null) hat.AraGoster = G.AraGerek;
             gorunum.Yukle();
             if (serit != null) { if (!G.Takip && !takipte) seritYer = serit.Bounds; serit.AyarDegisti(); }
             SeritGuncelle(); AyarDegisti();

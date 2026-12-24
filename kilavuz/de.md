@@ -35,6 +35,7 @@ Vor der Nutzung auf einem Firmenrechner bitte die IT fragen.
 | Audioeingang | Mikrofon oder Line-in. Mit dem runden Knopf links wählen Sie, was übersetzt wird: entweder **Audioausgabe** oder **Audioeingang**, nie beides. |
 | Gesprochene Sprache | Die Sprache der Rede. Mit der falschen Sprache wird die Übersetzung unbrauchbar. |
 | Untertitelsprache | Die Sprache der Untertitel. Ist sie gleich der gesprochenen Sprache, wird nicht übersetzt, sondern das Gesagte direkt geschrieben. |
+| Nur ein Text | Die Leiste zeigt nur die Übersetzung des gerade gesprochenen Satzes. Sie erscheint beim Sprechen und wird am Satzende an gleicher Stelle korrigiert. Originaltext und frühere Sätze stehen nicht in der Leiste. |
 
 Quelle und Sprachen lassen sich auch bei laufenden Untertiteln ändern.
 
@@ -135,7 +136,7 @@ Das Plug-in spricht nur innerhalb dieses Computers mit dem Programm.
 | Der Pegel bewegt sich nicht | Falsche Audioausgabe. Denselben Lautsprecher wie in den Teams-Audioeinstellungen wählen. |
 | „Der Computer kommt nicht nach“ | Eine leichtere Qualität wählen und andere Programme schließen, die die Grafikkarte nutzen. |
 | „Visual C++ fehlt“ | vc_redist.x64.exe von Microsoft installieren. |
-| Untertitel kommen spät | **Vorschau anzeigen** einschalten; dann erscheint die Übersetzung vor dem Satzende. Ausgeschaltet wartet das Programm auf das Satzende; lange Sätze werden an Kommas und ähnlichen Stellen geteilt. |
+| Untertitel kommen spät | **Vorschau anzeigen** oder **Nur ein Text** einschalten; dann erscheint die Übersetzung vor dem Satzende. Ausgeschaltet wartet das Programm auf das Satzende; lange Sätze werden an Kommas und ähnlichen Stellen geteilt. |
 | Fachbegriffe sind falsch | Die Wörter im Reiter **Allgemein** im Feld Fachbegriffe ergänzen. |
 | Übersetzung ergibt keinen Sinn | Vielleicht ist die falsche **Gesprochene Sprache** gewählt. Wenn sie stimmt, die [Online-Übersetzung](#internet) versuchen. |
 | Untertitel starten nicht, Modellfehler | Im Reiter **Allgemein** auf **Dateien prüfen** klicken. |

@@ -35,6 +35,7 @@ Bütün dosyalar exe'nin yanındaki **Dosyalar** klasöründedir. Exe'yi ve bu k
 | Ses girişi | Mikrofon ya da line-in. Neyin çevrileceğini soldaki yuvarlakla seçersiniz: ya **Ses çıkışı** ya **Ses girişi**. İkisi birden dinlenmez. |
 | Konuşulan dil | Konuşmanın dili. Yanlış dil seçiliyse çeviri bozuk çıkar. |
 | Altyazı dili | Altyazının yazılacağı dil. Konuşulan dille aynıysa çeviri yapılmaz, konuşma olduğu gibi yazılır. |
+| Tek yazı | Şeritte yalnız o an konuşulan cümlenin çevirisi durur. Konuşma sürerken yazılır, cümle bitince aynı yerde düzelir. Orijinal metin ve önceki cümleler şeritte görünmez. |
 
 Kaynak ve diller altyazı çalışırken de değiştirilebilir.
 
@@ -137,7 +138,7 @@ Eklenti programla yalnız bu bilgisayarın içinde konuşur.
 | Seviye çubuğu oynamıyor | Yanlış ses çıkışı seçili. Teams'in ses ayarındaki hoparlörle aynısını seçin. |
 | "Bilgisayar yetişemiyor" | Daha hafif bir kalite seçin, ekran kartını kullanan başka programları kapatın. |
 | "Visual C++ paketi eksik" | Microsoft'un vc_redist.x64.exe paketini kurun. |
-| Altyazı geç geliyor | **Ara çeviriyi göster**i açın; çeviri cümle bitmeden görünür. Kapalıyken cümlenin bitmesi beklenir; uzun cümleler virgül gibi yerlerden bölünür. |
+| Altyazı geç geliyor | **Ara çeviriyi göster**i ya da **Tek yazı**yı açın; çeviri cümle bitmeden görünür. Kapalıyken cümlenin bitmesi beklenir; uzun cümleler virgül gibi yerlerden bölünür. |
 | Teknik kelimeler yanlış | O kelimeleri **Genel** sekmesindeki Teknik terimler kutusuna ekleyin. |
 | Çeviri anlamsız çıkıyor | **Konuşulan dil** yanlış seçili olabilir. Dil doğruysa [internetli çeviri](#internet)yi deneyin. |
 | Program başlamıyor, model hatası veriyor | **Genel** sekmesinde **Dosyaları denetle**ye basın. |
