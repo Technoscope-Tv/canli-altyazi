@@ -1,4 +1,4 @@
-// Dil öğrenenler için: fare orijinal metindeki bir kelimenin üstünde durunca o cümledeki anlamı küçük bir kutuda gösterilir.
+﻿// Dil öğrenenler için: fare orijinal metindeki bir kelimenin üstünde durunca o cümledeki anlamı küçük bir kutuda gösterilir.
 // Anlamı bu bilgisayardaki çeviri modeli verir.
 using System;
 using System.Collections.Generic;
@@ -31,6 +31,7 @@ namespace Technoscope
         // Örnekler Almanca → Türkçe içindir; başka dillerde yönerge tek başına verilir
         static readonly string[][] Ornek =
         {
+            new[] { "Sie freut [sich] auf den Urlaub.", "Tatili dört gözle bekliyor.", "dört gözle beklemek\nsich freuen auf" },
             new[] { "Sie [macht] das Fenster zu.", "Pencereyi kapatıyor.", "kapatmak\nzumachen" },
             new[] { "Die [Bücher] liegen auf dem Tisch.", "Kitaplar masanın üzerinde.", "kitaplar\ndas Buch, die Bücher" },
             new[] { "Wir treffen uns [trotzdem] heute.", "Yine de bugün buluşuyoruz.", "yine de\ntrotzdem" }
