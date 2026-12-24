@@ -7,6 +7,8 @@
   var HIZ = 3, v = null, ctx = null, tut = null;
   function reklam() { return !!document.querySelector(".html5-video-player.ad-showing"); }
   function bul() {
+    // YouTube'un ana sayfasındaki küçük önizlemeler izlenen video değildir
+    if (/(^|\.)youtube\.com$/.test(location.hostname) && !/^\/(watch|shorts|embed|live)/.test(location.pathname)) return null;
     var e = null, b = -1;
     document.querySelectorAll("video").forEach(function (x) { var k = x.getBoundingClientRect(), a = k.width * k.height + (x.currentSrc ? 1 : 0); if (a > b) { b = a; e = x; } });
     return e;
@@ -16,16 +18,22 @@
     var p = ctx.createScriptProcessor(4096, 1, 1);
     p.onaudioprocess = function (e) {
       if (v.paused || v.seeking || v.readyState < 3 || reklam()) return;
-      var g = e.inputBuffer.getChannelData(0), s = "", i, n;
-      for (i = 0; i < g.length; i++) { n = Math.max(-32768, Math.min(32767, Math.round(g[i] * 32767))); s += String.fromCharCode(n & 255, (n >> 8) & 255); }
+      var g = e.inputBuffer.getChannelData(0), s = "", i, n, k = 32767 / Math.max(0.05, v.volume); // ses düzeyi kısılmışsa geri açılır
+      for (i = 0; i < g.length; i++) { n = Math.max(-32768, Math.min(32767, Math.round(g[i] * k))); s += String.fromCharCode(n & 255, (n >> 8) & 255); }
       yolla({ t: "ses", an: v.currentTime, b: btoa(s) });
     };
     ctx.createMediaElementSource(v).connect(p); p.connect(ctx.destination); tut = p; // p yalnız sessizlik verir
   }
   function bildir(olay) { if (v) yolla({ t: "yer", olay: olay || "", an: v.currentTime, sure: isFinite(v.duration) ? v.duration : -1, dur: v.paused || v.ended, hazir: v.readyState, ara: v.seeking, hiz: v.playbackRate, reklam: reklam(), url: location.href }); }
-  function hizla() { if (rol == "on" && v && !reklam()) { v.preservesPitch = false; if (v.playbackRate != HIZ) v.playbackRate = HIZ; } }
+  // Sona gelince durur: sıradaki videoya geçmesin
+  function hizla() {
+    if (rol != "on" || !v || reklam()) return;
+    v.preservesPitch = false; if (v.playbackRate != HIZ) v.playbackRate = HIZ;
+    if (v.muted) v.muted = false; if (v.volume < 0.05) v.volume = 0.05;
+    if (!v.paused && isFinite(v.duration) && v.duration > 0 && v.currentTime > v.duration - 0.35) v.pause();
+  }
   function bak() {
-    var y = bul();
+    var y = bul(); if (!y) { v = null; yolla({ t: "yok", url: location.href }); return; }
     if (y && y !== v) {
       v = y; ["play", "pause", "seeking", "seeked", "ended", "waiting", "playing", "ratechange"].forEach(function (o) { v.addEventListener(o, function () { bildir(o); }); });
       if (rol == "on") try { dinle(); } catch (x) { yolla({ t: "hata", m: String(x) }); }

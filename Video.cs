@@ -47,7 +47,7 @@ namespace Technoscope
                 Bas = a.An; Bitti = false; gitti = simdi; YeniAkis(Bas); On("git(" + S(Bas) + ")"); On("oynat()"); Beklet(a); return;
             }
             if (o.Ara || o.An < Bas - 0.5 || (simdi - gitti).TotalSeconds < 0.5) { Beklet(a); return; }
-            bool bitti = o.An >= o.Sure - 0.3; Bitti = bitti && o.Dur; Fark = o.An - a.An;
+            bool bitti = o.An >= o.Sure - 0.5; Bitti = bitti && o.Dur; Fark = o.An - a.An;
             if (!bitti) { if (o.Dur && Fark < Cok - 10) On("oynat()"); else if (!o.Dur && Fark > Cok) On("dur()"); }
             double yeter = hazirKadar - a.An; bool hepsi = Bitti && hazirKadar >= o.An;
             if (Bekliyor) { if (yeter >= Onde || hepsi) { Bekliyor = false; Asil("oynat()"); } else if (!a.Dur) Asil("dur()"); }
@@ -87,6 +87,12 @@ namespace Technoscope
             s = s.Trim(); if (Regex.IsMatch(s, @"^https?://", RegexOptions.IgnoreCase)) return s;
             return Regex.IsMatch(s, @"^[\w-]+(\.[\w-]+)+(/\S*)?$") ? "https://" + s : YouTube + "results?search_query=" + Uri.EscapeDataString(s);
         }
+        // Aynı videonun adresi başka eklerle de yazılabilir (başlangıç saniyesi, oynatma listesi)
+        internal static string Anahtar(string u)
+        {
+            var m = Regex.Match(u, @"^https?://(?:[\w-]+\.)*youtube\.com/watch\?(?:.*&)?v=([\w-]+)"); if (m.Success) return "yt:" + m.Groups[1].Value;
+            int i = u.IndexOf('#'); return i < 0 ? u : u.Substring(0, i);
+        }
         void DosyaSec()
         {
             using (var d = new OpenFileDialog { Filter = "Video, Audio|*.mp4;*.m4v;*.webm;*.mov;*.mkv;*.mp3;*.m4a;*.wav;*.ogg;*.flac|*.*|*.*" }) if (d.ShowDialog(this) == DialogResult.OK) Git(d.FileName);
@@ -96,6 +102,7 @@ namespace Technoscope
             int h = Hazir(); string s = A == null || A.Hazir < 1 ? "" : h == 0 ? Dil.T("Altyazı kapalı", "Subtitles are off", "Untertitel sind aus")
                 : h == 1 ? Dil.T("Altyazı açılıyor…", "Starting subtitles…", "Untertitel starten…")
                 : E.Canli ? Dil.T("Canlı yayın: burada altyazı olmaz", "Live stream: no subtitles here", "Livestream: hier keine Untertitel")
+                : E.Bekliyor && O != null && O.Reklam ? Dil.T("Altyazı kopyasında reklam oynuyor, bekleniyor…", "An ad is playing in the subtitle copy, waiting…", "In der Untertitel-Kopie läuft Werbung, bitte warten…")
                 : E.Bekliyor ? Dil.T("Altyazı hazırlanıyor… ", "Preparing subtitles… ", "Untertitel werden erstellt… ") + Math.Max(0, Math.Min(99, (int)((HazirKadar() - A.An) / Esgudum.Onde * 100))) + " %"
                 : Dil.T("✓ Altyazı hazır", "✓ Subtitles ready", "✓ Untertitel bereit");
             if (durum.Text != s) durum.Text = s;
@@ -188,9 +195,10 @@ namespace Technoscope
                 for (int i = 0; i < f.Length; i++) f[i] = BitConverter.ToInt16(b, i * 2) / 32768f;
                 if (Ses != null && !double.IsNaN(E.Bas) && n("an") >= E.Bas - 0.5) Ses(f, n("an")); return;
             }
+            if (t == "yok") { if (onde) O = null; else { A = null; E.Sifirla(); } return; }
             var y = new VideoYeri { An = n("an"), Sure = n("sure"), Hiz = n("hiz"), Hazir = (int)n("hazir"), Dur = (bool)k["dur"], Ara = (bool)k["ara"], Reklam = (bool)k["reklam"], Url = (string)k["url"], Zaman = DateTime.UtcNow };
-            if (onde) { O = y.Url == onUrl ? y : null; return; }
-            if (y.Url != onUrl) { onUrl = y.Url; O = null; E.Sifirla(); on.CoreWebView2.Navigate(onUrl); }
+            if (onde) { O = Anahtar(y.Url) == Anahtar(onUrl) ? y : null; return; }
+            if (Anahtar(y.Url) != Anahtar(onUrl)) { onUrl = y.Url; O = null; E.Sifirla(); on.CoreWebView2.Navigate(onUrl); }
             A = y;
         }
 
