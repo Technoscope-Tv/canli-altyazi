@@ -49,7 +49,7 @@ Yanında **denenmedi** yazan diller modellerin tanıdığı ama bu programla den
 - **Çeviri**, **Ara çeviri** ve **Orijinal metin** ayrı ayrı ayarlanır: göster / gizle, yazı tipi, boy, kalın, renk, kenar çizgisi, hizalama. Orijinal metin çevirinin üstünde ya da altında durabilir.
 - Arka plan, opaklık, en çok cümle ve sessizlikte silme süresi şeridin tamamı içindir.
 - **Hazır görünüm** düğmeleri renkleri ve arka planı tek basışta değiştirir.
-- Bu sekme açıkken şeritte örnek metin görünür; her değişiklik anında şeride yansır.
+- Bu sekme açıkken görünen mavi çerçeve şeridin sınırıdır. Altyazı çalışırken her değişiklik yazıda hemen görünür.
 
 ## Ayarları saklama {#kayit}
 

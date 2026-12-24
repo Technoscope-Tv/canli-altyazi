@@ -49,7 +49,7 @@ Sprachen mit dem Zusatz **ungetestet** kennen die Modelle, sie wurden mit diesem
 - **Übersetzung**, **Vorschau** und **Originaltext** werden getrennt eingestellt: anzeigen / ausblenden, Schriftart, Größe, fett, Farbe, Kontur, Ausrichtung. Das Original kann über oder unter der Übersetzung stehen.
 - Hintergrund, Deckkraft, Höchstzahl der Sätze und Löschen bei Stille gelten für die ganze Leiste.
 - Die **Vorlagen** ändern Farben und Hintergrund mit einem Klick.
-- Solange dieser Reiter offen ist, zeigt die Leiste Beispieltext; jede Änderung ist sofort sichtbar.
+- Der blaue Rahmen bei geöffnetem Reiter ist der Rand der Leiste. Änderungen sind bei laufenden Untertiteln sofort sichtbar.
 
 ## Einstellungen speichern {#kayit}
 

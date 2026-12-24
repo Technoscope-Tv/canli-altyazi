@@ -49,7 +49,7 @@ Languages marked **untested** are known to the models but have not been tried wi
 - **Translation**, **Preview** and **Original text** are set separately: show / hide, font, size, bold, colour, outline, alignment. The original can be above or below the translation.
 - Background, opacity, maximum sentences and clearing after silence apply to the whole bar.
 - The **Preset** buttons change colours and background with one click.
-- While this tab is open the bar shows sample text, and every change is visible at once.
+- The blue frame shown while this tab is open is the edge of the bar. Changes show at once while subtitles are running.
 
 ## Saving settings {#kayit}
 

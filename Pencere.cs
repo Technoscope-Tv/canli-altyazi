@@ -33,7 +33,7 @@ namespace Technoscope
             KayitSatiriniKur();
         }
 
-        // Önde olmak, bu programın herhangi bir penceresinin önde olmasıdır: şeridin kendisi ya da soru penceresi açılınca örnek kapanmaz
+        // Önde olmak, bu programın herhangi bir penceresinin önde olmasıdır: şeridin kendisi ya da soru penceresi açılınca çerçeve kapanmaz
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern int GetWindowThreadProcessId(IntPtr h, out int pid);
         static readonly int benim = System.Diagnostics.Process.GetCurrentProcess().Id;

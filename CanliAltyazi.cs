@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Konuşmayı internetsiz olarak altyazıya çevirir")]
-[assembly: AssemblyVersion("2.3.0.0")]
-[assembly: AssemblyFileVersion("2.3.0.0")]
+[assembly: AssemblyVersion("2.4.0.0")]
+[assembly: AssemblyFileVersion("2.4.0.0")]
 
 namespace Technoscope
 {
@@ -2365,7 +2365,7 @@ namespace Technoscope
         readonly Gorunum G; public string Bekleme = "";
         readonly System.Windows.Forms.Timer t = new System.Windows.Forms.Timer { Interval = 1000 };
         public Action Kapatildi, Degisti, Gizle, AyarAc;
-        bool ornek; public bool Ornek { get { return ornek; } set { ornek = value; Yenile(); } } // görünüm ayarı açıkken örnek metin ve çerçeve
+        bool cerceve; public bool Cerceve { get { return cerceve; } set { cerceve = value; Yenile(); } } // Görünüm sekmesi açıkken şeridin sınırı
 
         protected override bool ShowWithoutActivation { get { return true; } }
         protected override CreateParams CreateParams
@@ -2487,26 +2487,15 @@ namespace Technoscope
             return b;
         }
 
-        // Görünüm sekmesindeki örnek, gerçek bir altyazı sanılmasın diye örnek olduğunu söyler
-        static Satir[] OrnekMetin()
-        {
-            return new[]
-            {
-                new Satir { Kaynak = "This is a sample of the original text.", Turkce = Dil.T("Örnek: önceki cümle böyle görünür.", "Sample: the previous sentence looks like this.", "Beispiel: So sieht der vorige Satz aus.") },
-                new Satir { Kaynak = "This is a sample of the original text.", Turkce = Dil.T("Örnek: çeviri böyle görünür.", "Sample: the translation looks like this.", "Beispiel: So sieht die Übersetzung aus.") },
-            };
-        }
-
         void Ciz(Graphics g)
         {
             var hepsi = new List<Satir>(satirlar); Satir ara = gecici; if (ara != null) hepsi.Add(ara);
-            bool orn = ornek && hepsi.Count == 0;
-            if (orn) { hepsi.AddRange(OrnekMetin()); if (G.Ara.Goster) { ara = new Satir { Kaynak = "This is a sample of the original", Turkce = Dil.T("Örnek: ara çeviri böyle görünür", "Sample: the preview looks like this", "Beispiel: So sieht die Vorschau aus") }; hepsi.Add(ara); } }
             g.Clear(Color.Transparent);
-            if (hepsi.Count == 0 && G.BosGizle) return;
+            if (hepsi.Count == 0 && G.BosGizle && !cerceve) return;
             // Tamamen saydam piksel fareyi geçirir; kilitli değilken şerit tutulabilsin diye 1/255 bırakılır
             g.Clear(Color.FromArgb(Math.Max(G.Kilit ? 0 : 1, G.Opak * 255 / 100), G.Zemin));
-            if (ornek) using (var p = new Pen(Tema.Mavi, 2)) g.DrawRectangle(p, 1, 1, Width - 2, Height - 2);
+            if (cerceve) using (var p = new Pen(Tema.Mavi, 2)) g.DrawRectangle(p, 1, 1, Width - 2, Height - 2);
+            if (hepsi.Count == 0 && cerceve) return;
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
 
             const int pay = 16; int gen = Width - 2 * pay, y = Height - 10;
@@ -2632,7 +2621,7 @@ namespace Technoscope
             tt.SetToolTip(chkTakip, Dil.T("Şerit tarayıcıdaki ya da oynatıcıdaki videonun yanına oturur, onunla taşınır ve boyu videoya göre değişir.", "The bar sits next to the video in your browser or player, moves with it and scales to its size.", "Die Leiste sitzt am Video im Browser oder Player, bewegt sich mit und passt sich der Größe an."));
             cmbTakip = Liste(X + 2 * W, y + 1, 240, new object[] { Dil.T("Videonun hemen altında", "Just below the video", "Direkt unter dem Video"), Dil.T("Videonun içinde, altta", "Inside the video, at the bottom", "Im Video, unten") });
             y += 42;
-            Controls.Add(new Label { Text = Dil.T("Bu sekme açıkken şeritte örnek metin görünür; mavi çerçeve şeridin sınırıdır.", "While this tab is open the bar shows sample text; the blue frame is the edge of the bar.", "Solange dieser Reiter offen ist, zeigt die Leiste Beispieltext; der blaue Rahmen ist ihr Rand."), Location = new Point(X, y), Size = new Size(770, 22), ForeColor = Color.FromArgb(60, 70, 85) });
+            Controls.Add(new Label { Text = Dil.T("Bu sekme açıkken görünen mavi çerçeve şeridin sınırıdır. Altyazı çalışırken her değişiklik yazıda hemen görünür.", "The blue frame shown while this tab is open is the edge of the bar. Changes show at once while subtitles are running.", "Der blaue Rahmen bei geöffnetem Reiter ist der Rand der Leiste. Änderungen sind bei laufenden Untertiteln sofort sichtbar."), Location = new Point(X, y), Size = new Size(770, 22), ForeColor = Color.FromArgb(60, 70, 85) });
             Yukle();
         }
 
@@ -3067,7 +3056,7 @@ namespace Technoscope
         }
 
         // Şerit, altyazı çalışırken (istenirse) ve pencere öndeyken Görünüm sekmesi açıksa durur
-        bool Ornekte { get { return !Demo && acikSekme == 1 && (onde || gorunum.Soruyor); } }
+        bool CerceveGerek { get { return !Demo && acikSekme == 1 && (onde || gorunum.Soruyor); } }
         bool seritIsi;
         void SeritGuncelle()
         {
@@ -3077,10 +3066,10 @@ namespace Technoscope
         }
         void SeritDurumu()
         {
-            bool gerek = calisiyor && G.Goster || Ornekte;
+            bool gerek = calisiyor && G.Goster || CerceveGerek;
             if (gerek && serit == null) SeritAc();
             else if (!gerek && serit != null) SeritKapat();
-            if (serit != null && serit.Ornek != Ornekte) serit.Ornek = Ornekte;
+            if (serit != null && serit.Cerceve != CerceveGerek) serit.Cerceve = CerceveGerek;
             TakipGuncelle();
         }
 
