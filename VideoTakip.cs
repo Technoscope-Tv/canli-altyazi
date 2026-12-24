@@ -218,14 +218,14 @@ namespace Technoscope
         // Pencerenin (video biliniyorsa videonun) büyük bölümü tek bir pencerenin ardında mı
         bool Ortulu(IntPtr pencere, Rectangle alan)
         {
-            bool ortulu = false; int ben = Process.GetCurrentProcess().Id;
+            bool ortulu = false; ustte = ""; int ben = Process.GetCurrentProcess().Id;
             EnumWindows((h, p) =>
             {
                 if (h == pencere) return false;
                 int pid; if (!IsWindowVisible(h) || IsIconic(h)) return true; GetWindowThreadProcessId(h, out pid); if (pid == ben) return true;
                 if ((GetWindowLong(h, -20) & 0x20) != 0) return true; // tıklama geçiren kaplama (ekran kaydı, overlay)
                 int gizli; if (DwmGetWindowAttribute(h, 14, out gizli, 4) == 0 && gizli != 0) return true;
-                var k = Rectangle.Intersect(Alan(h), alan); if ((long)k.Width * k.Height * 10 < (long)alan.Width * alan.Height * 7) return true;
+                var k = Rectangle.Intersect(Alan(h), alan); if (k.Width > 0) ustte += " " + h + Alan(h); if ((long)k.Width * k.Height * 10 < (long)alan.Width * alan.Height * 7) return true;
                 ortulu = true; return false;
             }, IntPtr.Zero);
             return ortulu;
@@ -258,21 +258,25 @@ namespace Technoscope
                         var alan = w.Video ? Rectangle.Intersect(Kutu(w.Oge), a) : a; if (alan.Width < 100 || alan.Height < 60) alan = a;
                         if (!Ortulu(h, alan)) gor = true;
                     }
+                    gunluk = string.Join(" | ", acik.Select(h => h + " " + p[h].Baslik + " sekme " + p[h].Sekme + " ev " + p[h].Ev + " video " + p[h].Video).ToArray()) + " üstte" + ustte;
                     if (acik.Count > 0) ilk = false;
                     if (gor != verilen && !dur) { verilen = gor; if (Gorunur != null) Gorunur(gor); }
                 }
-                catch (Exception) { }
+                catch (Exception ex) { gunluk = ex.ToString(); }
                 Thread.Sleep(200);
             }
         }
         [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
 
+        string gunluk = ""; static string ustte = ""; // yalnız --sekme denemesinde bakılır
         // Deneme için: şeridin görünüp görünmeyeceği (--sekme)
         internal static string SekmeDene(int sn, string program)
         {
             var sb = new StringBuilder(); var t = new VideoTakip { Program = program }; var saat = Stopwatch.StartNew();
             t.Gorunur = g => { lock (sb) sb.AppendLine((g ? "görünür" : "gizli") + " @" + saat.ElapsedMilliseconds); };
-            t.GorunurlukBaslat(); Thread.Sleep(sn * 1000); t.Durdur(); lock (sb) return sb.ToString();
+            t.GorunurlukBaslat();
+            for (int i = 0; i < sn; i++) { Thread.Sleep(1000); lock (sb) sb.AppendLine("  " + saat.ElapsedMilliseconds + " " + t.gunluk); }
+            t.Durdur(); lock (sb) return sb.ToString();
         }
 
         // Şeridin yeri: videonun hemen altı; ekranda yer yoksa (tam ekran) ya da istenirse videonun içinde altta
