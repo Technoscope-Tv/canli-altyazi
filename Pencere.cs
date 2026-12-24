@@ -421,6 +421,7 @@ namespace Technoscope
             MetinIsi.Ayir("यह काम करता है। और फिर", out tam, out yarim); k(ok && tam.EndsWith("।") && yarim != "", "Başka yazılarda cümle sonu");
             var c = new Ceviri { Terimler = AnaForm.VarsayilanTerim };
             InternetSinama(k);
+            k(Hat.Cumleler("Good morning. PTP failed, so two cameras stopped. And then").SequenceEqual(new[] { "Good morning.", "PTP failed, so two cameras stopped.", "And then" }), "Birlikte tanınan cümleler ayrılır");
             k(VideoForm.EsgudumDene() && VideoForm.Adres("youtu.be/abc") == "https://youtu.be/abc" && VideoForm.Adres("tagesschau heute").EndsWith("=tagesschau%20heute") && AnaForm.Siradaki(new List<Satir> { new Satir { Bas = AnaForm.VideoSifir.AddSeconds(2) }, new Satir { Bas = AnaForm.VideoSifir.AddSeconds(9) } }, 8) == 0, "Video penceresi: iki kopyanın eşlenmesi, adres kutusu");
             k(Hat.Sakin("", "", "Ona dün") == "" && Hat.Sakin("", "Ona dün söyledim,", "Ona dün söyledim ki biz") == "Ona dün söyledim" && Hat.Sakin("Ona dün söyledim", "Ona dün söyledim ki", "Ona dün yeni aracı") == "Ona dün söyledim" && Hat.Sakin("Ona dün söyledim", "Ona dün yeni aracı ancak", "Ona dün yeni aracı ancak haftaya") == "Ona dün yeni aracı ancak", "Ara çeviri yalnız kesinleşen kelimeleri yazar");
             var tg = new Gorunum { Tek = true, Opak = 0 }; using (var f = new AltyaziForm(tg) { Bounds = new Rectangle(0, 0, 900, 170) })

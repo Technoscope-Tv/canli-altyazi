@@ -1556,8 +1556,9 @@ namespace Technoscope
 
         public Hat() { B.Bitti = p => { lock (kuyruk) kuyruk.Enqueue(p); var_.Set(); }; B.Durakladi = () => var_.Set(); }
         // Altyazısı tamamlanmış olan an: tanınmayı bekleyen, işlenmekte olan ya da cümlesi bitmemiş sesin başı; hepsi bittiyse şimdi (Bolucu.Saat)
-        int islenen; long yarimBas = long.MaxValue;
-        public DateTime HazirKadar { get { int n = B.AcikBoy; lock (kuyruk) n += islenen + kuyruk.Sum(p => p.Ses.Length); var z = B.Saat().AddSeconds(-n / 16000.0); long y = Interlocked.Read(ref yarimBas); return y < z.Ticks ? new DateTime(y) : z; } }
+        long islenen = long.MaxValue, yarimBas = long.MaxValue;
+        static long Basi(Parca p) { return p.Bitis.AddSeconds(-(p.Sonrasi || p.Soz == 0 ? p.Ses.Length : p.Soz) / 16000.0).Ticks; }
+        public DateTime HazirKadar { get { long z = B.Saat().AddSeconds(-B.AcikBoy / 16000.0).Ticks; lock (kuyruk) { z = Math.Min(z, islenen); if (kuyruk.Count > 0) z = Math.Min(z, Basi(kuyruk.Peek())); } return new DateTime(Math.Min(z, Interlocked.Read(ref yarimBas))); } }
         public double BekleyenSaniye { get { lock (kuyruk) return kuyruk.Sum(p => p.Ses.Length) / 16000.0; } }
         public void Baslat() { is_ = new Thread(Calis) { IsBackground = true, Name = "Hat" }; is_.Start(); }
         public void Durdur() { dur = true; var_.Set(); }
@@ -1575,7 +1576,7 @@ namespace Technoscope
                     {
                         // Bilgisayar yetişemiyorsa en eskiler atlanır; altyazı konuşmanın dakikalarca gerisinde kalmasın
                         while (kuyruk.Count > 1 && kuyruk.Sum(x => x.Ses.Length) / 16000 > EnCokBekleyenSn) kuyruk.Dequeue();
-                        if (kuyruk.Count > 0) { p = kuyruk.Dequeue(); islenen = p.Ses.Length; }
+                        if (kuyruk.Count > 0) { p = kuyruk.Dequeue(); islenen = Basi(p); }
                     }
                     if (p != null) { ParcaIsle(p); araUzunluk = 0; YarimiIsaretle(); }
                     else if (bitir) { YarimiBitir(); return; }
@@ -1592,7 +1593,7 @@ namespace Technoscope
             }
         }
 
-        void YarimiIsaretle() { Interlocked.Exchange(ref yarimBas, (bekleyen != "" || artan != null) && soylenen.Count > 0 ? soylenen[0].Ticks : long.MaxValue); lock (kuyruk) islenen = 0; }
+        void YarimiIsaretle() { Interlocked.Exchange(ref yarimBas, (bekleyen != "" || artan != null) && soylenen.Count > 0 ? soylenen[0].Ticks : long.MaxValue); lock (kuyruk) islenen = long.MaxValue; }
 
         // ---- Gecikme: kelimenin söylenmesinden ekrana yazılmasına kadar, yeni yazılan kelimelerin ortalaması ----
         readonly List<DateTime> soylenen = new List<DateTime>(); DateTime sonSoylenen;
@@ -1657,10 +1658,22 @@ namespace Technoscope
             MetinIsi.Ayir(hepsi, out tam, out yarim);
             if (yarim.Length > 260) { tam = hepsi; yarim = ""; }
             bekleyen = yarim; bekleyenDil = t.DilKodu; bekleyenZaman = DateTime.Now;
-            if (tam != "") KesinYaz(tam, t.DilKodu, zaman, KelimeSay(yarim));
+            if (tam != "")
+            {
+                var l = TekTek ? Cumleler(tam) : new List<string> { tam }; int kalan = KelimeSay(tam) + KelimeSay(yarim);
+                foreach (var c in l) { kalan -= KelimeSay(c); KesinYaz(c, t.DilKodu, zaman, kalan); }
+            }
             if (yarim == "") GeciciSil();
             else if (AraGoster) GeciciYaz(yarim, t.DilKodu);
             else if (B.SessizKare > 0) OndenCevir(yarim, t.DilKodu); // sessizlik sürerse çevirisi hazır olsun
+        }
+
+        public bool TekTek; // birlikte tanınan cümleler ayrı ayrı yazılır (video penceresi: her cümle kendi saniyesinde)
+        internal static List<string> Cumleler(string s)
+        {
+            var l = new List<string>(); string c = "", tam, yarim;
+            foreach (var w in s.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)) { c = c == "" ? w : c + " " + w; MetinIsi.Ayir(c, out tam, out yarim); if (tam != "" && yarim == "") { l.Add(c); c = ""; } }
+            if (c != "") l.Add(c); return l;
         }
 
         static float[] Birlestir(float[] a, float[] b)

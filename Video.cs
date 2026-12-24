@@ -253,7 +253,7 @@ namespace Technoscope
                 if (hat != null) hat.Durdur(); zamanli.Clear(); gosterilen = -1; videoSes = s; videoBosaldi = false; if (serit != null) serit.Temizle();
                 hat = HatKur(motorlar, h =>
                 {
-                    h.EnCokBekleyenSn = 9999; h.Ara = false; h.Gecici = null; h.Gecikme = null; h.B.Saat = () => VideoSifir.AddSeconds(videoSes);
+                    h.EnCokBekleyenSn = 9999; h.TekTek = true; h.Ara = false; h.Gecici = null; h.Gecikme = null; h.B.Saat = () => VideoSifir.AddSeconds(videoSes);
                     h.Kesin = x => Ui(() => { if (hat == h) zamanli.Add(x); });
                 });
             };
