@@ -2046,6 +2046,8 @@ namespace Technoscope
             if (args.Length > 0 && args[0] == "--ekran") return EkranGoruntusu(args);
             if (args.Length > 0 && args[0] == "--takip-dok") { SetProcessDPIAware(); string dk = ""; var ti = new Thread(() => dk = VideoTakip.Dok(args[2])); ti.SetApartmentState(ApartmentState.MTA); ti.Start(); ti.Join(); File.WriteAllText(args[1], dk); return 0; }
             if (args.Length > 0 && args[0] == "--takip") { SetProcessDPIAware(); File.WriteAllText(args[1], VideoTakip.Dene(int.Parse(args[2]), args.Length > 3 ? args[3] : "")); return 0; }
+            VideoKitap.Hazirla();
+            if (args.Length > 0 && args[0] == "--video-dene") { SetProcessDPIAware(); return VideoKitap.Dene(args[1], args[2]); }
             if (args.Length > 0 && args[0] == "--indir") return Indir(args);
             if (args.Length > 0 && args[0] == "--uctan") return UctanUca(args);
             try { if (Environment.OSVersion.Version.Major >= 6) SetProcessDPIAware(); } catch { }
