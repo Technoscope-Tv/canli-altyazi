@@ -238,7 +238,9 @@ namespace Technoscope
 
         public void Komut(string k) { Calistir(asil, k); }
 
-        static void Resimle(string yol) { var b = Screen.PrimaryScreen.Bounds; using (var m = new Bitmap(b.Width, b.Height)) { using (var g = Graphics.FromImage(m)) g.CopyFromScreen(b.Location, Point.Empty, b.Size); m.Save(yol); } }
+        static void Resimle(string yol) { var b = Screen.PrimaryScreen.Bounds; using (var m = new Bitmap(b.Width, b.Height)) { using (var g = Graphics.FromImage(m)) g.CopyFromScreen(b.Location, Point.Empty, b.Size, CopyPixelOperation.SourceCopy | CopyPixelOperation.CaptureBlt); m.Save(yol); } }
+        // Şerit gerçekten görünüyor mu: yazı renginde yeterince piksel var mı
+        internal static bool Gorunur(Rectangle r, Color renk) { using (var m = new Bitmap(r.Width, r.Height)) { using (var g = Graphics.FromImage(m)) g.CopyFromScreen(r.Location, Point.Empty, r.Size, CopyPixelOperation.SourceCopy | CopyPixelOperation.CaptureBlt); int n = 0; for (int y = 0; y < m.Height; y++) for (int x = 0; x < m.Width; x++) { var c = m.GetPixel(x, y); if (Math.Abs(c.R - renk.R) + Math.Abs(c.G - renk.G) + Math.Abs(c.B - renk.B) < 12) n++; } return n > 150; } }
         // --video-dene <çıktı> <video>: gerçek Windows'ta pencereyi açar, iki kopyanın farkını ve gelen sesi ölçer
         public static int Dene(string cikti, string adres)
         {
@@ -247,6 +249,8 @@ namespace Technoscope
             var f = new VideoForm(adres) { TopMost = true }; double bas = 0, hazirSn = 0;
             f.Hata = s => yaz("HATA " + s); f.YeniAkis = s => { yaz("yeni akış " + s); bas = s; ses.Clear(); };
             f.Ses = (v, an) => { ses.AddRange(v); parca++; fark = an - bas - ses.Count / 16000.0; enCok = Math.Max(enCok, Math.Abs(fark)); };
+            // Şeridin yeri: önce altta, başa sarınca içinde. Yazı, videonun altında bulunmayan bir renkte
+            var sg = new Gorunum { Tek = true }; sg.Ceviri.Renk = Color.Magenta; var se = new AltyaziForm(sg); bool yer = true; int bakilan = 0;
             var t = new System.Windows.Forms.Timer { Interval = 500 }; int adim = 0;
             t.Tick += (o, e) =>
             {
@@ -254,11 +258,11 @@ namespace Technoscope
                 yaz("izlenen " + (a == null ? "yok" : a.An.ToString("0.00") + (a.Dur ? " duruyor" : " oynuyor")) + "  önde " + (n == null ? "yok" : n.An.ToString("0.00") + (n.Dur ? " duruyor" : " oynuyor")) + "  ses " + (ses.Count / 16000.0).ToString("0.00") + "  kayma " + fark.ToString("0.00") + (f.E.Bekliyor ? "  bekletiyor" : ""));
                 if (!ilkOynadi && a != null && !a.Dur && a.An > 0.3 && !f.E.Bekliyor && f.E.Fark > 5) { ilkOynadi = true; hazirSn = sw.Elapsed.TotalSeconds; yaz("İZLENEN BAŞLADI, öndeki fark " + f.E.Fark.ToString("0.00")); }
                 if (!oynatildi && a != null) { oynatildi = true; f.Komut("oynat()"); }
+                if (adim == 39) { bool g1 = Gorunur(se.Bounds, Color.Magenta); yaz("altyazı ekranda " + (g1 ? "görünüyor" : "GÖRÜNMÜYOR")); yer &= g1; }
                 if (adim == 40) { Resimle(cikti + ".png"); yaz("başa sarma"); f.Komut("git(2)"); }
                 if (adim == 50) Resimle(cikti + ".ic.png"); if (adim == 60) f.Close();
             };
-            // Şeridin yeri: önce altta, başa sarınca içinde
-            var se = new AltyaziForm(new Gorunum { Tek = true }); se.Show(f); bool yer = true; int bakilan = 0;
+            f.Shown += (o, e) => se.Show(f);
             var t2 = new System.Windows.Forms.Timer { Interval = 50 }; t2.Tick += (o, e) => { if (se.Bos) se.KesinEkle(new Satir { Turkce = "Deneme altyazısı", Kaynak = "Test" }); f.SeritKoy(se, adim > 40); var a = f.VideoAlani; if (a.IsEmpty || adim % 10 != 5) return; bakilan++; yer &= !se.Sakli && Math.Abs(se.Left + se.Width / 2 - a.Left - a.Width / 2) < 3 && (adim > 40 ? se.Bottom <= a.Bottom : Math.Abs(se.Top - a.Bottom) < 3); if (adim == 35 && bakilan % 9 == 0) yaz("video " + a + " şerit " + se.Bounds); };
             f.Shown += (o, e) => t2.Start(); f.FormClosing += (o, e) => t2.Stop();
             t.Start(); Application.Run(f); yaz("şerit " + (yer && bakilan > 0 ? "videonun üzerinde" : "YANLIŞ YERDE")); if (!yer || bakilan == 0) ilkOynadi = false;
