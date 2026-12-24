@@ -1100,6 +1100,7 @@ namespace Technoscope
         readonly List<float> on = new List<float>();
         readonly List<float> artik = new List<float>();
         double taban = -60; bool konusma; int sessiz, sesli, no; // no: açık parçanın kimliği
+        public int AcikBoy { get { lock (kilit) return acik.Count; } }
         public float SonDb = -90; public long SessizKare;
         readonly object kilit = new object();
 
@@ -1554,6 +1555,9 @@ namespace Technoscope
         public double CumlePayi = 0.7; // cümle sonundan sonra en az bu kadar ses gelmiş olmalı: Whisper kesilen sesin sonuna nokta uydurabilir
 
         public Hat() { B.Bitti = p => { lock (kuyruk) kuyruk.Enqueue(p); var_.Set(); }; B.Durakladi = () => var_.Set(); }
+        // Altyazısı tamamlanmış olan an: tanınmayı bekleyen, işlenmekte olan ya da cümlesi bitmemiş sesin başı; hepsi bittiyse şimdi (Bolucu.Saat)
+        int islenen; long yarimBas = long.MaxValue;
+        public DateTime HazirKadar { get { int n = B.AcikBoy; lock (kuyruk) n += islenen + kuyruk.Sum(p => p.Ses.Length); var z = B.Saat().AddSeconds(-n / 16000.0); long y = Interlocked.Read(ref yarimBas); return y < z.Ticks ? new DateTime(y) : z; } }
         public double BekleyenSaniye { get { lock (kuyruk) return kuyruk.Sum(p => p.Ses.Length) / 16000.0; } }
         public void Baslat() { is_ = new Thread(Calis) { IsBackground = true, Name = "Hat" }; is_.Start(); }
         public void Durdur() { dur = true; var_.Set(); }
@@ -1571,11 +1575,11 @@ namespace Technoscope
                     {
                         // Bilgisayar yetişemiyorsa en eskiler atlanır; altyazı konuşmanın dakikalarca gerisinde kalmasın
                         while (kuyruk.Count > 1 && kuyruk.Sum(x => x.Ses.Length) / 16000 > EnCokBekleyenSn) kuyruk.Dequeue();
-                        if (kuyruk.Count > 0) p = kuyruk.Dequeue();
+                        if (kuyruk.Count > 0) { p = kuyruk.Dequeue(); islenen = p.Ses.Length; }
                     }
-                    if (p != null) { ParcaIsle(p); araUzunluk = 0; }
+                    if (p != null) { ParcaIsle(p); araUzunluk = 0; YarimiIsaretle(); }
                     else if (bitir) { YarimiBitir(); return; }
-                    else if (bekleyen != "" && B.SessizKare * 30 > 1100) YarimiBitir();
+                    else if (bekleyen != "" && B.SessizKare * 30 > 1100) { YarimiBitir(); YarimiIsaretle(); }
                     else if (!AraIsle()) var_.WaitOne(60);
                     ustUste = 0;
                 }
@@ -1587,6 +1591,8 @@ namespace Technoscope
                 }
             }
         }
+
+        void YarimiIsaretle() { Interlocked.Exchange(ref yarimBas, (bekleyen != "" || artan != null) && soylenen.Count > 0 ? soylenen[0].Ticks : long.MaxValue); lock (kuyruk) islenen = 0; }
 
         // ---- Gecikme: kelimenin söylenmesinden ekrana yazılmasına kadar, yeni yazılan kelimelerin ortalaması ----
         readonly List<DateTime> soylenen = new List<DateTime>(); DateTime sonSoylenen;

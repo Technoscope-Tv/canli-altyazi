@@ -3,7 +3,7 @@ param([string]$yalniz = "")
 $ErrorActionPreference = "Continue"; New-Item -ItemType Directory -Force cikti | Out-Null
 $kok = (Get-Location).Path; $hata = 0
 $firefoxProfil = "$env:TEMP\ffp"; New-Item -ItemType Directory -Force $firefoxProfil | Out-Null
-'user_pref("browser.aboutwelcome.enabled",false);user_pref("datareporting.policy.dataSubmissionEnabled",false);user_pref("browser.shell.checkDefaultBrowser",false);user_pref("termsofuse.bypassNotification",true);' | Out-File -Encoding ascii "$firefoxProfil\user.js"
+'user_pref("browser.aboutwelcome.enabled",false);user_pref("datareporting.policy.dataSubmissionEnabled",false);user_pref("browser.shell.checkDefaultBrowser",false);user_pref("browser.sessionstore.resume_from_crash",false);user_pref("browser.sessionstore.max_resumed_crashes",-1);user_pref("termsofuse.bypassNotification",true);' | Out-File -Encoding ascii "$firefoxProfil\user.js"
 $t = @(
   @{ ad="chrome"; exe="C:\Program Files\Google\Chrome\Application\chrome.exe"; a={ param($u) @("--user-data-dir=$env:TEMP\crp","--no-first-run","--no-default-browser-check","--window-position=60,40","--window-size=900,650",$u) } },
   @{ ad="msedge"; exe="C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"; a={ param($u) @("--user-data-dir=$env:TEMP\edp","--no-first-run","--no-default-browser-check","--window-position=60,40","--window-size=900,650",$u) } },

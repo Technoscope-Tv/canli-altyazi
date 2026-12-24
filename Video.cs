@@ -24,7 +24,7 @@ namespace Technoscope
     // İki videoyu eşler. Yalnız karar verir, pencere bilmez (kendi kendine testte ayrıca denenir).
     class Esgudum
     {
-        public const double Onde = 14, Az = 3, Cok = 45; // öndeki kopya: başlamak için, yeniden beklemek için, durup beklemesi için (saniye)
+        public const double Onde = 6, Az = 0.3, Cok = 45; // hazır altyazı: başlamak için, yeniden beklemek için · öndeki kopya: durup beklemesi için (saniye)
         public Action<string> Asil, On;   // videoya komut
         public Action<double> YeniAkis;   // öndeki kopya yeni bir yerden dinlemeye başlıyor
         public bool Bekliyor, Canli, Bitti; public double Fark; public double Bas = double.NaN; DateTime gitti;
@@ -32,9 +32,9 @@ namespace Technoscope
 
         public void Sifirla() { Bas = double.NaN; Bitti = false; Fark = 0; }
 
-        // isSn: tanınmayı bekleyen ses (yavaş bilgisayarda öndeki kopya yetmez, yazının hazır olması gerekir)
+        // hazirKadar: altyazısı tamamlanmış olan saniye (yavaş bilgisayarda öndeki kopya yetmez, yazının hazır olması gerekir)
         // hazir: 0 altyazı kapalı (video serbest) · 1 altyazı açılıyor (video bekler) · 2 çalışıyor
-        public void Adim(VideoYeri a, VideoYeri o, double isSn, DateTime simdi, int hazir = 2)
+        public void Adim(VideoYeri a, VideoYeri o, double hazirKadar, DateTime simdi, int hazir = 2)
         {
             Canli = a != null && a.Sure < 0 && a.Hazir > 0 && !a.Reklam;
             if (hazir == 0) { if (Bekliyor) { Bekliyor = false; Asil("oynat()"); } if (o != null && !o.Dur) On("dur()"); return; }
@@ -49,9 +49,9 @@ namespace Technoscope
             if (o.Ara || o.An < Bas - 0.5 || (simdi - gitti).TotalSeconds < 0.5) { Beklet(a); return; }
             bool bitti = o.An >= o.Sure - 0.3; Bitti = bitti && o.Dur; Fark = o.An - a.An;
             if (!bitti) { if (o.Dur && Fark < Cok - 10) On("oynat()"); else if (!o.Dur && Fark > Cok) On("dur()"); }
-            double yeter = Fark - isSn;
-            if (Bekliyor) { if (yeter >= Onde || bitti && isSn < 0.1) { Bekliyor = false; Asil("oynat()"); } else if (!a.Dur) Asil("dur()"); }
-            else if (yeter < Az && !bitti) Beklet(a);
+            double yeter = hazirKadar - a.An; bool hepsi = Bitti && hazirKadar >= o.An;
+            if (Bekliyor) { if (yeter >= Onde || hepsi) { Bekliyor = false; Asil("oynat()"); } else if (!a.Dur) Asil("dur()"); }
+            else if (yeter < Az && !hepsi) Beklet(a);
         }
         // Kullanıcının durdurduğu videoya dokunulmaz
         void Beklet(VideoYeri a) { if (!a.Dur) { Bekliyor = true; Asil("dur()"); } }
@@ -72,7 +72,7 @@ namespace Technoscope
     class VideoForm : Form
     {
         public Action<float[], double> Ses;   // öndeki kopyanın sesi (16 kHz) ve videodaki saniyesi (parçanın sonu)
-        public Action<double> YeniAkis; public Action<string> Hata; public Func<double> IsSn = () => 0; public Func<int> Hazir = () => 2;
+        public Action<double> YeniAkis; public Action<string> Hata; public Func<double> HazirKadar; public Func<int> Hazir = () => 2;
         public VideoYeri A, O; public readonly Esgudum E = new Esgudum();
         readonly WebView2 asil = new WebView2(), on = new WebView2(); string onUrl = "", ilk;
         readonly System.Windows.Forms.Timer saat = new System.Windows.Forms.Timer { Interval = 100 };
@@ -96,7 +96,7 @@ namespace Technoscope
             int h = Hazir(); string s = A == null || A.Hazir < 1 ? "" : h == 0 ? Dil.T("Altyazı kapalı", "Subtitles are off", "Untertitel sind aus")
                 : h == 1 ? Dil.T("Altyazı açılıyor…", "Starting subtitles…", "Untertitel starten…")
                 : E.Canli ? Dil.T("Canlı yayın: burada altyazı olmaz", "Live stream: no subtitles here", "Livestream: hier keine Untertitel")
-                : E.Bekliyor ? Dil.T("Altyazı hazırlanıyor… ", "Preparing subtitles… ", "Untertitel werden erstellt… ") + Math.Max(0, Math.Min(99, (int)((E.Fark - IsSn()) / Esgudum.Onde * 100))) + " %"
+                : E.Bekliyor ? Dil.T("Altyazı hazırlanıyor… ", "Preparing subtitles… ", "Untertitel werden erstellt… ") + Math.Max(0, Math.Min(99, (int)((HazirKadar() - A.An) / Esgudum.Onde * 100))) + " %"
                 : Dil.T("✓ Altyazı hazır", "✓ Subtitles ready", "✓ Untertitel bereit");
             if (durum.Text != s) durum.Text = s;
         }
@@ -113,7 +113,7 @@ namespace Technoscope
 
         public VideoForm(string adres)
         {
-            ilk = adres; Text = AnaForm.Baslik + " · Video"; ClientSize = new Size(1120, 690); MinimumSize = new Size(640, 420); StartPosition = FormStartPosition.CenterScreen; BackColor = Color.FromArgb(10, 16, 28);
+            ilk = adres; HazirKadar = () => O == null ? 0 : O.An; Text = AnaForm.Baslik + " · Video"; ClientSize = new Size(1120, 690); MinimumSize = new Size(640, 420); StartPosition = FormStartPosition.CenterScreen; BackColor = Color.FromArgb(10, 16, 28);
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
             ust.Dock = DockStyle.Top; ust.Height = 40; ust.BackColor = BackColor;
             int x = 8; Action<string, string, int, Action> d = (ad, ipucu, w, a) =>
@@ -131,7 +131,7 @@ namespace Technoscope
             govde.Controls.Add(asil); govde.Controls.Add(on); // öndeki kopya izlenenin arkasında kalır
             Controls.Add(govde); Controls.Add(ust);
             E.Asil = k => Calistir(asil, k); E.On = k => Calistir(on, k); E.YeniAkis = s => { if (YeniAkis != null) YeniAkis(s); };
-            saat.Tick += (o, e) => { E.Adim(A, O, IsSn(), DateTime.UtcNow, Hazir()); DurumYaz(); };
+            saat.Tick += (o, e) => { E.Adim(A, O, HazirKadar(), DateTime.UtcNow, Hazir()); DurumYaz(); };
             FormClosed += (o, e) => saat.Dispose();
         }
 
@@ -201,11 +201,11 @@ namespace Technoscope
             Func<double, bool, VideoYeri> y = (an, dur) => new VideoYeri { An = an, Dur = dur, Sure = 100, Hazir = 4 };
             Func<string> al = () => { var s = string.Join(" ", l.ToArray()); l.Clear(); return s; };
             e.Adim(y(5, false), null, 0, z, 1); bool ok = al() == "a:dur()" && e.Bekliyor;                                              // altyazı açılana kadar video bekler
-            e.Adim(y(5, true), y(0, true), 0, z); ok &= al() == "akis:5 o:git(5) o:oynat()";                                             // öndeki kopya aynı yere gider
-            z = z.AddSeconds(4); e.Adim(y(5, true), y(12, false), 0, z); ok &= al() == "" && e.Bekliyor;                                // daha yeterince önde değil
-            e.Adim(y(5, true), y(20, false), 5, z); ok &= al() == "" && e.Bekliyor; e.Adim(y(5, true), y(20, false), 0, z); ok &= al() == "a:oynat()"; // tanınmamış ses sayılmaz
-            e.Adim(y(6, false), y(60, false), 0, z); ok &= al() == "o:dur()"; e.Adim(y(3.5, false), y(60, true), 0, z); ok &= al().StartsWith("akis:3.5");  // çok öndeyse durur; geriye atlanınca yeniden başlar
-            z = z.AddSeconds(4); e.Adim(y(20, true), y(60, true), 0, z); al(); e.Adim(y(20, true), y(60, true), 0, z); ok &= al() == "";        // kullanıcının durdurduğu video kendiliğinden başlamaz
+            e.Adim(y(5, true), y(0, true), 5, z); ok &= al() == "akis:5 o:git(5) o:oynat()";                                             // öndeki kopya aynı yere gider
+            z = z.AddSeconds(4); e.Adim(y(5, true), y(12, false), 9, z); ok &= al() == "" && e.Bekliyor;                                // daha yeterince önde değil
+            e.Adim(y(5, true), y(20, false), 8, z); ok &= al() == "" && e.Bekliyor; e.Adim(y(5, true), y(20, false), 20, z); ok &= al() == "a:oynat()"; // tanınmamış ses sayılmaz
+            e.Adim(y(6, false), y(60, false), 60, z); ok &= al() == "o:dur()"; e.Adim(y(3.5, false), y(60, true), 60, z); ok &= al().StartsWith("akis:3.5");  // çok öndeyse durur; geriye atlanınca yeniden başlar
+            z = z.AddSeconds(4); e.Adim(y(20, true), y(60, true), 60, z); al(); e.Bekliyor = false; e.Adim(y(20, true), y(60, true), 60, z); ok &= al() == "";        // kullanıcının durdurduğu video kendiliğinden başlamaz
             return ok;
         }
 
@@ -246,14 +246,14 @@ namespace Technoscope
             if (video != null) { if (video.WindowState == FormWindowState.Minimized) video.WindowState = FormWindowState.Normal; video.Activate(); return; }
             if (!calisiyor && !basliyor) { Baslat(); if (!basliyor) return; } // model dosyaları eksik
             var v = video = new VideoForm(adres ?? VideoForm.YouTube);
-            v.Hazir = () => calisiyor && hat != null ? 2 : basliyor ? 1 : 0; v.IsSn = () => hat == null ? 0 : hat.BekleyenSaniye;
+            v.Hazir = () => calisiyor && hat != null ? 2 : basliyor ? 1 : 0; v.HazirKadar = () => hat == null ? -99 : (hat.HazirKadar - VideoSifir).TotalSeconds;
             v.Hata = m => { if (video == v) lblAltDurum.Text = m; };
             v.YeniAkis = s =>
             {
                 if (hat != null) hat.Durdur(); zamanli.Clear(); gosterilen = -1; videoSes = s; videoBosaldi = false; if (serit != null) serit.Temizle();
                 hat = HatKur(motorlar, h =>
                 {
-                    h.Ara = false; h.Gecici = null; h.Gecikme = null; h.B.Saat = () => VideoSifir.AddSeconds(videoSes);
+                    h.EnCokBekleyenSn = 9999; h.Ara = false; h.Gecici = null; h.Gecikme = null; h.B.Saat = () => VideoSifir.AddSeconds(videoSes);
                     h.Kesin = x => Ui(() => { if (hat == h) zamanli.Add(x); });
                 });
             };

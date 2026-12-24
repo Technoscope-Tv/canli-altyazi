@@ -22,7 +22,7 @@
     };
     ctx.createMediaElementSource(v).connect(p); p.connect(ctx.destination); tut = p; // p yalnız sessizlik verir
   }
-  function bildir(olay) { if (v) yolla({ t: "yer", olay: olay || "", an: v.currentTime, sure: isFinite(v.duration) ? v.duration : -1, dur: v.paused, hazir: v.readyState, ara: v.seeking, hiz: v.playbackRate, reklam: reklam(), url: location.href }); }
+  function bildir(olay) { if (v) yolla({ t: "yer", olay: olay || "", an: v.currentTime, sure: isFinite(v.duration) ? v.duration : -1, dur: v.paused || v.ended, hazir: v.readyState, ara: v.seeking, hiz: v.playbackRate, reklam: reklam(), url: location.href }); }
   function hizla() { if (rol == "on" && v && !reklam()) { v.preservesPitch = false; if (v.playbackRate != HIZ) v.playbackRate = HIZ; } }
   function bak() {
     var y = bul();
