@@ -238,19 +238,19 @@ namespace Technoscope
 
         void SeritiYerineKoy()
         {
-            takipte = false; serit.Olcek = 1;
+            takipte = false; serit.Video = Rectangle.Empty; serit.Olcek = 1;
             bool gecerli = seritYer.Width >= 300 && Screen.AllScreens.Any(x => { var k = Rectangle.Intersect(x.WorkingArea, seritYer); return k.Width > 100 && k.Height > 40; });
             serit.Bounds = gecerli ? seritYer : SeritYeri(this, false);
         }
 
         void TakipYerlestir()
         {
-            if (serit == null || takip == null) return;
+            if (serit == null || takip == null || serit.Surukleniyor) return;
             Rectangle? r; lock (takipKilit) r = takipYer;
             if (!r.HasValue) { if (takipte) SeritiYerineKoy(); return; }
             var ekran = Screen.FromRectangle(r.Value).Bounds; var v = Rectangle.Intersect(r.Value, ekran); if (v.Width < 150) return;
-            takipte = true; serit.Olcek = VideoTakip.Olcek(v.Width);
-            var y = VideoTakip.SeritYeri(v, serit.TakipBoyu(), G.TakipIc, ekran); if (serit.Bounds != y) serit.Bounds = y;
+            takipte = true; serit.Video = v; serit.Olcek = VideoTakip.Olcek(v.Width);
+            var y = VideoTakip.SeritYeri(v, serit.TakipBoyu(), G.TakipIc, ekran, G.Bosluk); if (serit.Bounds != y) serit.Bounds = y;
         }
 
         // ---- Komutlar: klavye kısayolu ve Stream Deck aynı işi yapar ----
@@ -533,8 +533,9 @@ namespace Technoscope
             k(Komutlar.Yaz(tus) == "Ctrl+Alt+5" && Komutlar.Oku("Ctrl+Alt+5") == tus && Komutlar.Oku("F13") == Keys.F13 && !Komutlar.Gecerli(Keys.A) && Komutlar.Gecerli(Keys.F9) && !Komutlar.Gecerli(Keys.Control | Keys.ControlKey), "Kısayol yazılıp okunur");
 
             var ek = new Rectangle(0, 0, 1920, 1080);
-            var alt = VideoTakip.SeritYeri(new Rectangle(100, 100, 800, 450), 100, false, ek); var tamEkran = VideoTakip.SeritYeri(ek, 150, false, ek); var ic = VideoTakip.SeritYeri(new Rectangle(100, 100, 800, 450), 100, true, ek);
-            k(alt == new Rectangle(100, 550, 800, 100) && tamEkran.Bottom < 1080 && tamEkran.Width == 1920 && ic.Bottom < 550 && ic.Y > 100, "Şerit videonun altına, tam ekranda içine oturur");
+            var alt = VideoTakip.SeritYeri(new Rectangle(100, 100, 800, 450), 100, false, ek, 12); var tamEkran = VideoTakip.SeritYeri(ek, 150, false, ek, 12); var ic = VideoTakip.SeritYeri(new Rectangle(100, 100, 800, 450), 100, true, ek, 12);
+            k(alt == new Rectangle(100, 550, 800, 100) && tamEkran.Bottom == 1080 - 129 && tamEkran.Width == 1920 && ic.Bottom == 550 - 54 && ic.Y > 100, "Şerit videonun altına, tam ekranda içine oturur");
+            k(VideoTakip.Bosluk(ek, tamEkran.Bottom) == 12 && VideoTakip.Bosluk(ek, 1200) == 0 && VideoTakip.Bosluk(ek, 100) == 70, "Sürüklenen şeridin yeri yüzde olarak saklanır");
 
             if (Environment.OSVersion.Platform != PlatformID.Win32NT) return;
             string boru = "technoscope-deneme-" + Guid.NewGuid().ToString("N"); string gelen = null; var bekle = new ManualResetEvent(false); var kp = new Kopru(boru) { Komut = (x, d) => { gelen = x + "=" + d; bekle.Set(); } };

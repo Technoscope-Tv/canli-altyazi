@@ -50,10 +50,10 @@ Languages marked **untested** are known to the models but have not been tried wi
 
 - **Translation**, **Preview** and **Original text** are set separately: font, size, bold, colour, outline, alignment. The original can be above or below the translation.
 - The bar is transparent, only the text is visible. If you want a background, raise **Opacity**; it covers only the area behind the text.
-- To move the bar, drag it by the text. To resize it, open this tab and pull the edge of the blue frame.
+- To move the bar, drag it by the text. To resize it, open this tab and pull the edge of the bar.
 - Background, opacity, maximum sentences and clearing after silence apply to the whole bar.
 - The **Preset** buttons change colours and background with one click.
-- The blue frame shown while this tab is open is the edge of the bar. Changes show at once while subtitles are running.
+- Changes show at once while subtitles are running.
 
 ## Saving settings {#kayit}
 
@@ -106,6 +106,7 @@ Translation normally runs on this computer. For better results, choose **DeepL**
 With **Follow the video** on (Appearance tab), the bar sits below the video in your browser and moves with the window; the text grows and shrinks with the width of the video. The text size you set applies to a video 1280 pixels wide.
 
 - Choose **Just below the video** or **Inside the video, at the bottom**. In full screen there is no room below, so the bar moves into the video.
+- Inside the video the bar sits a little above the bottom so the seek bar stays free. Drag the text to move it up or down; the position is remembered. It cannot be dragged while **Lock** is on.
 - YouTube and videos with the browser's own controls are found. On some sites the position of the video is not available; the bar then sits at the bottom of the window.
 - The frontmost browser or video program is followed. If the audio source is a single program such as **Only Firefox**, only its window is followed.
 - No screenshots are taken; the position comes from the Windows accessibility interface.

@@ -227,7 +227,7 @@ namespace Technoscope
         // Şeridi taşımak değişiklik sayılmaz; eski kayıtta olmayan yeni bir ayar da
         public static bool Ayni(string[] kayit, string[] simdi)
         {
-            Func<string[], Dictionary<string, string>> s = l => { var d = new Dictionary<string, string>(); foreach (var x in l) { var a = x.Split(new[] { '|' }, 3); if (a.Length == 3 && a[1] != "serit") d[a[1]] = a[2]; } return d; };
+            Func<string[], Dictionary<string, string>> s = l => { var d = new Dictionary<string, string>(); foreach (var x in l) { var a = x.Split(new[] { '|' }, 3); if (a.Length == 3 && a[1] != "serit" && a[1] != "bosluk") d[a[1]] = a[2]; } return d; };
             var k = s(kayit); var m = s(simdi); return k.All(x => !m.ContainsKey(x.Key) || m[x.Key] == x.Value);
         }
     }

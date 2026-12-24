@@ -280,13 +280,15 @@ namespace Technoscope
         }
 
         // Şeridin yeri: videonun hemen altı; ekranda yer yoksa (tam ekran) ya da istenirse videonun içinde altta
-        internal static Rectangle SeritYeri(Rectangle v, int boy, bool ic, Rectangle ekran)
+        internal static Rectangle SeritYeri(Rectangle v, int boy, bool ic, Rectangle ekran, int bosluk)
         {
             v = Rectangle.Intersect(v, ekran); boy = Math.Min(boy, Math.Max(60, ekran.Height / 2));
             int w = Math.Max(300, v.Width), x = Math.Max(ekran.X, Math.Min(ekran.Right - w, v.X + (v.Width - w) / 2));
-            int y = ic || v.Bottom + boy > ekran.Bottom ? v.Bottom - boy - v.Height / 40 : v.Bottom;
+            int y = ic || v.Bottom + boy > ekran.Bottom ? v.Bottom - boy - v.Height * bosluk / 100 : v.Bottom;
             return new Rectangle(x, Math.Max(ekran.Y, y), w, boy);
         }
+        // Alt kenarı alt'ta duran şeridin, videonun altından yüzde uzaklığı
+        internal static int Bosluk(Rectangle v, int alt) { return Math.Max(0, Math.Min(70, (int)Math.Round((v.Bottom - alt) * 100.0 / v.Height))); }
         // 1280 piksel genişlikte yazılar ayardaki boyunda
         internal static float Olcek(int genislik) { return Math.Max(0.45f, Math.Min(2f, genislik / 1280f)); }
 
