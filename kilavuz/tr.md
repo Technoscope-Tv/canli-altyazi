@@ -50,10 +50,10 @@ Yanında **denenmedi** yazan diller modellerin tanıdığı ama bu programla den
 
 - **Çeviri**, **Ara çeviri** ve **Orijinal metin** ayrı ayrı ayarlanır: yazı tipi, boy, kalın, renk, kenar çizgisi, hizalama. Orijinal metin çevirinin üstünde ya da altında durabilir.
 - Şerit saydamdır, ekranda yalnız yazı görünür. Arka plan isterseniz **Opaklık**ı artırın; yalnız yazının arkasını kaplar.
-- Şeridi taşımak için yazıdan tutup sürükleyin. Boyutunu değiştirmek için bu sekmeyi açın, mavi çerçevenin kenarından çekin.
+- Şeridi taşımak için yazıdan tutup sürükleyin. Boyutunu değiştirmek için bu sekmeyi açın, şeridin kenarından çekin.
 - Arka plan, opaklık, en çok cümle ve sessizlikte silme süresi şeridin tamamı içindir.
 - **Hazır görünüm** düğmeleri renkleri ve arka planı tek basışta değiştirir.
-- Bu sekme açıkken görünen mavi çerçeve şeridin sınırıdır. Altyazı çalışırken her değişiklik yazıda hemen görünür.
+- Altyazı çalışırken her değişiklik yazıda hemen görünür.
 
 ## Ayarları saklama {#kayit}
 
@@ -106,6 +106,7 @@ Güncelle'ye basmadan programı kapatır ya da başka bir kayda geçerseniz prog
 Görünüm sekmesindeki **Videoyu takip et** açıkken şerit, tarayıcıdaki videonun altına yerleşir, pencereyle birlikte taşınır; yazı da videonun genişliğine göre büyür ve küçülür. Ayarladığınız yazı boyu 1280 piksel genişliğindeki video içindir.
 
 - **Videonun hemen altında** ya da **Videonun içinde, altta** seçilebilir. Tam ekranda altta yer olmadığı için şerit videonun içine geçer.
+- Videonun içindeyken şerit, ileri sarma çubuğu açıkta kalsın diye alttan biraz yukarıda durur. Daha yukarı ya da aşağı almak için yazıdan tutup sürükleyin; yeri hatırlanır. **Kilitle** açıkken sürüklenemez.
 - YouTube ve tarayıcının kendi oynatma düğmelerini kullanan videolar bulunur. Bazı sitelerin videosunun yeri öğrenilemez; o zaman şerit pencerenin altına yerleşir.
 - En öndeki tarayıcı ya da video programı izlenir. Ses kaynağı **Yalnız Firefox** gibi tek bir programsa yalnız onun penceresi izlenir.
 - Ekran görüntüsü alınmaz; yer Windows'un erişilebilirlik arayüzünden öğrenilir.

@@ -108,9 +108,10 @@ namespace Technoscope
         int ortuTur; bool ortulu;
         public void SeritKoy(AltyaziForm serit, bool ic)
         {
-            var a = VideoAlani; if (a.IsEmpty) { serit.Sakli = true; return; }
+            if (serit.Surukleniyor) return;
+            var a = VideoAlani; serit.Video = a; if (a.IsEmpty) { serit.Sakli = true; return; }
             if (ortuTur++ % 6 == 0) ortulu = VideoTakip.Ortulu(Handle, a);
-            serit.Olcek = VideoTakip.Olcek(a.Width); var y = VideoTakip.SeritYeri(a, serit.TakipBoyu(), ic, Screen.FromRectangle(a).Bounds); if (serit.Bounds != y) serit.Bounds = y;
+            serit.Olcek = VideoTakip.Olcek(a.Width); var y = VideoTakip.SeritYeri(a, serit.TakipBoyu(), ic, Screen.FromRectangle(a).Bounds, serit.Bosluk); if (serit.Bounds != y) serit.Bounds = y;
             serit.Sakli = ortulu;
         }
 
@@ -308,7 +309,7 @@ namespace Technoscope
                 });
             };
             v.Ses = (f, an) => { if (hat == null || !calisiyor) return; f = sesSaati.Duzelt(f, an); if (f == null) return; videoSes = an; hat.B.Ekle(f); };
-            v.FormClosed += (o, e) => { video = null; videoSaati.Dispose(); if (kapaniyor) return; if (serit != null) serit.Esli = false; Durdur(); TakipGuncelle(); TarayiciDurumu(); };
+            v.FormClosed += (o, e) => { video = null; videoSaati.Dispose(); if (kapaniyor) return; if (serit != null) { serit.Esli = false; serit.Video = Rectangle.Empty; } Durdur(); TakipGuncelle(); TarayiciDurumu(); };
             videoSaati = new System.Windows.Forms.Timer { Interval = 50 }; videoSaati.Tick += (o, e) => VideoTik(); videoSaati.Start();
             TarayiciDurumu(); v.Show(); TakipGuncelle(); if (calisiyor) SesAc();
         }

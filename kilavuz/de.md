@@ -50,10 +50,10 @@ Sprachen mit dem Zusatz **ungetestet** kennen die Modelle, sie wurden mit diesem
 
 - **Übersetzung**, **Vorschau** und **Originaltext** werden getrennt eingestellt: Schriftart, Größe, fett, Farbe, Kontur, Ausrichtung. Das Original kann über oder unter der Übersetzung stehen.
 - Die Leiste ist durchsichtig, sichtbar ist nur der Text. Für einen Hintergrund die **Deckkraft** erhöhen; er liegt nur hinter dem Text.
-- Zum Verschieben die Leiste am Text ziehen. Zum Ändern der Größe diesen Reiter öffnen und am Rand des blauen Rahmens ziehen.
+- Zum Verschieben die Leiste am Text ziehen. Zum Ändern der Größe diesen Reiter öffnen und am Rand der Leiste ziehen.
 - Hintergrund, Deckkraft, Höchstzahl der Sätze und Löschen bei Stille gelten für die ganze Leiste.
 - Die **Vorlagen** ändern Farben und Hintergrund mit einem Klick.
-- Der blaue Rahmen bei geöffnetem Reiter ist der Rand der Leiste. Änderungen sind bei laufenden Untertiteln sofort sichtbar.
+- Änderungen sind bei laufenden Untertiteln sofort sichtbar.
 
 ## Einstellungen speichern {#kayit}
 
@@ -106,6 +106,7 @@ Normalerweise wird auf diesem Computer übersetzt. Für bessere Ergebnisse im Re
 Ist **Video folgen** im Reiter Aussehen an, sitzt die Leiste unter dem Video im Browser und wandert mit dem Fenster mit; die Schrift wächst und schrumpft mit der Breite des Videos. Die eingestellte Schriftgröße gilt für ein 1280 Pixel breites Video.
 
 - Wählbar sind **Direkt unter dem Video** und **Im Video, unten**. Im Vollbild ist darunter kein Platz, dann rückt die Leiste ins Video.
+- Im Video sitzt die Leiste etwas über dem unteren Rand, damit die Suchleiste frei bleibt. Zum Verschieben den Text nach oben oder unten ziehen; die Position wird gemerkt. Bei **Sperren** lässt sie sich nicht ziehen.
 - YouTube und Videos mit den eigenen Bedienelementen des Browsers werden gefunden. Bei manchen Seiten ist die Position nicht verfügbar; dann sitzt die Leiste am unteren Rand des Fensters.
 - Verfolgt wird der vorderste Browser oder Videoplayer. Ist die Audioquelle ein einzelnes Programm wie **Nur Firefox**, wird nur dessen Fenster verfolgt.
 - Es werden keine Bildschirmfotos gemacht; die Position kommt aus der Windows-Schnittstelle für Barrierefreiheit.

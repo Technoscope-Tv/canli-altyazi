@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Konuşmayı internetsiz olarak altyazıya çevirir")]
-[assembly: AssemblyVersion("3.8.0.0")]
-[assembly: AssemblyFileVersion("3.8.0.0")]
+[assembly: AssemblyVersion("3.9.0.0")]
+[assembly: AssemblyFileVersion("3.9.0.0")]
 
 namespace Technoscope
 {
@@ -2412,6 +2412,7 @@ namespace Technoscope
         public bool OAlt, BosGizle, Kilit, Goster = true;                          // OAlt: orijinal metin çevirinin altında
         bool saydamaGecti; // eski ayarda kenar çizgisi kapalı olsa da açılır: saydam zeminde yazı okunsun
         public int Opak = 0, Cumle = 6, Sure = 12, Kalma = 4;                          // Opak: yalnız arka plan (0 = görünmez) · Sure: 0 = silinmez
+        public int Bosluk = 12;                                                    // videonun içindeyken alttan boşluk (%): ileri sarma çubuğu açıkta kalsın
         public bool Takip, TakipIc, YalnizVideo = true;                                                // videoyu takip et · videonun içinde (yoksa hemen altında)
         public string Terim = AnaForm.VarsayilanTerim;
         public Color Zemin = Color.FromArgb(10, 12, 16);
@@ -2429,7 +2430,7 @@ namespace Technoscope
         {
             var l = new List<string>(); Action<string, object> y = (ad, v) => l.Add("N|" + ad + "|" + v);
             y("goster", B(Goster)); y("tek", B(Tek)); y("oalt", B(OAlt)); y("sayiyazi", B(SayiYaziyla)); y("bosgizle", B(BosGizle)); y("kilit", B(Kilit)); y("opaklik", Opak); y("cumle", Cumle); y("sure", Sure); y("kalma", Kalma);
-            y("renkzemin", R(Zemin)); y("takip", B(Takip)); y("takipic", B(TakipIc)); y("yalnizvideo", B(YalnizVideo)); y("terim", Terim);
+            y("renkzemin", R(Zemin)); y("takip", B(Takip)); y("takipic", B(TakipIc)); y("bosluk", Bosluk); y("yalnizvideo", B(YalnizVideo)); y("terim", Terim);
             for (int i = 0; i < 3; i++)
             {
                 var m = Uclu[i]; string o = On[i] + ".";
@@ -2470,6 +2471,7 @@ namespace Technoscope
                 case "takip": Takip = b; break;
                 case "yalnizvideo": YalnizVideo = b; break;
                 case "takipic": TakipIc = b; break;
+                case "bosluk": Bosluk = S(v, 0, 70); break;
                 case "cumle": Cumle = S(v, 1, 6); break;
                 case "kalma": Kalma = S(v, 0, 20); break;
                 case "sure": Sure = S(v, 0, 120); break;
@@ -2527,7 +2529,7 @@ namespace Technoscope
         readonly System.Windows.Forms.Timer t = new System.Windows.Forms.Timer { Interval = 1000 };
         public Action Kapatildi, Degisti, Gizle, AyarAc;
         bool cerceve; bool sakli; public bool Sakli { get { return sakli; } set { if (sakli == value) return; sakli = value; if (donuk && value) KelimeBirak(); else Yenile(); } } // video görünmüyor
-        public bool Cerceve { get { return cerceve; } set { cerceve = value; Yenile(); } } // Görünüm sekmesi açıkken şeridin sınırı
+        public bool Cerceve { get { return cerceve; } set { cerceve = value; Yenile(); } } // Görünüm sekmesi açıkken şerit kenarından boyutlanır (çizgi çizilmez)
 
         protected override bool ShowWithoutActivation { get { return true; } }
         protected override CreateParams CreateParams
@@ -2566,6 +2568,7 @@ namespace Technoscope
         void Bildir() { Yenile(); if (Degisti != null) Degisti(); }
         public void AyarDegisti() { if (!G.AraGerek) gecici = null; if (IsHandleCreated) UpdateStyles(); Yenile(); }
         // Biteli Kalma saniye olmamış cümleler
+        public int Bosluk { get { return G.Bosluk; } }
         public bool Esli; // video penceresi: her cümle kendi süresince durur, önceki beklemez
         List<Satir> Okunan() { var an = DateTime.UtcNow; return satirlar.Where(s => (an - s.Yazildi).TotalSeconds < (Esli ? 0 : G.Kalma) && s.Turkce != "").ToList(); }
         int okunan; // son bakışta duran cümle sayısı
@@ -2582,7 +2585,7 @@ namespace Technoscope
         protected override void WndProc(ref Message m)
         {
             base.WndProc(ref m);
-            if (m.Msg != 0x84 || G.Takip) return; // WM_NCHITTEST
+            if (m.Msg != 0x84 || G.Takip || !Video.IsEmpty) return; // WM_NCHITTEST
             long l = m.LParam.ToInt64();
             var p = PointToClient(new Point((short)(l & 0xFFFF), (short)((l >> 16) & 0xFFFF)));
             int k = 8; bool sol = p.X < k, sag = p.X >= Width - k, ust = p.Y < k, alt = p.Y >= Height - k;
@@ -2595,7 +2598,21 @@ namespace Technoscope
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
-            if (e.Button == MouseButtons.Left && !G.Takip) { ReleaseCapture(); SendMessage(Handle, 0xA1, (IntPtr)2, IntPtr.Zero); if (Degisti != null) Degisti(); }
+            if (e.Button != MouseButtons.Left || (G.Takip && Video.IsEmpty)) return;
+            var v = Video; int once = Top;
+            Surukleniyor = true; try { ReleaseCapture(); SendMessage(Handle, 0xA1, (IntPtr)2, IntPtr.Zero); } finally { Surukleniyor = false; }
+            if (!v.IsEmpty) { if (Math.Abs(Top - once) < 4) return; Tasindi(v, Bottom); }
+            if (Degisti != null) Degisti();
+        }
+
+        public Rectangle Video;    // takip edilen videonun ekrandaki yeri; boşsa şerit serbesttir
+        public bool Surukleniyor;  // fareyle taşınırken takip yerine geri koymasın
+        // Takipte şerit sürüklendi: yeni alttan boşluk. Videonun altındayken içine sürüklenirse içeride kalır.
+        void Tasindi(Rectangle v, int alt)
+        {
+            bool altaSigar = v.Bottom + Height <= Screen.FromRectangle(v).Bounds.Bottom;
+            if (!G.TakipIc && altaSigar) { if (alt >= v.Bottom) return; G.TakipIc = true; }
+            G.Bosluk = VideoTakip.Bosluk(v, alt);
         }
 
         // ---- Pencereye aktarma ----
@@ -2671,7 +2688,6 @@ namespace Technoscope
             // Tamamen saydam piksel fareyi geçirir; kilitli değilken yazıdan tutulabilsin diye 1/255 bırakılır
             var zemin = Color.FromArgb(Math.Max(G.Kilit ? 0 : 1, G.Opak * 255 / 100), G.Zemin);
             if (cerceve) g.Clear(Color.FromArgb(G.Kilit ? 0 : 1, G.Zemin)); // boyutu ayarlanabilsin
-            if (cerceve) using (var p = new Pen(Tema.Mavi, 2)) g.DrawRectangle(p, 1, 1, Width - 2, Height - 2);
             if (hepsi.Count == 0 && cerceve) return;
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
 
@@ -2825,7 +2841,7 @@ namespace Technoscope
             tt.SetToolTip(chkTakip, Dil.T("Şerit tarayıcıdaki ya da oynatıcıdaki videonun yanına oturur, onunla taşınır ve boyu videoya göre değişir.", "The bar sits next to the video in your browser or player, moves with it and scales to its size.", "Die Leiste sitzt am Video im Browser oder Player, bewegt sich mit und passt sich der Größe an."));
             cmbTakip = Liste(X + 2 * W, y + 1, 240, new object[] { Dil.T("Videonun hemen altında", "Just below the video", "Direkt unter dem Video"), Dil.T("Videonun içinde, altta", "Inside the video, at the bottom", "Im Video, unten") });
             y += 42;
-            Controls.Add(new Label { Text = Dil.T("Bu sekme açıkken görünen mavi çerçeve şeridin sınırıdır. Altyazı çalışırken her değişiklik yazıda hemen görünür.", "The blue frame shown while this tab is open is the edge of the bar. Changes show at once while subtitles are running.", "Der blaue Rahmen bei geöffnetem Reiter ist der Rand der Leiste. Änderungen sind bei laufenden Untertiteln sofort sichtbar."), Location = new Point(X, y), Size = new Size(770, 22), ForeColor = Color.FromArgb(60, 70, 85) });
+            Controls.Add(new Label { Text = Dil.T("Videoyu takip ederken yazıyı tutup yukarı ya da aşağı sürükleyebilirsiniz. Her değişiklik yazıda hemen görünür.", "While following a video, drag the text up or down to move it. Changes show at once.", "Beim Folgen eines Videos lässt sich der Text nach oben oder unten ziehen. Änderungen sind sofort sichtbar."), Location = new Point(X, y), Size = new Size(770, 22), ForeColor = Color.FromArgb(60, 70, 85) });
             Yukle();
         }
 
