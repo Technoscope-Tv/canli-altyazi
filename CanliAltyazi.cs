@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Konuşmayı internetsiz olarak altyazıya çevirir")]
-[assembly: AssemblyVersion("3.9.0.0")]
-[assembly: AssemblyFileVersion("3.9.0.0")]
+[assembly: AssemblyVersion("3.10.0.0")]
+[assembly: AssemblyFileVersion("3.10.0.0")]
 
 namespace Technoscope
 {
@@ -1390,6 +1390,7 @@ namespace Technoscope
     class Kelime { public string Yazi; public double Bitis; }
     class Taninan
     {
+        public string DuyulanDil = ""; public double DuyulanPay, SeciliPay; // yalnız dil bakışı istenince dolar
         public string Metin = "", DilKodu = ""; public readonly List<Kelime> Kelimeler = new List<Kelime>();
 
         // Son biten cümlenin metni ve saniyesi; yoksa null. enGec'ten sonra bitenler sayılmaz: Whisper kesilen sesin sonuna nokta uydurabilir
@@ -1455,24 +1456,32 @@ namespace Technoscope
         // Whisper'ın sessizlik ayıklayıcısı sessiz (ya da yalnız müzik olan) yerleri atar ve yalnız bölümlerin süresini asıl sese göre düzeltir,
         // bölüm içindeki kelimeler öne kayar. Her kelime ayrı bölüm istenince hepsinin süresi doğru gelir (video penceresi).
         public bool KelimeKelime;
-        public Taninan Coz(float[] ses, string dil, int ms = 180000)
+        public Taninan Coz(float[] ses, string dil, int ms = 180000, bool dilBak = false)
         {
             // Whisper bir saniyeden kısa sesi atlar
             if (ses.Length < 17600) { var u = new float[17600]; ses.CopyTo(u, 0); ses = u; }
             string sinir = "----ts" + Guid.NewGuid().ToString("N");
             var alan = new Dictionary<string, string> { { "response_format", "verbose_json" }, { "temperature", "0" }, { "language", dil } };
             if (Terimler != "") alan["prompt"] = Terimler;
+            if (dilBak) alan["no_language_probabilities"] = "false"; // sunucu -nlp ile açılır; dil olasılıkları yalnız istenince hesaplanır
             if (KelimeKelime) { alan["max_len"] = "1"; alan["split_on_word"] = "true"; }
             string j = Http.Gonder("http://127.0.0.1:" + M.Port + "/inference", "multipart/form-data; boundary=" + sinir, Form(sinir, Wav(ses), alan), ms);
-            return Oku(j, KelimeKelime);
+            return Oku(j, KelimeKelime, dil);
         }
 
-        internal static Taninan Oku(string j, bool kelimeKelime = false)
+        internal static Taninan Oku(string j, bool kelimeKelime = false, string secili = "")
         {
             var d = js.Deserialize<Dictionary<string, object>>(j); object o;
             if (d.TryGetValue("error", out o)) throw new Exception("Whisper: " + o);
             var t = new Taninan { DilKodu = Kod(d.TryGetValue("language", out o) ? o as string : "") };
             var sb = new StringBuilder(); bool zayif = false;
+            if (d.TryGetValue("language_probabilities", out o) && o is Dictionary<string, object>)
+                foreach (var x in (Dictionary<string, object>)o)
+                {
+                    double p = Convert.ToDouble(x.Value, System.Globalization.CultureInfo.InvariantCulture);
+                    if (p > t.DuyulanPay) { t.DuyulanPay = p; t.DuyulanDil = x.Key; }
+                    if (x.Key == secili) t.SeciliPay = p;
+                }
             if (d.TryGetValue("segments", out o) && o is System.Collections.IEnumerable)
                 foreach (var x in kelimeKelime ? Topla((System.Collections.IEnumerable)o) : (System.Collections.IEnumerable)o)
                 {
@@ -1578,8 +1587,31 @@ namespace Technoscope
         public string Kaynak, Turkce, DilKodu; string yaziyla, neyin;
         public string Yaziyla { get { if (DilKodu != "de") return Kaynak; if (neyin != Kaynak) { yaziyla = SayiYazi.Yaz(Kaynak); neyin = Kaynak; } return yaziyla; } } } // Almancada sayılar yazıyla
 
+    // Konuşulan dil elle seçilir; program değiştirmez. Başka bir dil duyulursa yalnız uyarır:
+    // art arda iki bakış aynı yabancı dili güvenle söylemeli, tek bir alıntı ya da terim uyarı çıkarmasın
+    class DilBekcisi
+    {
+        string aday = "", uyarilan = ""; DateTime sonBakis;
+        public bool Zamani(DateTime an, double aralik) { return (an - sonBakis).TotalSeconds >= (aday != "" && uyarilan == "" ? 2 : aralik); }
+        // Dönen: null = değişiklik yok · "" = uyarıyı kaldır · dil kodu = bu dil duyuluyor
+        public string Bak(DateTime an, string secili, string duyulan, double pay, double seciliPay)
+        {
+            sonBakis = an;
+            if (duyulan != "" && duyulan != secili && pay >= 0.8 && seciliPay < 0.1)
+            {
+                if (aday != duyulan) { aday = duyulan; return null; }
+                if (uyarilan == duyulan) return null;
+                return uyarilan = duyulan;
+            }
+            if (duyulan != secili) return null; // emin değil: olduğu gibi kalsın
+            aday = ""; if (uyarilan == "") return null;
+            uyarilan = ""; return "";
+        }
+    }
+
     class Hat
     {
+        DilBekcisi bekci = new DilBekcisi(); public Action<string> YanlisDil;
         public Tanima T; public Ceviri C;
         public volatile string KaynakDil = "auto"; // Whisper dil kodu (auto: yalnız --uctan testi; her seste dili de aradığı için yavaş)
         public volatile string HedefDil = "tr"; string gecmisHedef = "tr";
@@ -1661,7 +1693,15 @@ namespace Technoscope
 
         Taninan Coz(float[] ses)
         {
-            var sa = Stopwatch.StartNew(); string d = KaynakDil; var t = T.Coz(ses, d);
+            var sa = Stopwatch.StartNew(); string d = KaynakDil;
+            // Dil bakışı fazladan işlem ister: ekran kartında 6, işlemcide 30 saniyede bir
+            bool bak = d != "auto" && ses.Length >= 3 * 16000 && bekci.Zamani(DateTime.UtcNow, Ara ? 6 : 30);
+            var t = T.Coz(ses, d, dilBak: bak);
+            if (bak && KelimeSay(t.Metin) >= 4)
+            {
+                var y = bekci.Bak(DateTime.UtcNow, d, t.DuyulanDil, t.DuyulanPay, t.SeciliPay);
+                if (y != null && d == KaynakDil && YanlisDil != null) YanlisDil(y);
+            }
             if (d == "auto" && t.DilKodu != "en" && t.DilKodu != "de" && t.DilKodu != "tr" && t.Metin != "") t = T.Coz(ses, sonDil); // kısa seste yanlış dil
             if (d != "auto") t.DilKodu = d;
             TanimaSn = sa.Elapsed.TotalSeconds;
@@ -1834,7 +1874,7 @@ namespace Technoscope
         }
 
         // Dil değişince yarım kalan eski dildeki metin ve hazır çevirisi yeni dile karışmasın
-        public void DilDegisti() { sonGecici = sonKaynak = duran = ""; }
+        public void DilDegisti() { sonGecici = sonKaynak = duran = ""; bekci = new DilBekcisi(); if (YanlisDil != null) YanlisDil(""); }
 
         void GeciciSil() { sonGecici = sonKaynak = duran = ""; if (Gecici != null) Gecici(null); }
 
@@ -2206,6 +2246,14 @@ namespace Technoscope
                         for (int i = 0; i < 20; i++) { an += 0.1; h.B.Ekle(new float[1600]); if (ara) Thread.Sleep(100); }
                     }
                     h.BitirVeBekle();
+                    // Yanlış dil uyarısı gerçek motorla: en.wav / de.wav öteki dil seçiliyken de doğru dili söylemeli
+                    foreach (var f in a.Skip(ara || vid ? 5 : 4))
+                    {
+                        string asil = Path.GetFileNameWithoutExtension(f); if (asil != "en" && asil != "de") continue;
+                        var t = h.T.Coz(WavOku(f), asil == "en" ? "de" : "en", dilBak: true);
+                        w.WriteLine("Dil bakışı " + asil + ".wav: " + t.DuyulanDil + " " + t.DuyulanPay.ToString("0.00") + " (seçili " + t.SeciliPay.ToString("0.00") + ") · " + t.Metin);
+                        if (t.DuyulanDil != asil || t.DuyulanPay < 0.8 || t.SeciliPay >= 0.1) hata = "dil bakışı";
+                    }
                     w.WriteLine("Toplam " + s0.Elapsed.TotalSeconds.ToString("0.0") + " s, satır " + satir + (hata != null ? " HATA " + hata : ""));
                     return hata == null && satir > 0 ? 0 : 1;
                 }
@@ -2560,7 +2608,7 @@ namespace Technoscope
             m.Items.Add(Dil.T("Şeridi gizle (ana pencereden geri açılır)", "Hide the bar (show it again in the main window)", "Leiste ausblenden (im Hauptfenster wieder einblenden)"), null, (o, e) => { if (Gizle != null) Gizle(); });
             m.Items.Add(Dil.T("Altyazıyı durdur", "Stop subtitles", "Untertitel stoppen"), null, (o, e) => { if (Kapatildi != null) Kapatildi(); });
             ContextMenuStrip = m;
-            t.Tick += (o, e) => { if (G.Sure > 0 && satirlar.Count > 0 && gecici == null && (DateTime.UtcNow - sonHareket).TotalSeconds > G.Sure) { satirlar.Clear(); Yenile(); } if (G.Tek) { int n = Okunan().Count; if (n < okunan) Yenile(); okunan = n; } };
+            t.Tick += (o, e) => { if (uyari != "" && !Uyariyor) { uyari = ""; Yenile(); } if (G.Sure > 0 && satirlar.Count > 0 && gecici == null && (DateTime.UtcNow - sonHareket).TotalSeconds > G.Sure) { satirlar.Clear(); Yenile(); } if (G.Tek) { int n = Okunan().Count; if (n < okunan) Yenile(); okunan = n; } };
             t.Start(); KelimeBasla();
         }
         protected override void Dispose(bool d) { if (d) { t.Dispose(); kelimeSaati.Dispose(); } base.Dispose(d); }
@@ -2569,6 +2617,11 @@ namespace Technoscope
         public void AyarDegisti() { if (!G.AraGerek) gecici = null; if (IsHandleCreated) UpdateStyles(); Yenile(); }
         // Biteli Kalma saniye olmamış cümleler
         public int Bosluk { get { return G.Bosluk; } }
+        // Kısa uyarı: yazının altında birkaç saniye durur
+        string uyari = ""; DateTime uyariBit;
+        public void Uyar(string s) { if (uyari == s && s == "") return; uyari = s; uyariBit = DateTime.UtcNow.AddSeconds(8); Yenile(); }
+        bool Uyariyor { get { return uyari != "" && DateTime.UtcNow < uyariBit; } }
+        YaziStili UyariStili { get { return new YaziStili { Tip = G.Ceviri.Tip, Punto = Math.Max(10, G.Ceviri.Punto * 3 / 5), Renk = Color.Orange, Kontur = true }; } }
         public bool Esli; // video penceresi: her cümle kendi süresince durur, önceki beklemez
         List<Satir> Okunan() { var an = DateTime.UtcNow; return satirlar.Where(s => (an - s.Yazildi).TotalSeconds < (Esli ? 0 : G.Kalma) && s.Turkce != "").ToList(); }
         int okunan; // son bakışta duran cümle sayısı
@@ -2684,7 +2737,7 @@ namespace Technoscope
                 ara = null;
             }
             bloklar.Clear(); g.Clear(Color.Transparent); if (sakli && !cerceve) return;
-            if (hepsi.Count == 0 && G.BosGizle && !cerceve) return;
+            if (hepsi.Count == 0 && G.BosGizle && !cerceve && !Uyariyor) return;
             // Tamamen saydam piksel fareyi geçirir; kilitli değilken yazıdan tutulabilsin diye 1/255 bırakılır
             var zemin = Color.FromArgb(Math.Max(G.Kilit ? 0 : 1, G.Opak * 255 / 100), G.Zemin);
             if (cerceve) g.Clear(Color.FromArgb(G.Kilit ? 0 : 1, G.Zemin)); // boyutu ayarlanabilsin
@@ -2703,6 +2756,7 @@ namespace Technoscope
         {
             const int pay = 16; int gen = Width - 2 * pay, y = Height - 10;
             yazilan = null; // En yenisi altta; sığmayan eski satırlar üstten kaybolur
+            if (Uyariyor) y = Yaz(g, uyari, UyariStili, false, gen, y, pay, true) - 4;
             if (hepsi.Count == 0) return; // konuşma yokken şeritte hiçbir yazı durmaz
             for (int i = hepsi.Count - 1; i >= Math.Max(0, hepsi.Count - G.Cumle) && y > 8; i--)
             {
@@ -2758,7 +2812,7 @@ namespace Technoscope
         int Gerekli(Graphics g)
         {
             var l = G.Tek ? Okunan() : new List<Satir>(); if (l.Count == 0 && gecici == null && satirlar.Count > 0) l.Add(satirlar[satirlar.Count - 1]); if (gecici != null) l.Add(gecici);
-            int gen = Width - 32, b = 18; foreach (var s in l) { var m = s == gecici ? G.Ara : G.Ceviri; b += 4 + (m.Goster || G.Tek ? Boy(g, s.Turkce, m, gen) : 0) + (G.Orijinal.Goster && s.Kaynak != s.Turkce ? Boy(g, G.SayiYaziyla ? s.Yaziyla : s.Kaynak, G.Orijinal, gen) : 0); }
+            int gen = Width - 32, b = 18 + (Uyariyor ? 4 + Boy(g, uyari, UyariStili, gen) : 0); foreach (var s in l) { var m = s == gecici ? G.Ara : G.Ceviri; b += 4 + (m.Goster || G.Tek ? Boy(g, s.Turkce, m, gen) : 0) + (G.Orijinal.Goster && s.Kaynak != s.Turkce ? Boy(g, G.SayiYaziyla ? s.Yaziyla : s.Kaynak, G.Orijinal, gen) : 0); }
             return b;
         }
         // Takipte şeridin boyu: üç satır çeviri + (gösteriliyorsa) bir satır orijinal; uzun cümlede yazı kadar
@@ -3263,9 +3317,23 @@ namespace Technoscope
             h.Gecici = x => Ui(() => { if (hat == h && serit != null) serit.GeciciKoy(x); });
             double gort = -1;
             h.Gecikme = x => Ui(() => { gort = gort < 0 ? x : gort * 0.7 + x * 0.3; x = gort; if (hat == h) lblGecikme.Text = Dil.T("Ortalama gecikme: ", "Average delay: ", "Verzögerung im Mittel: ") + x.ToString("0.0", Dil.Kultur) + " s  ·  " + Dil.T("tanıma ", "recognition ", "Erkennung ") + h.TanimaSn.ToString("0.0", Dil.Kultur) + "  ·  " + Dil.T("çeviri ", "translation ", "Übersetzung ") + h.CeviriSn.ToString("0.0", Dil.Kultur); });
+            yanlisDil = "";
+            h.YanlisDil = x => Ui(() =>
+            {
+                if (hat != h) return;
+                yanlisDil = x == "" ? "" : DilUyarisi(x, cmbKaynak.Kod);
+                if (serit != null) serit.Uyar(yanlisDil);
+            });
             h.Hata = x => Ui(() => { if (hat == h) { Durdur(); Durum("✕ " + x, Tema.Kirmizi); } });
             if (degistir != null) degistir(h);
             h.Baslat(); return h;
+        }
+
+        string yanlisDil = "";
+        static string DilUyarisi(string duyulan, string secili)
+        {
+            var d = Diller.Bul(duyulan); var s = Diller.Bul(secili); string a = d != null ? d.Ad : duyulan, b = s != null ? s.Ad : secili;
+            return "⚠ " + Dil.T(a + " duyuluyor, konuşulan dil " + b + " seçili", "Hearing " + a + ", spoken language is set to " + b, a + " zu hören, gesprochene Sprache steht auf " + b);
         }
 
         void MotorlariKapat()
@@ -3289,6 +3357,7 @@ namespace Technoscope
             for (int i = 0; i < 2; i++) { var y = ses[i]; db[i] = Math.Max(y == null ? -90 : y.Db, db[i] - 3); seviye[i].Invalidate(); }
             double b = h.BekleyenSaniye; string sh = sesHata[0] ?? sesHata[1];
             if (sh != null) Durum("✕ " + Dil.T("Ses alınamıyor: ", "Cannot capture audio: ", "Kein Audiosignal: ") + sh, Tema.Kirmizi);
+            else if (yanlisDil != "") Durum(yanlisDil, Color.DarkOrange);
             else if (b > 12) Durum(Dil.T("Bilgisayar yetişemiyor, altyazı geriden geliyor", "The computer cannot keep up, subtitles are lagging", "Der Computer kommt nicht nach, Untertitel hinken hinterher"), Tema.Kirmizi);
             else Durum(Dil.T("✓ Dinleniyor", "✓ Listening", "✓ Hört mit") + (video != null ? Dil.T(" · ses tarayıcıdan", " · browser sound", " · Ton aus dem Browser") : "") + ServisDurumu(h), Tema.Yesil);
             if (motorNot != "") lblAltDurum.Text = motorNot;
