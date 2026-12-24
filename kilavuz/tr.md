@@ -49,6 +49,8 @@ Yanında **denenmedi** yazan diller modellerin tanıdığı ama bu programla den
 ## Görünüm sekmesi {#gorunum}
 
 - **Çeviri**, **Ara çeviri** ve **Orijinal metin** ayrı ayrı ayarlanır: yazı tipi, boy, kalın, renk, kenar çizgisi, hizalama. Orijinal metin çevirinin üstünde ya da altında durabilir.
+- Şerit saydamdır, ekranda yalnız yazı görünür. Arka plan isterseniz **Opaklık**ı artırın; yalnız yazının arkasını kaplar.
+- Şeridi taşımak için yazıdan tutup sürükleyin. Boyutunu değiştirmek için bu sekmeyi açın, mavi çerçevenin kenarından çekin.
 - Arka plan, opaklık, en çok cümle ve sessizlikte silme süresi şeridin tamamı içindir.
 - **Hazır görünüm** düğmeleri renkleri ve arka planı tek basışta değiştirir.
 - Bu sekme açıkken görünen mavi çerçeve şeridin sınırıdır. Altyazı çalışırken her değişiklik yazıda hemen görünür.
@@ -91,7 +93,7 @@ Güncelle'ye basmadan programı kapatır ya da başka bir kayda geçerseniz prog
 
 - Fareyle tutup taşıyın, kenarından boyutlandırın; yeri hatırlanır. **Alta yerleştir** ve **Üste yerleştir** ekranın kenarına koyar.
 - **Ekranda göster** kapalıysa şerit çıkmaz; çeviri yalnız ana penceredeki metin kutusuna yazılır.
-- Opaklık 0 ise yalnız yazı görünür. O zaman **Kenar çizgisi**ni açın, her zeminde okunur.
+- Opaklık 0 ise yalnız yazı görünür. O zaman **Kenar çizgisi** açık kalsın, her zeminde okunur.
 - **Kilitle** açıkken fare şeridi görmez, tıklamalar alttaki pencereye geçer. Taşımak için Görünüm sekmesinden kilidi kaldırın.
 - **Ara çeviri** cümle bitmeden gösterilir (ilk ayarda sarı), cümle bitince kesin çeviriye döner. Kapalıysa her cümle bittikten sonra bir kez yazılır. Ara çeviri NVIDIA ekran kartıyla çalışır.
 - Sağ tık: görünüm ayarları, yazı boyu, orijinal metin, gizleme, durdurma.

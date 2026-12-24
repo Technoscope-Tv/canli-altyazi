@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Konuşmayı internetsiz olarak altyazıya çevirir")]
-[assembly: AssemblyVersion("2.8.0.0")]
-[assembly: AssemblyFileVersion("2.8.0.0")]
+[assembly: AssemblyVersion("2.9.0.0")]
+[assembly: AssemblyFileVersion("2.9.0.0")]
 
 namespace Technoscope
 {
@@ -2220,6 +2220,7 @@ namespace Technoscope
                 k(g1.Satirlar().SequenceEqual(g2.Satirlar()) && !g1.Satirlar().SequenceEqual(new Gorunum().Satirlar()), "Görünüm kaydedilip geri okunur");
                 var g3 = new Gorunum(); foreach (var x in "orijinal|1;aragoster|0;punto|40;yazitipi|Arial;otipi|Tahoma;kontur|1;renkyazi|010203;sol|1".Split(';')) g3.Oku(x.Split('|')[0], x.Split('|')[1]);
                 k(g3.Orijinal.Punto == 24 && g3.Ara.Punto == 40 && g3.Orijinal.Goster && !g3.Ara.Goster && g3.Ara.Tip == "Arial" && g3.Orijinal.Tip == "Tahoma" && g3.Uclu.All(m => m.Kontur && m.Sol) && g3.Ceviri.Renk.B == 3, "v1.7 ayarları üç metne aktarılır");
+                g3.Oku("opak", "85"); bool sy = g3.Opak == 0; g3.Oku("opak", "60"); k(sy && g3.Opak == 60, "Eski varsayılan arka plan saydama döner, elle seçilen kalır");
                 g3.Buyut(20); k(g3.Ceviri.Punto == 60 && g3.Orijinal.Punto == 36, "Üç yazı birlikte büyür");
                 EkSinama(k);
                 foreach (bool alt in new[] { false, true })
@@ -2236,7 +2237,7 @@ namespace Technoscope
                         using (var b = s.Resim())
                         {
                             int beyaz = 0; for (int yy = 0; yy < b.Height; yy++) for (int xx = 0; xx < b.Width; xx++) { var c = b.GetPixel(xx, yy); if (c.A > 250 && c.R > 240 && c.G > 240) beyaz++; }
-                            k(b.GetPixel(3, 3).A == Math.Max(1, op * 255 / 100) && beyaz > 100, "Arka plan %" + op + ": yazı opak kalır");
+                            k(b.GetPixel(3, 3).A == 0 && b.GetPixel(300, 113).A == Math.Max(1, op * 255 / 100) && beyaz > 100, "Arka plan %" + op + ": yalnız yazının arkasında, yazı opak kalır");
                         }
                     }
 
@@ -2320,7 +2321,7 @@ namespace Technoscope
     // Bir metnin (çeviri, ara çeviri, orijinal) kendi görünümü
     class YaziStili
     {
-        public bool Goster = true, Kalin, Kontur, Sol; public string Tip = "Segoe UI Semibold"; public int Punto = 20; public Color Renk = Color.White;
+        public bool Goster = true, Kalin, Kontur = true, Sol; public string Tip = "Segoe UI Semibold"; public int Punto = 20; public Color Renk = Color.White;
     }
 
     class Gorunum
@@ -2335,7 +2336,8 @@ namespace Technoscope
         public int Mod { get { return Tek ? 0 : Ara.Goster ? 2 : 1; } set { Tek = value == 0; if (value > 0) Ara.Goster = value == 2; } }
         public static string[] Modlar { get { return new[] { Dil.T("Yalnız şu anki cümle", "Current sentence only", "Nur der aktuelle Satz"), Dil.T("Yalnız biten cümleler", "Finished sentences only", "Nur fertige Sätze"), Dil.T("Biten cümleler + ara çeviri", "Finished sentences + preview", "Fertige Sätze + Vorschau") }; } }
         public bool OAlt, BosGizle, Kilit, Goster = true;                          // OAlt: orijinal metin çevirinin altında
-        public int Opak = 85, Cumle = 6, Sure = 12, Kalma = 4;                          // Opak: yalnız arka plan (0 = görünmez) · Sure: 0 = silinmez
+        bool saydamaGecti; // eski ayarda kenar çizgisi kapalı olsa da açılır: saydam zeminde yazı okunsun
+        public int Opak = 0, Cumle = 6, Sure = 12, Kalma = 4;                          // Opak: yalnız arka plan (0 = görünmez) · Sure: 0 = silinmez
         public bool Takip, TakipIc;                                                // videoyu takip et · videonun içinde (yoksa hemen altında)
         public string Terim = AnaForm.VarsayilanTerim;
         public Color Zemin = Color.FromArgb(10, 12, 16);
@@ -2352,7 +2354,7 @@ namespace Technoscope
         public string[] Satirlar()
         {
             var l = new List<string>(); Action<string, object> y = (ad, v) => l.Add("N|" + ad + "|" + v);
-            y("goster", B(Goster)); y("tek", B(Tek)); y("oalt", B(OAlt)); y("bosgizle", B(BosGizle)); y("kilit", B(Kilit)); y("opak", Opak); y("cumle", Cumle); y("sure", Sure); y("kalma", Kalma);
+            y("goster", B(Goster)); y("tek", B(Tek)); y("oalt", B(OAlt)); y("bosgizle", B(BosGizle)); y("kilit", B(Kilit)); y("opaklik", Opak); y("cumle", Cumle); y("sure", Sure); y("kalma", Kalma);
             y("renkzemin", R(Zemin)); y("takip", B(Takip)); y("takipic", B(TakipIc)); y("terim", Terim);
             for (int i = 0; i < 3; i++)
             {
@@ -2374,7 +2376,7 @@ namespace Technoscope
                     case "tip": if (v != "") m.Tip = v; break;
                     case "punto": m.Punto = S(v, 8, 96); break;
                     case "kalin": m.Kalin = b; break;
-                    case "kontur": m.Kontur = b; break;
+                    case "kontur": m.Kontur = b || saydamaGecti; break;
                     case "sol": m.Sol = b; break;
                     case "renk": m.Renk = C(v); break;
                 }
@@ -2385,7 +2387,8 @@ namespace Technoscope
                 case "terim": Terim = v; break;
                 case "tek": Tek = b; break;
                 case "oalt": OAlt = b; break;
-                case "opak": Opak = S(v, 0, 100); break;
+                case "opaklik": Opak = S(v, 0, 100); saydamaGecti = false; break;
+                case "opak": Opak = S(v, 0, 100); if (Opak == 85) { Opak = 0; saydamaGecti = true; foreach (var m in Uclu) m.Kontur = true; } break; // v2.8 ve öncesi: varsayılan 85 idi, elle seçilen korunur
                 case "goster": Goster = b; break;
                 case "bosgizle": BosGizle = b; break;
                 case "kilit": Kilit = b; break;
@@ -2586,12 +2589,23 @@ namespace Technoscope
             }
             g.Clear(Color.Transparent);
             if (hepsi.Count == 0 && G.BosGizle && !cerceve) return;
-            // Tamamen saydam piksel fareyi geçirir; kilitli değilken şerit tutulabilsin diye 1/255 bırakılır
-            g.Clear(Color.FromArgb(Math.Max(G.Kilit ? 0 : 1, G.Opak * 255 / 100), G.Zemin));
+            // Tamamen saydam piksel fareyi geçirir; kilitli değilken yazıdan tutulabilsin diye 1/255 bırakılır
+            var zemin = Color.FromArgb(Math.Max(G.Kilit ? 0 : 1, G.Opak * 255 / 100), G.Zemin);
+            if (cerceve) g.Clear(Color.FromArgb(G.Kilit ? 0 : 1, G.Zemin)); // boyutu ayarlanabilsin
             if (cerceve) using (var p = new Pen(Tema.Mavi, 2)) g.DrawRectangle(p, 1, 1, Width - 2, Height - 2);
             if (hepsi.Count == 0 && cerceve) return;
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
 
+            // Önce yazının kapladığı yer ölçülür: arka plan şeridin tamamını değil, yalnız onu kaplar
+            kap = RectangleF.Empty; olcum = true; Yazilar(g, hepsi, ara); olcum = false;
+            var k = Rectangle.Intersect(Rectangle.Ceiling(RectangleF.Inflate(kap, 14, 6)), new Rectangle(0, 0, Width, Height));
+            if (k.Width > 0 && k.Height > 0) { g.CompositingMode = System.Drawing.Drawing2D.CompositingMode.SourceCopy; using (var f = new SolidBrush(zemin)) g.FillRectangle(f, k); g.CompositingMode = System.Drawing.Drawing2D.CompositingMode.SourceOver; }
+            Yazilar(g, hepsi, ara);
+        }
+
+        bool olcum; RectangleF kap;
+        void Yazilar(Graphics g, List<Satir> hepsi, Satir ara)
+        {
             const int pay = 16; int gen = Width - 2 * pay, y = Height - 10;
             // En yenisi altta; sığmayan eski satırlar üstten kaybolur
             if (hepsi.Count == 0) { Yaz(g, Bekleme, G.Orijinal, false, gen, Height / 2 + 12, pay, true); return; }
@@ -2613,11 +2627,12 @@ namespace Technoscope
         // Videoyu takip ederken yazılar videonun genişliğine göre büyür / küçülür
         float olcek = 1; public float Olcek { get { return olcek; } set { if (Math.Abs(olcek - value) < 0.02f) return; olcek = value; Yenile(); } }
 
-        int Boy(Graphics g, string s, YaziStili m, int gen)
+        int Boy(Graphics g, string s, YaziStili m, int gen) { return (int)Math.Ceiling(Olc(g, s, m, gen).Height); }
+        SizeF Olc(Graphics g, string s, YaziStili m, int gen)
         {
-            if (string.IsNullOrEmpty(s)) return 0;
+            if (string.IsNullOrEmpty(s)) return SizeF.Empty;
             using (var bic = new StringFormat { Alignment = m.Sol ? StringAlignment.Near : StringAlignment.Center })
-            using (var f = Gorunum.Font_(m.Tip, Math.Max(6, m.Punto * olcek), m.Kalin)) return (int)Math.Ceiling(g.MeasureString(s, f, new SizeF(gen, 10000), bic).Height);
+            using (var f = Gorunum.Font_(m.Tip, Math.Max(6, m.Punto * olcek), m.Kalin)) return g.MeasureString(s, f, new SizeF(gen, 10000), bic);
         }
 
         int Yaz(Graphics g, string s, YaziStili m, bool eski, int gen, int y, int pay, bool zorunlu)
@@ -2626,8 +2641,9 @@ namespace Technoscope
             using (var bic = new StringFormat { Alignment = m.Sol ? StringAlignment.Near : StringAlignment.Center })
             using (var f = Gorunum.Font_(m.Tip, Math.Max(6, m.Punto * olcek), m.Kalin))
             {
-                int boy = Boy(g, s, m, gen), ust = y - boy;
+                var o = Olc(g, s, m, gen); int boy = (int)Math.Ceiling(o.Height), ust = y - boy;
                 if (ust < 2 && !zorunlu) return 0; // yarım satır gösterme
+                if (olcum) { var yer = new RectangleF(m.Sol ? pay : pay + (gen - o.Width) / 2, ust, o.Width, boy); kap = kap.IsEmpty ? yer : RectangleF.Union(kap, yer); return ust; }
                 Color c = eski ? Color.FromArgb(165, m.Renk) : m.Renk; var r = new RectangleF(pay, ust, gen, boy + 2);
                 if (m.Kontur)
                 {

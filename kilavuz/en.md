@@ -49,6 +49,8 @@ Languages marked **untested** are known to the models but have not been tried wi
 ## Appearance tab {#gorunum}
 
 - **Translation**, **Preview** and **Original text** are set separately: font, size, bold, colour, outline, alignment. The original can be above or below the translation.
+- The bar is transparent, only the text is visible. If you want a background, raise **Opacity**; it covers only the area behind the text.
+- To move the bar, drag it by the text. To resize it, open this tab and pull the edge of the blue frame.
 - Background, opacity, maximum sentences and clearing after silence apply to the whole bar.
 - The **Preset** buttons change colours and background with one click.
 - The blue frame shown while this tab is open is the edge of the bar. Changes show at once while subtitles are running.
@@ -91,7 +93,7 @@ Translation normally runs on this computer. For better results, choose **DeepL**
 
 - Drag it with the mouse, resize it at the edges; the position is remembered. **Move to bottom** and **Move to top** place it at the edge of the screen.
 - If **Show on screen** is off, the bar does not appear; the translation is only written to the text box in the main window.
-- With opacity 0 only the text is visible. Turn on **Outline** then, so it stays readable on any background.
+- With opacity 0 only the text is visible. Keep **Outline** on then, so it stays readable on any background.
 - With **Lock** on, the mouse ignores the bar and clicks go to the window below. To move the bar, turn the lock off in the Appearance tab.
 - The **preview** is shown before the sentence ends (yellow by default) and is replaced by the final translation. When off, each sentence appears once, after it has ended. The preview needs an NVIDIA graphics card.
 - Right-click: appearance settings, text size, original text, hide, stop.

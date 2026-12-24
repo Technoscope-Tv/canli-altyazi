@@ -49,6 +49,8 @@ Sprachen mit dem Zusatz **ungetestet** kennen die Modelle, sie wurden mit diesem
 ## Reiter Aussehen {#gorunum}
 
 - **Übersetzung**, **Vorschau** und **Originaltext** werden getrennt eingestellt: Schriftart, Größe, fett, Farbe, Kontur, Ausrichtung. Das Original kann über oder unter der Übersetzung stehen.
+- Die Leiste ist durchsichtig, sichtbar ist nur der Text. Für einen Hintergrund die **Deckkraft** erhöhen; er liegt nur hinter dem Text.
+- Zum Verschieben die Leiste am Text ziehen. Zum Ändern der Größe diesen Reiter öffnen und am Rand des blauen Rahmens ziehen.
 - Hintergrund, Deckkraft, Höchstzahl der Sätze und Löschen bei Stille gelten für die ganze Leiste.
 - Die **Vorlagen** ändern Farben und Hintergrund mit einem Klick.
 - Der blaue Rahmen bei geöffnetem Reiter ist der Rand der Leiste. Änderungen sind bei laufenden Untertiteln sofort sichtbar.
@@ -91,7 +93,7 @@ Normalerweise wird auf diesem Computer übersetzt. Für bessere Ergebnisse im Re
 
 - Mit der Maus verschieben, am Rand in der Größe ändern; die Position wird gemerkt. **Nach unten** und **Nach oben** setzen sie an den Bildschirmrand.
 - Ist **Auf dem Bildschirm zeigen** aus, erscheint keine Leiste; die Übersetzung steht nur im Textfeld des Hauptfensters.
-- Bei Deckkraft 0 ist nur der Text sichtbar. Dann **Kontur** einschalten, damit er überall lesbar bleibt.
+- Bei Deckkraft 0 ist nur der Text sichtbar. Dann **Kontur** eingeschaltet lassen, damit er überall lesbar bleibt.
 - Ist **Sperren** an, ignoriert die Maus die Leiste und Klicks gehen an das Fenster darunter. Zum Verschieben die Sperre im Reiter Aussehen aufheben.
 - Die **Vorschau** erscheint vor dem Satzende (anfangs gelb) und wird durch die endgültige Übersetzung ersetzt. Ist sie aus, erscheint jeder Satz einmal, nach seinem Ende. Die Vorschau braucht eine NVIDIA-Grafikkarte.
 - Rechtsklick: Darstellung, Schriftgröße, Originaltext, Ausblenden, Stopp.
