@@ -1530,7 +1530,7 @@ namespace Technoscope
     }
 
     // ================= Ses → metin → Türkçe hattı =================
-    class Satir { public DateTime Zaman; public string Kaynak, Turkce, DilKodu; }
+    class Satir { public DateTime Zaman, Yazildi; public string Kaynak, Turkce, DilKodu; }
 
     class Hat
     {
@@ -2193,7 +2193,7 @@ namespace Technoscope
                 ProgramSesi.Kok(40, isl); k(true, "İşlem döngüsü takılmaz");
 
                 // Şeridin görünümü
-                var g1 = new Gorunum { Tek = true, Terim = "PTP, A=B", OAlt = true, BosGizle = true, Kilit = true, Goster = false, Opak = 0, Cumle = 2, Sure = 0, Takip = true, TakipIc = true, Zemin = Color.FromArgb(9, 8, 7) };
+                var g1 = new Gorunum { Tek = true, Kalma = 7, Terim = "PTP, A=B", OAlt = true, BosGizle = true, Kilit = true, Goster = false, Opak = 0, Cumle = 2, Sure = 0, Takip = true, TakipIc = true, Zemin = Color.FromArgb(9, 8, 7) };
                 for (int i = 0; i < 3; i++) { var m = g1.Uclu[i]; m.Goster = i != 1; m.Tip = "Arial" + i; m.Punto = 30 + i; m.Kalin = i != 1; m.Kontur = i != 0; m.Sol = i == 1; m.Renk = Color.FromArgb(i + 1, 2, 3); }
                 var g2 = new Gorunum(); foreach (var x in g1.Satirlar()) { var q = x.Split(new[] { '|' }, 3); g2.Oku(q[1], q[2]); }
                 k(g1.Satirlar().SequenceEqual(g2.Satirlar()) && !g1.Satirlar().SequenceEqual(new Gorunum().Satirlar()), "Görünüm kaydedilip geri okunur");
@@ -2314,7 +2314,7 @@ namespace Technoscope
         public int Mod { get { return Tek ? 0 : Ara.Goster ? 2 : 1; } set { Tek = value == 0; if (value > 0) Ara.Goster = value == 2; } }
         public static string[] Modlar { get { return new[] { Dil.T("Yalnız şu anki cümle", "Current sentence only", "Nur der aktuelle Satz"), Dil.T("Yalnız biten cümleler", "Finished sentences only", "Nur fertige Sätze"), Dil.T("Biten cümleler + ara çeviri", "Finished sentences + preview", "Fertige Sätze + Vorschau") }; } }
         public bool OAlt, BosGizle, Kilit, Goster = true;                          // OAlt: orijinal metin çevirinin altında
-        public int Opak = 85, Cumle = 6, Sure = 12;                                // Opak: yalnız arka plan (0 = görünmez) · Sure: 0 = silinmez
+        public int Opak = 85, Cumle = 6, Sure = 12, Kalma = 4;                          // Opak: yalnız arka plan (0 = görünmez) · Sure: 0 = silinmez
         public bool Takip, TakipIc;                                                // videoyu takip et · videonun içinde (yoksa hemen altında)
         public string Terim = AnaForm.VarsayilanTerim;
         public Color Zemin = Color.FromArgb(10, 12, 16);
@@ -2331,7 +2331,7 @@ namespace Technoscope
         public string[] Satirlar()
         {
             var l = new List<string>(); Action<string, object> y = (ad, v) => l.Add("N|" + ad + "|" + v);
-            y("goster", B(Goster)); y("tek", B(Tek)); y("oalt", B(OAlt)); y("bosgizle", B(BosGizle)); y("kilit", B(Kilit)); y("opak", Opak); y("cumle", Cumle); y("sure", Sure);
+            y("goster", B(Goster)); y("tek", B(Tek)); y("oalt", B(OAlt)); y("bosgizle", B(BosGizle)); y("kilit", B(Kilit)); y("opak", Opak); y("cumle", Cumle); y("sure", Sure); y("kalma", Kalma);
             y("renkzemin", R(Zemin)); y("takip", B(Takip)); y("takipic", B(TakipIc)); y("terim", Terim);
             for (int i = 0; i < 3; i++)
             {
@@ -2371,6 +2371,7 @@ namespace Technoscope
                 case "takip": Takip = b; break;
                 case "takipic": TakipIc = b; break;
                 case "cumle": Cumle = S(v, 1, 6); break;
+                case "kalma": Kalma = S(v, 0, 20); break;
                 case "sure": Sure = S(v, 0, 120); break;
                 case "renkzemin": Zemin = C(v); break;
                 // v1.7 ve öncesi: çeviri ile ara çeviri aynı yazıyı, üçü aynı kenar çizgisini ve hizayı kullanırdı
@@ -2456,15 +2457,17 @@ namespace Technoscope
             m.Items.Add(Dil.T("Şeridi gizle (ana pencereden geri açılır)", "Hide the bar (show it again in the main window)", "Leiste ausblenden (im Hauptfenster wieder einblenden)"), null, (o, e) => { if (Gizle != null) Gizle(); });
             m.Items.Add(Dil.T("Altyazıyı durdur", "Stop subtitles", "Untertitel stoppen"), null, (o, e) => { if (Kapatildi != null) Kapatildi(); });
             ContextMenuStrip = m;
-            t.Tick += (o, e) => { if (G.Sure > 0 && satirlar.Count > 0 && gecici == null && (DateTime.UtcNow - sonHareket).TotalSeconds > G.Sure) { satirlar.Clear(); Yenile(); } };
+            t.Tick += (o, e) => { if (G.Sure > 0 && satirlar.Count > 0 && gecici == null && (DateTime.UtcNow - sonHareket).TotalSeconds > G.Sure) { satirlar.Clear(); Yenile(); } if (G.Tek) { int n = Okunan().Count; if (n < okunan) Yenile(); okunan = n; } };
             t.Start();
         }
         protected override void Dispose(bool d) { if (d) t.Dispose(); base.Dispose(d); }
 
         void Bildir() { Yenile(); if (Degisti != null) Degisti(); }
         public void AyarDegisti() { if (!G.AraGerek) gecici = null; if (IsHandleCreated) UpdateStyles(); Yenile(); }
-        internal DateTime sonKesin;
-        public void KesinEkle(Satir s) { sonKesin = DateTime.UtcNow; satirlar.Add(s); if (satirlar.Count > 6) satirlar.RemoveAt(0); gecici = null; sonHareket = DateTime.UtcNow; Yenile(); }
+        // Biteli Kalma saniye olmamış cümleler
+        List<Satir> Okunan() { var an = DateTime.UtcNow; return satirlar.Where(s => (an - s.Yazildi).TotalSeconds < G.Kalma && s.Turkce != "").ToList(); }
+        int okunan; // son bakışta duran cümle sayısı
+        public void KesinEkle(Satir s) { s.Yazildi = DateTime.UtcNow; satirlar.Add(s); if (satirlar.Count > 6) satirlar.RemoveAt(0); gecici = null; sonHareket = DateTime.UtcNow; Yenile(); }
         public void Temizle() { satirlar.Clear(); gecici = null; Yenile(); }
         public bool Bos { get { return satirlar.Count == 0 && gecici == null; } }
         public void GeciciKoy(Satir s) { if (gecici == null && s == null) return; gecici = s; sonHareket = DateTime.UtcNow; Yenile(); }
@@ -2555,10 +2558,10 @@ namespace Technoscope
             var hepsi = new List<Satir>(satirlar); Satir ara = gecici; if (ara != null) hepsi.Add(ara);
             if (G.Tek)
             {
-                // Yeni cümlenin çevirisi hazır olana ve biten cümle en az 0,8 s görünene kadar biten cümle kalır
-                bool bekle = ara != null && satirlar.Count > 0 && (string.IsNullOrEmpty(ara.Turkce) || (DateTime.UtcNow - sonKesin).TotalSeconds < 0.8);
-                var tek = ara != null && !bekle ? ara : satirlar.LastOrDefault(); hepsi.Clear(); ara = null;
-                if (tek != null && !string.IsNullOrEmpty(tek.Turkce)) hepsi.Add(tek);
+                // Yeni cümle beklemeden yazılır; önceki okunabilsin diye üstünde Kalma saniye daha durur
+                hepsi = Okunan(); if (ara != null && !string.IsNullOrEmpty(ara.Turkce)) hepsi.Add(ara);
+                else if (hepsi.Count == 0 && satirlar.Count > 0) hepsi.Add(satirlar[satirlar.Count - 1]);
+                ara = null;
             }
             g.Clear(Color.Transparent);
             if (hepsi.Count == 0 && G.BosGizle && !cerceve) return;
@@ -2617,13 +2620,13 @@ namespace Technoscope
             }
         }
 
-        // Takipte şeridin boyu: iki satır çeviri + (gösteriliyorsa) bir satır orijinal
+        // Takipte şeridin boyu: üç satır çeviri + (gösteriliyorsa) bir satır orijinal
         public int TakipBoyu()
         {
             using (var e = Graphics.FromHwnd(IntPtr.Zero))
             {
                 float n = olcek * e.DpiY / 72f * 1.4f;
-                return (int)(n * 2 * Math.Max(G.Ceviri.Goster ? G.Ceviri.Punto : 0, G.Ara.Goster ? G.Ara.Punto : 0) + (G.Orijinal.Goster ? n * G.Orijinal.Punto * (G.Ceviri.Goster ? 1 : 2) : 0)) + 22;
+                return (int)(n * 3 * Math.Max(G.Ceviri.Goster ? G.Ceviri.Punto : 0, G.Ara.Goster ? G.Ara.Punto : 0) + (G.Orijinal.Goster ? n * G.Orijinal.Punto * (G.Ceviri.Goster ? 1 : 2) : 0)) + 22;
             }
         }
     }
@@ -2634,7 +2637,7 @@ namespace Technoscope
     {
         class Sutun { public CheckBox Kalin, Kontur; public ComboBox Tip, Hiza; public NumericUpDown Punto; public Button Renk; }
         readonly Gorunum G; readonly Action degisti; bool yukleniyor; readonly Sutun[] S = new Sutun[3];
-        readonly ComboBox cmbYer, cmbTakip; readonly NumericUpDown nudCumle, nudSure; readonly TrackBar kayOpak; readonly Label lblOpak; readonly CheckBox chkBos, chkKilit, chkTakip; readonly Button btnZemin; readonly Button[] yer = new Button[2];
+        readonly ComboBox cmbYer, cmbTakip; readonly NumericUpDown nudCumle, nudSure, nudKalma; readonly TrackBar kayOpak; readonly Label lblOpak; readonly CheckBox chkBos, chkKilit, chkTakip; readonly Button btnZemin; readonly Button[] yer = new Button[2];
         public bool Soruyor; // renk penceresi açık
 
         public GorunumPaneli(Gorunum g, Action degisti, Action<bool> yerlestir)
@@ -2679,6 +2682,8 @@ namespace Technoscope
             y += 38;
             Yaz(Dil.T("En çok cümle", "Maximum sentences", "Höchstens Sätze"), y + 3); nudCumle = Sayi(X, y, 1, 6);
             Controls.Add(new Label { Text = Dil.T("Sessizlikte sil (sn, 0 = silinmez)", "Clear after silence (s, 0 = never)", "Bei Stille löschen (s, 0 = nie)"), Location = new Point(X + 100, y + 3), AutoSize = true }); nudSure = Sayi(X + 330, y, 0, 120);
+            var lk = new Label { Text = Dil.T("Önceki cümle kalsın (sn)", "Keep previous sentence (s)", "Vorigen Satz halten (s)"), Location = new Point(X + 2 * W, y + 3), AutoSize = true }; Controls.Add(lk); nudKalma = Sayi(X + 2 * W + 180, y, 0, 20);
+            tt.SetToolTip(lk, Dil.T("\"Yalnız şu anki cümle\" seçiliyken: yeni cümle başlayınca önceki, okunabilsin diye üstünde bu kadar saniye daha durur.", "With \"Current sentence only\": when a new sentence starts, the previous one stays above it for this many seconds.", "Bei „Nur der aktuelle Satz“: Beginnt ein neuer Satz, bleibt der vorige so viele Sekunden darüber stehen."));
             y += 38;
             Yaz(Dil.T("Şerit", "Bar", "Leiste"), y + 2);
             chkBos = Kutu(Dil.T("Konuşma yokken gizle", "Hide when nobody speaks", "Ausblenden, wenn niemand spricht"), X, y);
@@ -2726,7 +2731,7 @@ namespace Technoscope
                 foreach (var x in new Control[] { c.Tip, c.Punto, c.Kalin, c.Renk, c.Kontur, c.Hiza }) x.Enabled = i == 0 || (i == 1 ? G.Mod == 2 : G.Orijinal.Goster);
             }
             cmbYer.Enabled = G.Orijinal.Goster; nudCumle.Enabled = !G.Tek;
-            cmbYer.SelectedIndex = G.OAlt ? 1 : 0; nudCumle.Value = G.Cumle; nudSure.Value = G.Sure; btnZemin.BackColor = G.Zemin; kayOpak.Value = G.Opak; lblOpak.Text = Dil.T("%" + G.Opak, G.Opak + "%", G.Opak + " %");
+            cmbYer.SelectedIndex = G.OAlt ? 1 : 0; nudCumle.Value = G.Cumle; nudSure.Value = G.Sure; nudKalma.Value = G.Kalma; nudKalma.Enabled = G.Tek; btnZemin.BackColor = G.Zemin; kayOpak.Value = G.Opak; lblOpak.Text = Dil.T("%" + G.Opak, G.Opak + "%", G.Opak + " %");
             chkBos.Checked = G.BosGizle; chkKilit.Checked = G.Kilit; chkTakip.Checked = G.Takip; cmbTakip.SelectedIndex = G.TakipIc ? 1 : 0; cmbTakip.Enabled = G.Takip; yer[0].Enabled = yer[1].Enabled = !G.Takip;
             yukleniyor = false;
         }
@@ -2740,7 +2745,7 @@ namespace Technoscope
                 var m = G.Uclu[i]; var c = S[i];
                 m.Tip = (string)c.Tip.SelectedItem ?? m.Tip; m.Punto = (int)c.Punto.Value; m.Kalin = c.Kalin.Checked; m.Renk = c.Renk.BackColor; m.Kontur = c.Kontur.Checked; m.Sol = c.Hiza.SelectedIndex == 1;
             }
-            G.OAlt = cmbYer.SelectedIndex == 1; G.Cumle = (int)nudCumle.Value; G.Sure = (int)nudSure.Value; G.Zemin = btnZemin.BackColor; G.Opak = kayOpak.Value;
+            G.OAlt = cmbYer.SelectedIndex == 1; G.Cumle = (int)nudCumle.Value; G.Sure = (int)nudSure.Value; G.Kalma = (int)nudKalma.Value; G.Zemin = btnZemin.BackColor; G.Opak = kayOpak.Value;
             G.BosGizle = chkBos.Checked; G.Kilit = chkKilit.Checked; G.Takip = chkTakip.Checked; G.TakipIc = cmbTakip.SelectedIndex == 1;
             degisti();
         }
@@ -2855,9 +2860,9 @@ namespace Technoscope
             cmbMod = new ComboBox { Location = new Point(430, y), Size = new Size(230, 26), DropDownStyle = ComboBoxStyle.DropDownList };
             cmbMod.Items.AddRange(Gorunum.Modlar); cmbMod.SelectedIndex = G.Mod;
             cmbMod.SelectedIndexChanged += (o, e) => { if (yukleniyor) return; G.Mod = cmbMod.SelectedIndex; GorunumDegisti(); };
-            new ToolTip().SetToolTip(cmbMod, Dil.T("Şu anki cümle: konuşma sürerken yazılır, bitince aynı yerde düzelir (en hızlısı).\nBiten cümleler: çeviri cümle bitince, bir kez yazılır.\nAra çeviri: biten cümlelerin altında süren cümle de yazılır.",
-                "Current sentence: written during speech and corrected in place when it ends (fastest).\nFinished sentences: the translation appears once, after the sentence has ended.\nPreview: the sentence being spoken is also shown below the finished ones.",
-                "Aktueller Satz: erscheint beim Sprechen und wird am Satzende an gleicher Stelle korrigiert (am schnellsten).\nFertige Sätze: Die Übersetzung erscheint einmal, nach dem Satzende.\nVorschau: Unter den fertigen Sätzen steht auch der laufende Satz."));
+            new ToolTip().SetToolTip(cmbMod, Dil.T("Şu anki cümle: konuşma sürerken yazılır, bitince aynı yerde düzelir (en hızlısı); önceki cümle birkaç saniye üstünde kalır.\nBiten cümleler: çeviri cümle bitince, bir kez yazılır.\nAra çeviri: biten cümlelerin altında süren cümle de yazılır.",
+                "Current sentence: written during speech and corrected in place when it ends (fastest); the previous sentence stays above it for a few seconds.\nFinished sentences: the translation appears once, after the sentence has ended.\nPreview: the sentence being spoken is also shown below the finished ones.",
+                "Aktueller Satz: erscheint beim Sprechen und wird am Satzende an gleicher Stelle korrigiert (am schnellsten); der vorige Satz bleibt einige Sekunden darüber stehen.\nFertige Sätze: Die Übersetzung erscheint einmal, nach dem Satzende.\nVorschau: Unter den fertigen Sätzen steht auch der laufende Satz."));
             p.Controls.Add(cmbMod);
             y += 36;
             btnBaslat = new Button { Location = new Point(X, y), Size = new Size(200, 34), FlatStyle = FlatStyle.Flat, BackColor = Tema.Mavi, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 10.5f), Tag = "sabit", Cursor = Cursors.Hand };

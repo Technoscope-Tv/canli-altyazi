@@ -35,7 +35,7 @@ Vor der Nutzung auf einem Firmenrechner bitte die IT fragen.
 | Audioeingang | Mikrofon oder Line-in. Mit dem runden Knopf links wählen Sie, was übersetzt wird: entweder **Audioausgabe** oder **Audioeingang**, nie beides. |
 | Gesprochene Sprache | Die Sprache der Rede. Mit der falschen Sprache wird die Übersetzung unbrauchbar. |
 | Untertitelsprache | Die Sprache der Untertitel. Ist sie gleich der gesprochenen Sprache, wird nicht übersetzt, sondern das Gesagte direkt geschrieben. |
-| Text in der Leiste | **Nur der aktuelle Satz:** erscheint beim Sprechen und wird am Satzende an gleicher Stelle korrigiert; das ist am schnellsten. **Nur fertige Sätze:** Die Übersetzung erscheint einmal nach dem Satz, also später. **Fertige Sätze + Vorschau:** Unter den fertigen Sätzen steht auch der laufende Satz. |
+| Text in der Leiste | **Nur der aktuelle Satz:** erscheint beim Sprechen und wird am Satzende an gleicher Stelle korrigiert; das ist am schnellsten. Beginnt ein neuer Satz, bleibt der vorige einige Sekunden darüber stehen (Reiter **Aussehen**: **Vorigen Satz halten**). **Nur fertige Sätze:** Die Übersetzung erscheint einmal nach dem Satz, also später. **Fertige Sätze + Vorschau:** Unter den fertigen Sätzen steht auch der laufende Satz. |
 | Originaltext auch anzeigen | Ergänzt die Übersetzung um den Text in der gesprochenen Sprache. |
 
 Quelle und Sprachen lassen sich auch bei laufenden Untertiteln ändern.

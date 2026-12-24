@@ -419,10 +419,10 @@ namespace Technoscope
             var tg = new Gorunum { Tek = true, Opak = 0 }; using (var f = new AltyaziForm(tg) { Bounds = new Rectangle(0, 0, 900, 170) })
             {
                 tg.Ceviri.Renk = Color.Red; tg.Ara.Renk = tg.Orijinal.Renk = Color.Lime;
-                Func<int[]> sat = () => { using (var b = f.Resim()) { int en = 0, bas = -1, ye = 0, sol = 900; for (int yy = 0; yy < b.Height; yy++) { bool dolu = false; for (int x = 0; x < b.Width; x++) { var px = b.GetPixel(x, yy); if (px.A < 200) continue; if (px.G > 150) ye++; if (px.R > 150) { dolu = true; sol = Math.Min(sol, x); } } if (dolu && bas != yy - 1) en++; if (dolu) bas = yy; } return new[] { en, ye, sol }; } };
-                f.KesinEkle(new Satir { Kaynak = "AAAA", Turkce = "HHHH" }); f.KesinEkle(new Satir { Kaynak = "BBBB", Turkce = "HHHHHHHHHHHHHHHHHHHHHHHH" }); var s1 = sat();
-                f.GeciciKoy(new Satir { Kaynak = "CC", Turkce = "HH" }); var s2 = sat(); f.sonKesin = DateTime.MinValue; var s3 = sat(); f.GeciciKoy(new Satir { Kaynak = "CC", Turkce = "" }); var s4 = sat();
-                k(s1[0] == 1 && s1[1] == 0 && s2.SequenceEqual(s1) && s3[0] == 1 && s3[1] == 0 && s3[2] > s1[2] + 50 && s4.SequenceEqual(s1), "Tek yazı: şeritte yalnız şu anki cümle durur");
+                Func<int[]> sat = () => { using (var b = f.Resim()) { int en = 0, bas = -1, ye = 0, sol = 900; for (int yy = 0; yy < b.Height; yy++) { bool dolu = false; for (int x = 0; x < b.Width; x++) { var px = b.GetPixel(x, yy); if (px.A < 120) continue; if (px.G > 150) ye++; if (px.R > 150) { dolu = true; sol = Math.Min(sol, x); } } if (dolu && bas != yy - 1) en++; if (dolu) bas = yy; } return new[] { en, ye, sol }; } };
+                var eski = new Satir { Kaynak = "AAAA", Turkce = "HHHH" }; var son = new Satir { Kaynak = "BBBB", Turkce = "HHHHHHHHHHHHHHHHHHHHHHHH" }; f.KesinEkle(eski); f.KesinEkle(son); eski.Yazildi = DateTime.MinValue; var s1 = sat();
+                f.GeciciKoy(new Satir { Kaynak = "CC", Turkce = "" }); var s2 = sat(); f.GeciciKoy(new Satir { Kaynak = "CC", Turkce = "HH" }); var s3 = sat(); son.Yazildi = DateTime.MinValue; var s4 = sat(); f.GeciciKoy(null); var s5 = sat();
+                k(s1[0] == 1 && s2.SequenceEqual(s1) && s3[0] == 2 && s4[0] == 1 && s4[1] == 0 && s4[2] > s1[2] + 50 && s5.SequenceEqual(s1), "Yalnız şu anki cümle: önceki, süresi dolunca kaybolur");
             }
             foreach (var f in new[] { Soru.AdPenceresi("Ad?", "Kamil"), Soru.GuncellePenceresi("Kamil") }) using (f)
             {

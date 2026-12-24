@@ -35,7 +35,7 @@ Bütün dosyalar exe'nin yanındaki **Dosyalar** klasöründedir. Exe'yi ve bu k
 | Ses girişi | Mikrofon ya da line-in. Neyin çevrileceğini soldaki yuvarlakla seçersiniz: ya **Ses çıkışı** ya **Ses girişi**. İkisi birden dinlenmez. |
 | Konuşulan dil | Konuşmanın dili. Yanlış dil seçiliyse çeviri bozuk çıkar. |
 | Altyazı dili | Altyazının yazılacağı dil. Konuşulan dille aynıysa çeviri yapılmaz, konuşma olduğu gibi yazılır. |
-| Şeritteki yazı | **Yalnız şu anki cümle:** konuşma sürerken yazılır, cümle bitince aynı yerde düzelir; en hızlısı budur. **Yalnız biten cümleler:** çeviri cümle bitince bir kez yazılır, daha geç gelir. **Biten cümleler + ara çeviri:** biten cümlelerin altında süren cümle de yazılır. |
+| Şeritteki yazı | **Yalnız şu anki cümle:** konuşma sürerken yazılır, cümle bitince aynı yerde düzelir; en hızlısı budur. Yeni cümle başlayınca önceki, okunabilsin diye birkaç saniye üstünde kalır (süresi **Görünüm** sekmesinde: **Önceki cümle kalsın**). **Yalnız biten cümleler:** çeviri cümle bitince bir kez yazılır, daha geç gelir. **Biten cümleler + ara çeviri:** biten cümlelerin altında süren cümle de yazılır. |
 | Orijinal metni de göster | Konuşulan dildeki metni çevirinin yanına ekler. |
 
 Kaynak ve diller altyazı çalışırken de değiştirilebilir.

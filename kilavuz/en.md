@@ -35,7 +35,7 @@ Ask your IT department before using it on a company computer.
 | Audio input | Microphone or line-in. The round button on the left chooses what is translated: either **Audio output** or **Audio input**, never both. |
 | Spoken language | The language of the speech. With the wrong language the translation is garbled. |
 | Subtitle language | The language the subtitles are written in. If it is the same as the spoken language, nothing is translated and the speech is written as it is. |
-| Text in the bar | **Current sentence only:** written during speech and corrected in place when the sentence ends; this is the fastest. **Finished sentences only:** the translation appears once, after the sentence, so it comes later. **Finished sentences + preview:** the sentence being spoken is also shown below the finished ones. |
+| Text in the bar | **Current sentence only:** written during speech and corrected in place when the sentence ends; this is the fastest. When a new sentence starts, the previous one stays above it for a few seconds (set in the **Appearance** tab: **Keep previous sentence**). **Finished sentences only:** the translation appears once, after the sentence, so it comes later. **Finished sentences + preview:** the sentence being spoken is also shown below the finished ones. |
 | Also show the original text | Adds the text in the spoken language to the translation. |
 
 The source and the languages can be changed while subtitles are running.
