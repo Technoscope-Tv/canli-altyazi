@@ -33,7 +33,7 @@ Ask your IT department before using it on a company computer.
 |---|---|
 | Audio output | The speaker / headset to listen to. The default setting follows when you plug in a headset. If Teams uses another output, choose that one. To listen to a single program, choose for example **Only Firefox**; if it is missing, play some sound in it first (Windows 10 2004 or later). |
 | Audio input | Microphone or line-in. The round button on the left chooses what is translated: either **Audio output** or **Audio input**, never both. |
-| Spoken language | The language of the speech. With the wrong language the translation is garbled. |
+| Spoken language | The language of the speech. With the wrong language the translation is garbled. The program does not switch by itself; if it hears another language it warns you on the bar for a few seconds and in the main window. |
 | Subtitle language | The language the subtitles are written in. If it is the same as the spoken language, nothing is translated and the speech is written as it is. |
 | Text in the bar | **Current sentence only:** written during speech and corrected in place when the sentence ends; this is the fastest. When a new sentence starts, the previous one stays above it for a few seconds (set in the **Appearance** tab: **Keep previous sentence**). **Finished sentences only:** the translation appears once, after the sentence, so it comes later. **Finished sentences + preview:** the sentence being spoken is also shown below the finished ones. |
 | Also show the original text | Adds the text in the spoken language to the translation. |

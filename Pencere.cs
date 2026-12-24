@@ -532,6 +532,12 @@ namespace Technoscope
             var tus = Keys.Control | Keys.Alt | Keys.D5;
             k(Komutlar.Yaz(tus) == "Ctrl+Alt+5" && Komutlar.Oku("Ctrl+Alt+5") == tus && Komutlar.Oku("F13") == Keys.F13 && !Komutlar.Gecerli(Keys.A) && Komutlar.Gecerli(Keys.F9) && !Komutlar.Gecerli(Keys.Control | Keys.ControlKey), "Kısayol yazılıp okunur");
 
+            var bk = new DilBekcisi(); var an = DateTime.UtcNow;
+            bool dIlk = bk.Zamani(an, 6) && bk.Bak(an, "de", "en", 0.97, 0.01) == null, erken = !bk.Zamani(an.AddSeconds(1), 6) && bk.Zamani(an.AddSeconds(2), 6);
+            k(dIlk && erken && bk.Bak(an, "de", "en", 0.95, 0.02) == "en" && bk.Bak(an, "de", "en", 0.95, 0.02) == null && bk.Bak(an, "de", "nl", 0.5, 0.3) == null && bk.Bak(an, "de", "de", 0.9, 0.9) == "" && bk.Bak(an, "de", "de", 0.9, 0.9) == null, "Yanlış dil iki bakışta uyarılır, doğru dil dönünce kalkar");
+            var yd = Tanima.Oku("{\"language\":\"german\",\"language_probabilities\":{\"de\":0.02,\"en\":0.96},\"segments\":[]}", false, "de");
+            k(yd.DuyulanDil == "en" && yd.DuyulanPay > 0.9 && yd.SeciliPay < 0.05, "Dil olasılıkları okunur");
+
             var ek = new Rectangle(0, 0, 1920, 1080);
             var alt = VideoTakip.SeritYeri(new Rectangle(100, 100, 800, 450), 100, false, ek, 12); var tamEkran = VideoTakip.SeritYeri(ek, 150, false, ek, 12); var ic = VideoTakip.SeritYeri(new Rectangle(100, 100, 800, 450), 100, true, ek, 12);
             k(alt == new Rectangle(100, 550, 800, 100) && tamEkran.Bottom == 1080 - 129 && tamEkran.Width == 1920 && ic.Bottom == 550 - 54 && ic.Y > 100, "Şerit videonun altına, tam ekranda içine oturur");

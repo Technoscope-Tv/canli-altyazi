@@ -33,7 +33,7 @@ Bütün dosyalar exe'nin yanındaki **Dosyalar** klasöründedir. Exe'yi ve bu k
 |---|---|
 | Ses çıkışı | Dinlenecek hoparlör / kulaklık. Varsayılanda kalırsa kulaklık takıldığında kendiliğinden geçer. Teams başka bir çıkış kullanıyorsa onu seçin. Tek bir programı dinlemek için listeden örneğin **Yalnız Firefox**u seçin; program listede yoksa önce o programda ses çalın (Windows 10 2004 ve sonrası). |
 | Ses girişi | Mikrofon ya da line-in. Neyin çevrileceğini soldaki yuvarlakla seçersiniz: ya **Ses çıkışı** ya **Ses girişi**. İkisi birden dinlenmez. |
-| Konuşulan dil | Konuşmanın dili. Yanlış dil seçiliyse çeviri bozuk çıkar. |
+| Konuşulan dil | Konuşmanın dili. Yanlış dil seçiliyse çeviri bozuk çıkar. Program dili kendisi değiştirmez; başka bir dil duyarsa şeritte birkaç saniye ve ana pencerede uyarır. |
 | Altyazı dili | Altyazının yazılacağı dil. Konuşulan dille aynıysa çeviri yapılmaz, konuşma olduğu gibi yazılır. |
 | Şeritteki yazı | **Yalnız şu anki cümle:** konuşma sürerken yazılır, cümle bitince aynı yerde düzelir; en hızlısı budur. Yeni cümle başlayınca önceki, okunabilsin diye birkaç saniye üstünde kalır (süresi **Görünüm** sekmesinde: **Önceki cümle kalsın**). **Yalnız biten cümleler:** çeviri cümle bitince bir kez yazılır, daha geç gelir. **Biten cümleler + ara çeviri:** biten cümlelerin altında süren cümle de yazılır. |
 | Orijinal metni de göster | Konuşulan dildeki metni çevirinin yanına ekler. |
