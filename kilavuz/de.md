@@ -35,7 +35,8 @@ Vor der Nutzung auf einem Firmenrechner bitte die IT fragen.
 | Audioeingang | Mikrofon oder Line-in. Mit dem runden Knopf links wählen Sie, was übersetzt wird: entweder **Audioausgabe** oder **Audioeingang**, nie beides. |
 | Gesprochene Sprache | Die Sprache der Rede. Mit der falschen Sprache wird die Übersetzung unbrauchbar. |
 | Untertitelsprache | Die Sprache der Untertitel. Ist sie gleich der gesprochenen Sprache, wird nicht übersetzt, sondern das Gesagte direkt geschrieben. |
-| Nur ein Text | Die Leiste zeigt nur die Übersetzung des gerade gesprochenen Satzes. Sie erscheint beim Sprechen und wird am Satzende an gleicher Stelle korrigiert. Originaltext und frühere Sätze stehen nicht in der Leiste. |
+| Text in der Leiste | **Nur der aktuelle Satz:** erscheint beim Sprechen und wird am Satzende an gleicher Stelle korrigiert; das ist am schnellsten. **Nur fertige Sätze:** Die Übersetzung erscheint einmal nach dem Satz, also später. **Fertige Sätze + Vorschau:** Unter den fertigen Sätzen steht auch der laufende Satz. |
+| Originaltext auch anzeigen | Ergänzt die Übersetzung um den Text in der gesprochenen Sprache. |
 
 Quelle und Sprachen lassen sich auch bei laufenden Untertiteln ändern.
 
@@ -47,7 +48,7 @@ Sprachen mit dem Zusatz **ungetestet** kennen die Modelle, sie wurden mit diesem
 
 ## Reiter Aussehen {#gorunum}
 
-- **Übersetzung**, **Vorschau** und **Originaltext** werden getrennt eingestellt: anzeigen / ausblenden, Schriftart, Größe, fett, Farbe, Kontur, Ausrichtung. Das Original kann über oder unter der Übersetzung stehen.
+- **Übersetzung**, **Vorschau** und **Originaltext** werden getrennt eingestellt: Schriftart, Größe, fett, Farbe, Kontur, Ausrichtung. Das Original kann über oder unter der Übersetzung stehen.
 - Hintergrund, Deckkraft, Höchstzahl der Sätze und Löschen bei Stille gelten für die ganze Leiste.
 - Die **Vorlagen** ändern Farben und Hintergrund mit einem Klick.
 - Der blaue Rahmen bei geöffnetem Reiter ist der Rand der Leiste. Änderungen sind bei laufenden Untertiteln sofort sichtbar.
@@ -136,7 +137,7 @@ Das Plug-in spricht nur innerhalb dieses Computers mit dem Programm.
 | Der Pegel bewegt sich nicht | Falsche Audioausgabe. Denselben Lautsprecher wie in den Teams-Audioeinstellungen wählen. |
 | „Der Computer kommt nicht nach“ | Eine leichtere Qualität wählen und andere Programme schließen, die die Grafikkarte nutzen. |
 | „Visual C++ fehlt“ | vc_redist.x64.exe von Microsoft installieren. |
-| Untertitel kommen spät | **Vorschau anzeigen** oder **Nur ein Text** einschalten; dann erscheint die Übersetzung vor dem Satzende. Ausgeschaltet wartet das Programm auf das Satzende; lange Sätze werden an Kommas und ähnlichen Stellen geteilt. |
+| Untertitel kommen spät | Im Reiter Untertitel **Nur der aktuelle Satz** wählen; dann erscheint die Übersetzung vor dem Satzende. Bei **Nur fertige Sätze** wartet das Programm auf das Satzende; lange Sätze werden an Kommas und ähnlichen Stellen geteilt. |
 | Fachbegriffe sind falsch | Die Wörter im Reiter **Allgemein** im Feld Fachbegriffe ergänzen. |
 | Übersetzung ergibt keinen Sinn | Vielleicht ist die falsche **Gesprochene Sprache** gewählt. Wenn sie stimmt, die [Online-Übersetzung](#internet) versuchen. |
 | Untertitel starten nicht, Modellfehler | Im Reiter **Allgemein** auf **Dateien prüfen** klicken. |

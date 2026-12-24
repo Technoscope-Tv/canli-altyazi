@@ -35,7 +35,8 @@ Ask your IT department before using it on a company computer.
 | Audio input | Microphone or line-in. The round button on the left chooses what is translated: either **Audio output** or **Audio input**, never both. |
 | Spoken language | The language of the speech. With the wrong language the translation is garbled. |
 | Subtitle language | The language the subtitles are written in. If it is the same as the spoken language, nothing is translated and the speech is written as it is. |
-| Single text | The bar shows only the translation of the sentence being spoken. It is written during speech and corrected in place when the sentence ends. The original text and earlier sentences are not shown in the bar. |
+| Text in the bar | **Current sentence only:** written during speech and corrected in place when the sentence ends; this is the fastest. **Finished sentences only:** the translation appears once, after the sentence, so it comes later. **Finished sentences + preview:** the sentence being spoken is also shown below the finished ones. |
+| Also show the original text | Adds the text in the spoken language to the translation. |
 
 The source and the languages can be changed while subtitles are running.
 
@@ -47,7 +48,7 @@ Languages marked **untested** are known to the models but have not been tried wi
 
 ## Appearance tab {#gorunum}
 
-- **Translation**, **Preview** and **Original text** are set separately: show / hide, font, size, bold, colour, outline, alignment. The original can be above or below the translation.
+- **Translation**, **Preview** and **Original text** are set separately: font, size, bold, colour, outline, alignment. The original can be above or below the translation.
 - Background, opacity, maximum sentences and clearing after silence apply to the whole bar.
 - The **Preset** buttons change colours and background with one click.
 - The blue frame shown while this tab is open is the edge of the bar. Changes show at once while subtitles are running.
@@ -136,7 +137,7 @@ The plugin talks to the program only inside this computer.
 | The level bar does not move | Wrong audio output. Choose the same speaker as in the Teams audio settings. |
 | "The computer cannot keep up" | Choose a lighter quality and close other programs using the graphics card. |
 | "Visual C++ package is missing" | Install Microsoft's vc_redist.x64.exe. |
-| Subtitles come late | Turn on **Show preview** or **Single text**; the translation then appears before the sentence ends. When off, the program waits for the end of the sentence; long sentences are split at commas and similar places. |
+| Subtitles come late | Choose **Current sentence only** in the Subtitles tab; the translation then appears before the sentence ends. With **Finished sentences only** the program waits for the end of the sentence; long sentences are split at commas and similar places. |
 | Technical words are wrong | Add them to the Technical terms box in the **General** tab. |
 | Translation makes no sense | The wrong **Spoken language** may be selected. If it is right, try [online translation](#internet). |
 | The program does not start subtitles, model error | Press **Check files** in the **General** tab. |

@@ -257,7 +257,7 @@ namespace Technoscope
             {
                 case "baslat": if (indiriyor) return; if (deger == "ac" && (calisiyor || basliyor)) return; if (calisiyor || basliyor) Durdur(); else Baslat(); return;
                 case "serit": G.Goster = !G.Goster; break;
-                case "ara": G.Ara.Goster = !G.Ara.Goster; break;
+                case "ara": G.Mod = G.Mod == 1 ? 2 : 1; break;
                 case "orijinal": G.Orijinal.Goster = !G.Orijinal.Goster; break;
                 case "kilit": G.Kilit = !G.Kilit; break;
                 case "takip": G.Takip = !G.Takip; break;
@@ -342,7 +342,7 @@ namespace Technoscope
             Func<string, object> dl = k => new { kod = k, ad = Diller.Ad(k) };
             kopru.Bildir(new
             {
-                surum = 1, arayuz = Dil.Kodlar[Dil.K], calisiyor, basliyor = (bool)basliyor, serit = G.Goster, ara = G.Ara.Goster, orijinal = G.Orijinal.Goster, kilit = G.Kilit, takip = G.Takip,
+                surum = 1, arayuz = Dil.Kodlar[Dil.K], calisiyor, basliyor = (bool)basliyor, serit = G.Goster, ara = G.AraGerek, orijinal = G.Orijinal.Goster, kilit = G.Kilit, takip = G.Takip,
                 kaynak = rbGiris.Checked ? "giris" : "cikis", dil = dl(cmbKaynak.Kod), hedef = dl(cmbHedef.Kod), kayit = seciliKayit, degisti = lblDegisti.Visible,
                 kayitlar = kayitlar.L.Select(k => k.Ad).ToArray(), diller = Diller.Hepsi.Select(d => dl(d.Kod)).ToArray()
             });
@@ -418,11 +418,11 @@ namespace Technoscope
             InternetSinama(k);
             var tg = new Gorunum { Tek = true, Opak = 0 }; using (var f = new AltyaziForm(tg) { Bounds = new Rectangle(0, 0, 900, 170) })
             {
-                tg.Orijinal.Goster = true; tg.Ceviri.Renk = Color.Red; tg.Ara.Renk = tg.Orijinal.Renk = Color.Lime;
+                tg.Ceviri.Renk = Color.Red; tg.Ara.Renk = tg.Orijinal.Renk = Color.Lime;
                 Func<int[]> sat = () => { using (var b = f.Resim()) { int en = 0, bas = -1, ye = 0, sol = 900; for (int yy = 0; yy < b.Height; yy++) { bool dolu = false; for (int x = 0; x < b.Width; x++) { var px = b.GetPixel(x, yy); if (px.A < 200) continue; if (px.G > 150) ye++; if (px.R > 150) { dolu = true; sol = Math.Min(sol, x); } } if (dolu && bas != yy - 1) en++; if (dolu) bas = yy; } return new[] { en, ye, sol }; } };
                 f.KesinEkle(new Satir { Kaynak = "AAAA", Turkce = "HHHH" }); f.KesinEkle(new Satir { Kaynak = "BBBB", Turkce = "HHHHHHHHHHHHHHHHHHHHHHHH" }); var s1 = sat();
                 f.GeciciKoy(new Satir { Kaynak = "CC", Turkce = "HH" }); var s2 = sat(); f.sonKesin = DateTime.MinValue; var s3 = sat(); f.GeciciKoy(new Satir { Kaynak = "CC", Turkce = "" }); var s4 = sat();
-                k(s1[0] == 1 && s1[1] == 0 && s2.SequenceEqual(s1) && s3[0] == 1 && s3[1] == 0 && s3[2] > s1[2] + 50 && s4.SequenceEqual(s1), "Tek yazı: şeritte yalnız bir cümlenin çevirisi durur");
+                k(s1[0] == 1 && s1[1] == 0 && s2.SequenceEqual(s1) && s3[0] == 1 && s3[1] == 0 && s3[2] > s1[2] + 50 && s4.SequenceEqual(s1), "Tek yazı: şeritte yalnız şu anki cümle durur");
             }
             foreach (var f in new[] { Soru.AdPenceresi("Ad?", "Kamil"), Soru.GuncellePenceresi("Kamil") }) using (f)
             {
