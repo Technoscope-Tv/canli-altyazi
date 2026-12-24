@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Konuşmayı internetsiz olarak altyazıya çevirir")]
-[assembly: AssemblyVersion("2.2.0.0")]
-[assembly: AssemblyFileVersion("2.2.0.0")]
+[assembly: AssemblyVersion("2.3.0.0")]
+[assembly: AssemblyFileVersion("2.3.0.0")]
 
 namespace Technoscope
 {
@@ -2487,11 +2487,21 @@ namespace Technoscope
             return b;
         }
 
+        // Görünüm sekmesindeki örnek, gerçek bir altyazı sanılmasın diye örnek olduğunu söyler
+        static Satir[] OrnekMetin()
+        {
+            return new[]
+            {
+                new Satir { Kaynak = "This is a sample of the original text.", Turkce = Dil.T("Örnek: önceki cümle böyle görünür.", "Sample: the previous sentence looks like this.", "Beispiel: So sieht der vorige Satz aus.") },
+                new Satir { Kaynak = "This is a sample of the original text.", Turkce = Dil.T("Örnek: çeviri böyle görünür.", "Sample: the translation looks like this.", "Beispiel: So sieht die Übersetzung aus.") },
+            };
+        }
+
         void Ciz(Graphics g)
         {
             var hepsi = new List<Satir>(satirlar); Satir ara = gecici; if (ara != null) hepsi.Add(ara);
             bool orn = ornek && hepsi.Count == 0;
-            if (orn) { hepsi.AddRange(AnaForm.DemoSatirlar().Skip(1)); if (G.Ara.Goster) { ara = AnaForm.DemoAra(); hepsi.Add(ara); } }
+            if (orn) { hepsi.AddRange(OrnekMetin()); if (G.Ara.Goster) { ara = new Satir { Kaynak = "This is a sample of the original", Turkce = Dil.T("Örnek: ara çeviri böyle görünür", "Sample: the preview looks like this", "Beispiel: So sieht die Vorschau aus") }; hepsi.Add(ara); } }
             g.Clear(Color.Transparent);
             if (hepsi.Count == 0 && G.BosGizle) return;
             // Tamamen saydam piksel fareyi geçirir; kilitli değilken şerit tutulabilsin diye 1/255 bırakılır
@@ -2507,6 +2517,8 @@ namespace Technoscope
                 var s = hepsi[i]; bool eski = i < hepsi.Count - (ara != null ? 2 : 1), en = i == hepsi.Count - 1;
                 var m = s == ara ? G.Ara : G.Ceviri;
                 bool org = G.Orijinal.Goster && (s.Kaynak != s.Turkce || !m.Goster);
+                // Çevirisi ya da orijinali sığmayan eski cümle hiç yazılmaz, yarısı tek başına kalmasın
+                if (!en && y - (org ? Boy(g, s.Kaynak, G.Orijinal, gen) : 0) - (m.Goster ? Boy(g, s.Turkce, m, gen) : 0) < 2) break;
                 // Alttan yukarı doğru yazılır
                 if (org && G.OAlt) y = Yaz(g, s.Kaynak, G.Orijinal, eski, gen, y, pay, en);
                 if (m.Goster) y = Yaz(g, s.Turkce, m, eski, gen, y, pay, en);
@@ -2518,13 +2530,20 @@ namespace Technoscope
         // Videoyu takip ederken yazılar videonun genişliğine göre büyür / küçülür
         float olcek = 1; public float Olcek { get { return olcek; } set { if (Math.Abs(olcek - value) < 0.02f) return; olcek = value; Yenile(); } }
 
+        int Boy(Graphics g, string s, YaziStili m, int gen)
+        {
+            if (string.IsNullOrEmpty(s)) return 0;
+            using (var bic = new StringFormat { Alignment = m.Sol ? StringAlignment.Near : StringAlignment.Center })
+            using (var f = Gorunum.Font_(m.Tip, Math.Max(6, m.Punto * olcek), m.Kalin)) return (int)Math.Ceiling(g.MeasureString(s, f, new SizeF(gen, 10000), bic).Height);
+        }
+
         int Yaz(Graphics g, string s, YaziStili m, bool eski, int gen, int y, int pay, bool zorunlu)
         {
             if (string.IsNullOrEmpty(s)) return y;
             using (var bic = new StringFormat { Alignment = m.Sol ? StringAlignment.Near : StringAlignment.Center })
             using (var f = Gorunum.Font_(m.Tip, Math.Max(6, m.Punto * olcek), m.Kalin))
             {
-                int boy = (int)Math.Ceiling(g.MeasureString(s, f, new SizeF(gen, 10000), bic).Height), ust = y - boy;
+                int boy = Boy(g, s, m, gen), ust = y - boy;
                 if (ust < 2 && !zorunlu) return 0; // yarım satır gösterme
                 Color c = eski ? Color.FromArgb(165, m.Renk) : m.Renk; var r = new RectangleF(pay, ust, gen, boy + 2);
                 if (m.Kontur)
