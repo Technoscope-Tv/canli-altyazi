@@ -20,6 +20,7 @@ Bilgisayardan çıkan sesi dinler, konuşmayı tanır ve ekranda altyazı göste
 
 - **İnternetsiz:** ses tanıma (Whisper) ve çeviri (Gemma 4) bu bilgisayarda çalışır; ses ve metin dışarı çıkmaz. Modeller bir kez indirilir.
 - **Tarayıcı:** YouTube'u ya da bir video dosyasını programın kendi tarayıcısında açar, altyazıyı önceden hazırlayıp tam sözün söylendiği anda gösterir
+- **Kelime anlamı:** fareyi orijinal metindeki bir kelimenin üstünde durdurunca o cümledeki anlamı ve sözlük hâli çıkar (dil öğrenenler için)
 - **İstersen internetli çeviri:** kendi anahtarınla DeepL ya da Google Gemini. Kapalı gelir; açarsan yalnız metin gönderilir, ses gönderilmez.
 - **Ücretsiz:** internetsiz kullanım için abonelik, hesap ya da API anahtarı gerekmez
 - **Ses seçimi:** çıkış (hoparlör, kulaklık, Dante…) ve giriş (mikrofon, line-in); aynı anda yalnız biri dinlenir
