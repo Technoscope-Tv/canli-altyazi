@@ -8,7 +8,7 @@ Windows 10 / 11 (64 bit) · by Kamil Özgen · Technoscope
 
 Bilgisayardan çıkan sesi dinler, konuşmayı tanır ve ekrandaki şeritte **seçtiğiniz dilde altyazı** olarak gösterir. En çok İngilizce ve Almancadan Türkçeye çeviri için hazırlanmıştır; başka diller de seçilebilir. Kaynağın ne olduğu fark etmez: Teams, Zoom, YouTube, video dosyası.
 
-**Ses tanıma ve çeviri bu bilgisayarda yapılır.** Ses ve metin hiçbir yere gönderilmez. İnternet yalnızca model dosyalarını bir kez indirmek için gerekir. Program ve modeller ücretsizdir.
+**Ses tanıma ve çeviri bu bilgisayarda yapılır.** Ses ve metin hiçbir yere gönderilmez. İnternet yalnızca model dosyalarını bir kez indirmek için gerekir. Program ve modeller ücretsizdir. İsterseniz çeviriyi internetteki bir hizmete yaptırabilirsiniz: [İnternetli çeviri](#internet).
 
 > Otomatik çeviri hata yapabilir. Sayı, tarih ve sözleşme gibi önemli konularda orijinaline bakın; "Orijinal metni de göster" bunun içindir.
 
@@ -71,6 +71,20 @@ Güncelle'ye basmadan programı kapatır ya da başka bir kayda geçerseniz prog
 | Teknik terimler | Virgülle ayrılmış liste; hem doğru duyulmasını hem doğru yazılmasını sağlar. `Kreuzschiene=router` yazarsanız çeviride router kullanılır. |
 | Masaüstü | Masaüstüne kısayol koyar; güncellemeden sonra kısayol yeni sürümü açar. |
 
+## İnternetli çeviri {#internet}
+
+Çeviri normalde bu bilgisayarda yapılır. Daha iyi bir çeviri için **Genel** sekmesindeki **Çeviri nerede** listesinden **DeepL** ya da **Google Gemini** seçilebilir.
+
+1. Listeden hizmeti seçin, **Anahtar al**'a basıp kendi hesabınızla bir API anahtarı oluşturun.
+2. Anahtarı kutuya yapıştırın ve **Dene**'ye basın. Çevrilen örnek cümle görünürse çalışıyor demektir.
+
+- **Ne gönderilir:** konuşmanın bu bilgisayarda tanınan metni ve önceki birkaç cümle. Gemini'de teknik terimler de gider. Ses gönderilmez.
+- **Gizli toplantılarda kullanmayın.** Teams için **Bu bilgisayarda**, YouTube için internetli olan ayrı birer ayar kaydı yapın. İnternetli çeviri açıkken ana sekmede hizmetin adı yazar.
+- **Ücret ve sınır:** hizmetlerin ücretsiz hakkı sınırlıdır ve değişebilir; kendi sayfalarından bakın. Google, ücretsiz kullanımda gönderilen metni ürünlerini geliştirmek için kullanabilir.
+- **Bağlantı koparsa, sınır aşılırsa ya da hak biterse** çeviri bu bilgisayardaki modelle sürer. Bu yüzden model dosyaları yine gerekir.
+- **Ara çeviri** her zaman bu bilgisayarda yapılır; yalnız biten cümleler gönderilir.
+- Anahtar Windows hesabınıza bağlı şifreyle saklanır. Ayar kayıtlarına yazılmaz, başka bilgisayara taşınmaz.
+
 ## Altyazı şeridi {#serit}
 
 - Fareyle tutup taşıyın, kenarından boyutlandırın; yeri hatırlanır. **Alta yerleştir** ve **Üste yerleştir** ekranın kenarına koyar.
@@ -123,13 +137,13 @@ Eklenti programla yalnız bu bilgisayarın içinde konuşur.
 | Seviye çubuğu oynamıyor | Yanlış ses çıkışı seçili. Teams'in ses ayarındaki hoparlörle aynısını seçin. |
 | "Bilgisayar yetişemiyor" | Daha hafif bir kalite seçin, ekran kartını kullanan başka programları kapatın. |
 | "Visual C++ paketi eksik" | Microsoft'un vc_redist.x64.exe paketini kurun. |
-| Altyazı geç geliyor | **Ara çeviriyi göster**i açın; çeviri cümle bitmeden görünür. Kapalıyken cümlenin bitmesi beklenir. |
+| Altyazı geç geliyor | **Ara çeviriyi göster**i açın; çeviri cümle bitmeden görünür. Kapalıyken cümlenin bitmesi beklenir; uzun cümleler virgül gibi yerlerden bölünür. |
 | Teknik kelimeler yanlış | O kelimeleri **Genel** sekmesindeki Teknik terimler kutusuna ekleyin. |
-| Çeviri anlamsız çıkıyor | **Konuşulan dil** yanlış seçili olabilir. |
+| Çeviri anlamsız çıkıyor | **Konuşulan dil** yanlış seçili olabilir. Dil doğruysa [internetli çeviri](#internet)yi deneyin. |
 | Program başlamıyor, model hatası veriyor | **Genel** sekmesinde **Dosyaları denetle**ye basın. |
 | Şerit videonun altına gelmiyor | Tarayıcı penceresini öne getirip birkaç saniye bekleyin. Video bulunamazsa şerit pencerenin altında kalır; **Videoyu takip et**i kapatıp elle yerleştirebilirsiniz. |
 | Stream Deck tuşu gri | Program kapalı. **Start / Stop** tuşuna basın ya da programı açın. |
-| Yeni sürüm var mı? | Başlıktaki **Güncellemeleri denetle**ye basın. Program internete yalnız o zaman bakar. |
+| Yeni sürüm var mı? | Başlıktaki **Güncellemeleri denetle**ye basın. Program yeni sürüme yalnız o zaman bakar. |
 
 ## Kullanılan açık kaynak bileşenler {#lisans}
 

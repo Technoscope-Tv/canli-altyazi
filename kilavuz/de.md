@@ -8,7 +8,7 @@ Windows 10 / 11 (64 Bit) · by Kamil Özgen · Technoscope
 
 Es hört mit, was der Computer abspielt, erkennt die Sprache und zeigt sie als **Untertitel in der gewählten Sprache** in einer Leiste auf dem Bildschirm. Gedacht ist es vor allem für Englisch und Deutsch ins Türkische; andere Sprachen sind ebenfalls wählbar. Die Quelle spielt keine Rolle: Teams, Zoom, YouTube, eine Videodatei.
 
-**Erkennung und Übersetzung laufen auf diesem Computer.** Ton und Text werden nirgendwohin gesendet. Internet ist nur nötig, um die Modelldateien einmal herunterzuladen. Programm und Modelle sind kostenlos.
+**Erkennung und Übersetzung laufen auf diesem Computer.** Ton und Text werden nirgendwohin gesendet. Internet ist nur nötig, um die Modelldateien einmal herunterzuladen. Programm und Modelle sind kostenlos. Auf Wunsch übersetzt ein Online-Dienst: [Online-Übersetzung](#internet).
 
 > Automatische Übersetzungen enthalten Fehler. Bei wichtigen Punkten wie Zahlen, Terminen und Verträgen das Original prüfen; dafür gibt es „Originaltext auch anzeigen“.
 
@@ -71,6 +71,20 @@ Wird das Programm geschlossen oder ein anderer Eintrag gewählt, ohne Aktualisie
 | Fachbegriffe | Durch Kommas getrennte Liste; hilft beim Erkennen und beim Schreiben. `Kreuzschiene=router` schreibt router in der Übersetzung. |
 | Desktop | Legt eine Verknüpfung an; nach einem Update öffnet sie die neue Version. |
 
+## Online-Übersetzung {#internet}
+
+Normalerweise wird auf diesem Computer übersetzt. Für bessere Ergebnisse im Reiter **Allgemein** unter **Wo übersetzen** **DeepL** oder **Google Gemini** wählen.
+
+1. Den Dienst wählen, auf **Schlüssel holen** klicken und mit dem eigenen Konto einen API-Schlüssel erstellen.
+2. Den Schlüssel in das Feld einfügen und **Testen** drücken. Erscheint ein übersetzter Beispielsatz, funktioniert es.
+
+- **Was gesendet wird:** der auf diesem Computer erkannte Text und einige vorherige Sätze. Bei Gemini auch die Fachbegriffe. Der Ton wird nicht gesendet.
+- **Nicht für vertrauliche Besprechungen verwenden.** Getrennte Einstellungen speichern: **Auf diesem Computer** für Teams, online für YouTube. Solange online übersetzt wird, steht der Name des Dienstes im Hauptreiter.
+- **Kosten und Grenzen:** Das kostenlose Kontingent der Dienste ist begrenzt und kann sich ändern; bitte dort nachsehen. Google darf Texte aus der kostenlosen Nutzung zur Verbesserung seiner Produkte verwenden.
+- **Bei Verbindungsabbruch, erreichtem Limit oder verbrauchtem Kontingent** übernimmt das Modell auf diesem Computer. Deshalb werden die Modelldateien weiterhin gebraucht.
+- Die **Vorschau** entsteht immer auf diesem Computer; nur fertige Sätze werden gesendet.
+- Der Schlüssel wird für Ihr Windows-Konto verschlüsselt gespeichert. Er steht nicht in gespeicherten Einstellungen und wandert nicht auf andere Computer.
+
 ## Untertitelleiste {#serit}
 
 - Mit der Maus verschieben, am Rand in der Größe ändern; die Position wird gemerkt. **Nach unten** und **Nach oben** setzen sie an den Bildschirmrand.
@@ -121,13 +135,13 @@ Das Plug-in spricht nur innerhalb dieses Computers mit dem Programm.
 | Der Pegel bewegt sich nicht | Falsche Audioausgabe. Denselben Lautsprecher wie in den Teams-Audioeinstellungen wählen. |
 | „Der Computer kommt nicht nach“ | Eine leichtere Qualität wählen und andere Programme schließen, die die Grafikkarte nutzen. |
 | „Visual C++ fehlt“ | vc_redist.x64.exe von Microsoft installieren. |
-| Untertitel kommen spät | **Vorschau anzeigen** einschalten; dann erscheint die Übersetzung vor dem Satzende. Ausgeschaltet wartet das Programm auf das Satzende. |
+| Untertitel kommen spät | **Vorschau anzeigen** einschalten; dann erscheint die Übersetzung vor dem Satzende. Ausgeschaltet wartet das Programm auf das Satzende; lange Sätze werden an Kommas und ähnlichen Stellen geteilt. |
 | Fachbegriffe sind falsch | Die Wörter im Reiter **Allgemein** im Feld Fachbegriffe ergänzen. |
-| Übersetzung ergibt keinen Sinn | Vielleicht ist die falsche **Gesprochene Sprache** gewählt. |
+| Übersetzung ergibt keinen Sinn | Vielleicht ist die falsche **Gesprochene Sprache** gewählt. Wenn sie stimmt, die [Online-Übersetzung](#internet) versuchen. |
 | Untertitel starten nicht, Modellfehler | Im Reiter **Allgemein** auf **Dateien prüfen** klicken. |
 | Die Leiste geht nicht unter das Video | Das Browserfenster nach vorn holen und einige Sekunden warten. Wird das Video nicht gefunden, bleibt die Leiste am unteren Fensterrand; dann **Video folgen** ausschalten und sie von Hand platzieren. |
 | Eine Stream-Deck-Taste ist grau | Das Programm ist geschlossen. **Start** drücken oder das Programm öffnen. |
-| Neue Version? | Oben auf **Nach Updates suchen** klicken. Nur dann geht das Programm ins Internet. |
+| Neue Version? | Oben auf **Nach Updates suchen** klicken. Nur dann sucht das Programm nach Updates. |
 
 ## Open-Source-Komponenten {#lisans}
 

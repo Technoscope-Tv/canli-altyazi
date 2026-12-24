@@ -8,7 +8,7 @@ Windows 10 / 11 (64-bit) · by Kamil Özgen · Technoscope
 
 It listens to the sound your computer plays, recognises the speech and shows it as **subtitles in the language you choose** in a bar on the screen. It is made mainly for English and German to Turkish; other languages can be chosen too. The source does not matter: Teams, Zoom, YouTube, a video file.
 
-**Recognition and translation run on this computer.** Sound and text are not sent anywhere. The internet is only needed to download the model files once. The program and the models are free.
+**Recognition and translation run on this computer.** Sound and text are not sent anywhere. The internet is only needed to download the model files once. The program and the models are free. If you want, an online service can do the translation: [Online translation](#internet).
 
 > Automatic translation makes mistakes. Check the original for important points such as numbers, dates and contracts; that is what "Also show the original text" is for.
 
@@ -71,6 +71,20 @@ If you close the program or choose another entry without pressing Update, the pr
 | Technical terms | A comma-separated list; helps words to be both heard and written correctly. `Kreuzschiene=router` writes router in the translation. |
 | Desktop | Puts a shortcut on the desktop; after an update it opens the new version. |
 
+## Online translation {#internet}
+
+Translation normally runs on this computer. For better results, choose **DeepL** or **Google Gemini** under **Where to translate** in the **General** tab.
+
+1. Choose the service, click **Get a key** and create an API key with your own account.
+2. Paste the key into the box and press **Test**. If a translated example appears, it works.
+
+- **What is sent:** the text recognised on this computer and a few previous sentences. With Gemini the technical terms are sent too. The sound is not sent.
+- **Do not use it for confidential meetings.** Keep separate saved settings: **On this computer** for Teams, online for YouTube. While online translation is on, the main tab shows the name of the service.
+- **Cost and limits:** the free allowance of the services is limited and may change; check their pages. Google may use text sent on the free tier to improve its products.
+- **If the connection drops, a limit is reached or the quota ends**, the model on this computer takes over. That is why the model files are still needed.
+- The **preview** always runs on this computer; only finished sentences are sent.
+- The key is stored encrypted for your Windows account. It is not part of saved settings and does not move to another computer.
+
 ## Subtitle bar {#serit}
 
 - Drag it with the mouse, resize it at the edges; the position is remembered. **Move to bottom** and **Move to top** place it at the edge of the screen.
@@ -121,13 +135,13 @@ The plugin talks to the program only inside this computer.
 | The level bar does not move | Wrong audio output. Choose the same speaker as in the Teams audio settings. |
 | "The computer cannot keep up" | Choose a lighter quality and close other programs using the graphics card. |
 | "Visual C++ package is missing" | Install Microsoft's vc_redist.x64.exe. |
-| Subtitles come late | Turn on **Show preview**; the translation then appears before the sentence ends. When off, the program waits for the end of the sentence. |
+| Subtitles come late | Turn on **Show preview**; the translation then appears before the sentence ends. When off, the program waits for the end of the sentence; long sentences are split at commas and similar places. |
 | Technical words are wrong | Add them to the Technical terms box in the **General** tab. |
-| Translation makes no sense | The wrong **Spoken language** may be selected. |
+| Translation makes no sense | The wrong **Spoken language** may be selected. If it is right, try [online translation](#internet). |
 | The program does not start subtitles, model error | Press **Check files** in the **General** tab. |
 | The bar does not go below the video | Bring the browser window to the front and wait a few seconds. If the video is not found, the bar stays at the bottom of the window; you can turn off **Follow the video** and place it by hand. |
 | A Stream Deck key is grey | The program is closed. Press the **Start** key or open the program. |
-| Is there a new version? | Click **Check for updates** at the top. The program only goes online then. |
+| Is there a new version? | Click **Check for updates** at the top. The program only looks for updates then. |
 
 ## Open-source components {#lisans}
 

@@ -159,7 +159,7 @@ namespace Technoscope
             Controls.AddRange(new Control[] { lblDegisti, cmbKayit, btnGuncelle, btnSakla, btnDiger });
         }
 
-        bool KayitDegisti { get { var k = seciliKayit == "" ? null : kayitlar.Bul(seciliKayit); return k != null && !AyarKayitlari.Ayni(k.Satirlar, AyarSatirlari()); } }
+        bool KayitDegisti { get { var k = seciliKayit == "" ? null : kayitlar.Bul(seciliKayit); return k != null && !AyarKayitlari.Ayni(k.Satirlar.Any(x => x.StartsWith("N|servis|")) ? k.Satirlar : k.Satirlar.Concat(new[] { "N|servis|0" }).ToArray(), AyarSatirlari()); } }
 
         void KayitlariGoster()
         {
@@ -203,7 +203,9 @@ namespace Technoscope
         {
             var k = kayitlar.Bul(ad); if (k == null) return;
             if (sor && k.Ad != seciliKayit && !KayitSorulsun()) { KayitlariGoster(); return; }
-            AyarlariUygula(k.Satirlar); seciliKayit = k.Ad;
+            // Eski kayıtta çevirinin yeri yazmıyorsa internetsize dönülür: gizli bir toplantının metni farkında olunmadan dışarı gitmesin
+            if (!k.Satirlar.Any(x => x.StartsWith("N|servis|"))) { bool y0 = yukleniyor; yukleniyor = true; cmbServis.SelectedIndex = 0; yukleniyor = y0; }
+            AyarlariUygula(k.Satirlar); seciliKayit = k.Ad; ServisGoster(); ServisUygula();
             if (serit != null && !G.Takip) SeritiYerineKoy();
             DilDegisti(); TerimUygula(); BaslatYazisi(); SesAc(); GorunumDegisti(); KayitlariGoster(); AyarlariKaydet();
         }
@@ -366,6 +368,42 @@ namespace Technoscope
     static partial class Program
     {
         // v2.0 ile gelenlerin denemesi
+        // Sahte hizmetle: istek biçimi, yanıt, hata ve yerel modele dönüş
+        static void InternetSinama(Action<bool, string> k)
+        {
+            var d = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0); d.Start(); string gelen = "", durum = "200 OK", yanit = "";
+            var is_ = new System.Threading.Thread(() =>
+            {
+                try
+                {
+                    while (true) using (var c = d.AcceptTcpClient()) using (var a = c.GetStream())
+                    {
+                        var b = new List<byte>(); var t = new byte[8192]; int bas = -1, boy = 0;
+                        while (bas < 0 || b.Count < bas + boy)
+                        {
+                            int n = a.Read(t, 0, t.Length); if (n <= 0) break; b.AddRange(t.Take(n)); string u = System.Text.Encoding.UTF8.GetString(b.ToArray());
+                            if (bas < 0 && u.Contains("\r\n\r\n")) { bas = u.IndexOf("\r\n\r\n") + 4; boy = int.Parse(System.Text.RegularExpressions.Regex.Match(u, @"Content-Length: (\d+)").Groups[1].Value); }
+                        }
+                        gelen = System.Text.RegularExpressions.Regex.Unescape(System.Text.Encoding.UTF8.GetString(b.ToArray()).Replace("\\\"", "'")); var g = System.Text.Encoding.UTF8.GetBytes(yanit);
+                        var h = System.Text.Encoding.ASCII.GetBytes("HTTP/1.1 " + durum + "\r\nContent-Type: application/json\r\nContent-Length: " + g.Length + "\r\nConnection: close\r\n\r\n"); a.Write(h, 0, h.Length); a.Write(g, 0, g.Length);
+                    }
+                }
+                catch { }
+            }) { IsBackground = true }; is_.Start();
+            string yer = "http://127.0.0.1:" + ((System.Net.IPEndPoint)d.LocalEndpoint).Port; var once = new[] { new Satir { Kaynak = "Guten Tag.", Turkce = "İyi günler." } };
+            var dl = new InternetCeviri(InternetCeviri.DeepL, " abc:fx ") { DeepLAdres = yer }; yanit = "{\"translations\":[{\"detected_source_language\":\"DE\",\"text\":\"Nasılsın?\"}]}";
+            string s = dl.Dene("Wie geht's?", once, "de", "tr", "");
+            k(s == "Nasılsın?" && gelen.StartsWith("POST /v2/translate ") && gelen.Contains("DeepL-Auth-Key abc:fx\r\n") && gelen.Contains("\"text\":[\"Wie geht's?\"]") && gelen.Contains("\"source_lang\":\"DE\",\"target_lang\":\"TR\"") && gelen.Contains("\"context\":\"Guten Tag.\""), "DeepL isteği ve yanıtı");
+            durum = "456 Quota"; yanit = "{\"message\":\"Quota exceeded\"}"; bool bitti = dl.Dene("Hallo", once, "de", "tr", "") == null && dl.Sorun != ""; durum = "200 OK"; gelen = "";
+            k(bitti && dl.Dene("Hallo", once, "de", "tr", "") == null && gelen == "", "Hak bitince yerel çeviriye dönülür, yeniden sorulmaz");
+            var ge = new InternetCeviri(InternetCeviri.Gemini, "xyz") { GeminiAdres = yer }; yanit = "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"düşünce\",\"thought\":true},{\"text\":\"Nasılsın?\\n\"}]}}]}";
+            s = ge.Dene("Wie geht's?", once, "de", "tr", "Yönerge");
+            k(s == "Nasılsın?" && gelen.Contains(":generateContent ") && gelen.Contains("x-goog-api-key: xyz\r\n") && gelen.Contains("\"system_instruction\":{\"parts\":[{\"text\":\"Yönerge\"}]}") && gelen.Contains("{\"role\":\"model\",\"parts\":[{\"text\":\"İyi günler.\"}]}"), "Gemini isteği ve yanıtı");
+            durum = "429 Too Many"; yanit = "{}"; k(ge.Dene("Hallo", once, "de", "tr", "") == null && ge.Sorun != "", "Hizmet sınırında yerel çeviriye dönülür"); d.Stop();
+            k(InternetCeviri.DeepLKodu("en", true) == "EN-US" && InternetCeviri.DeepLKodu("en", false) == "EN" && InternetCeviri.DeepLKodu("no", true) == "NB" && InternetCeviri.DeepLYeri("a") == "https://api.deepl.com", "DeepL dil kodları ve adresi");
+            string gizli = InternetCeviri.Sifrele("anahtar-1"); k(!gizli.Contains("anahtar") && InternetCeviri.Coz(gizli) == "anahtar-1", "Anahtar şifreli saklanır");
+        }
+
         static void EkSinama(Action<bool, string> k)
         {
             int once = Dil.K; Dil.K = 0;
@@ -377,7 +415,11 @@ namespace Technoscope
             string tam, yarim; MetinIsi.Ayir("今日は天気です。明日は", out tam, out yarim); bool ok = tam == "今日は天気です。" && yarim == "明日は";
             MetinIsi.Ayir("यह काम करता है। और फिर", out tam, out yarim); k(ok && tam.EndsWith("।") && yarim != "", "Başka yazılarda cümle sonu");
             var c = new Ceviri { Terimler = AnaForm.VarsayilanTerim };
-            k(c.Sistem("fr", "de").Contains("from French into natural, fluent German") && !c.Sistem("en", "de").Contains("=router") && c.Sistem("en", "tr").Contains("=router"), "Çeviri yönergesi dile göre");
+            InternetSinama(k);
+            Func<string, Taninan> tan = m => { var t = new Taninan { Metin = m, DilKodu = "de" }; double z = 0; foreach (var w in m.Split(' ')) t.Kelimeler.Add(new Kelime { Yazi = " " + w, Bitis = z += 0.4 }); return t; };
+            double bt; var yc = tan("Ich habe ihm gesagt, dass wir morgen nicht kommen können und dass er allein fahren muss");
+            k(yc.SonYanCumle(99, false, out bt) == "Ich habe ihm gesagt," && Math.Abs(bt - 1.6) < 0.01 && yc.SonYanCumle(99, true, out bt) == "Ich habe ihm gesagt, dass wir morgen nicht kommen können" && yc.SonYanCumle(1, true, out bt) == null && tan("Ja, das ist so gut").SonYanCumle(99, true, out bt) == null, "Uzun cümle yan cümlesinden bölünür");
+            k(c.Sistem("fr", "de").Contains("from French into natural, idiomatic German") && !c.Sistem("en", "de").Contains("=router") && c.Sistem("en", "tr").Contains("=router"), "Çeviri yönergesi dile göre");
 
             string g = Path.Combine(Path.GetTempPath(), "technoscope-kayit-" + Guid.NewGuid().ToString("N") + ".txt");
             try

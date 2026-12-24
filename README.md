@@ -19,7 +19,8 @@ by **Kamil Özgen · Technoscope**
 Bilgisayardan çıkan sesi dinler, konuşmayı tanır ve ekranda altyazı gösterir. En çok İngilizce ve Almancadan Türkçeye çeviri için hazırlandı. Teams, Zoom, YouTube ya da video dosyası fark etmez.
 
 - **İnternetsiz:** ses tanıma (Whisper) ve çeviri (Gemma 4) bu bilgisayarda çalışır; ses ve metin dışarı çıkmaz. Modeller bir kez indirilir.
-- **Ücretsiz:** abonelik, hesap ya da API anahtarı yok
+- **İstersen internetli çeviri:** kendi anahtarınla DeepL ya da Google Gemini. Kapalı gelir; açarsan yalnız metin gönderilir, ses gönderilmez.
+- **Ücretsiz:** internetsiz kullanım için abonelik, hesap ya da API anahtarı gerekmez
 - **Ses seçimi:** çıkış (hoparlör, kulaklık, Dante…) ve giriş (mikrofon, line-in); aynı anda yalnız biri dinlenir
 - **Diller:** konuşulan dil ve altyazı dili ayrı seçilir; İngilizce, Almanca, Türkçe ve aramayla bulunan diğer diller
 - **Altyazı şeridi:** her zaman üstte, taşınabilir, gizlenebilir; çeviri, ara çeviri ve orijinal metnin yazı tipi, boyu ve rengi ayrı ayrı ayarlanır
@@ -36,7 +37,8 @@ Bilgisayardan çıkan sesi dinler, konuşmayı tanır ve ekranda altyazı göste
 Listens to what your computer plays, recognises the speech and shows subtitles on screen. Made mainly for English and German to Turkish. Teams, Zoom, YouTube or a video file.
 
 - **Offline:** recognition (Whisper) and translation (Gemma 4) run on this computer; sound and text stay on it. The models are downloaded once.
-- **Free:** no subscription, account or API key
+- **Online translation if you want it:** DeepL or Google Gemini with your own key. Off by default; when on, only the text is sent, never the sound.
+- **Free:** offline use needs no subscription, account or API key
 - **Audio selection:** output (speaker, headset, Dante…) and input (microphone, line-in), one of them at a time
 - **Languages:** spoken and subtitle language are chosen separately; English, German, Turkish and others through a search
 - **Subtitle bar:** always on top, movable, can be hidden; font, size and colour set separately for translation, preview and original text
@@ -52,7 +54,8 @@ Listens to what your computer plays, recognises the speech and shows subtitles o
 Hört mit, was der Computer abspielt, erkennt die Sprache und zeigt Untertitel. Vor allem für Englisch und Deutsch ins Türkische gedacht. Teams, Zoom, YouTube oder eine Videodatei.
 
 - **Offline:** Erkennung (Whisper) und Übersetzung (Gemma 4) laufen auf diesem Computer; Ton und Text bleiben dort. Die Modelle werden einmal geladen.
-- **Kostenlos:** kein Abo, kein Konto, kein API-Schlüssel
+- **Auf Wunsch Online-Übersetzung:** DeepL oder Google Gemini mit eigenem Schlüssel. Standardmäßig aus; eingeschaltet wird nur der Text gesendet, nie der Ton.
+- **Kostenlos:** offline ohne Abo, Konto oder API-Schlüssel
 - **Audioauswahl:** Ausgabe (Lautsprecher, Headset, Dante…) und Eingang (Mikrofon, Line-in), jeweils eines davon
 - **Sprachen:** gesprochene Sprache und Untertitelsprache getrennt wählbar; Englisch, Deutsch, Türkisch und weitere über die Suche
 - **Untertitelleiste:** immer im Vordergrund, verschiebbar, ausblendbar; Schrift, Größe und Farbe für Übersetzung, Vorschau und Originaltext getrennt einstellbar

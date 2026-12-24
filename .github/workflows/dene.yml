@@ -25,7 +25,7 @@ jobs:
           $fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
           $exe = "${ad}_$v.exe"
           & $csc /nologo /target:winexe /platform:x64 /optimize+ /langversion:7.3 /codepage:65001 `
-            /lib:$fw /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.IO.Compression.dll /r:System.Web.Extensions.dll `
+            /lib:$fw /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.IO.Compression.dll /r:System.Web.Extensions.dll /r:System.Security.dll `
             /win32icon:app.ico /resource:logo_small.png,logo.png /resource:streamdeck\com.technoscope.canlialtyazi.streamDeckPlugin,eklenti.streamDeckPlugin `
             /resource:kilavuz\tr.md,kilavuz-tr.md /resource:kilavuz\en.md,kilavuz-en.md /resource:kilavuz\de.md,kilavuz-de.md /out:$exe *.cs
           if ($LASTEXITCODE -ne 0) { throw "Derleme başarısız" }
@@ -56,7 +56,7 @@ jobs:
           $fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
           $exe = "${ad}_$v.exe"
           & $csc /nologo /target:winexe /platform:x64 /optimize+ /langversion:7.3 /codepage:65001 `
-            /lib:$fw /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.IO.Compression.dll /r:System.Web.Extensions.dll `
+            /lib:$fw /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.IO.Compression.dll /r:System.Web.Extensions.dll /r:System.Security.dll `
             /win32icon:app.ico /resource:logo_small.png,logo.png /resource:streamdeck\com.technoscope.canlialtyazi.streamDeckPlugin,eklenti.streamDeckPlugin `
             /resource:kilavuz\tr.md,kilavuz-tr.md /resource:kilavuz\en.md,kilavuz-en.md /resource:kilavuz\de.md,kilavuz-de.md /out:$exe *.cs
           if ($LASTEXITCODE -ne 0) { throw "Derleme başarısız" }
@@ -69,6 +69,12 @@ jobs:
           $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--selftest","selftest.txt" -Wait -PassThru
           Get-Content selftest.txt
           if ($p.ExitCode -ne 0) { throw "Test başarısız" }
+      - name: Çeviri hizmetlerinin adresi ve hata yolu
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--internet","internet.txt" -Wait -PassThru
+          Get-Content internet.txt -Encoding UTF8
+          if ($p.ExitCode -ne 0) { throw "Hizmetlerden beklenen yanıt gelmedi" }
       - name: Stream Deck eklentisi
         if: always()
         shell: pwsh

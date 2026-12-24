@@ -1,0 +1,217 @@
+// Technoscope Canlı Altyazı · isteğe bağlı internetli çeviri
+// by Kamil Özgen · Technoscope — MIT License
+// Yalnız kullanıcı seçerse çalışır. Ses hiçbir zaman gönderilmez; bu bilgisayarda tanınan cümlenin metni gönderilir.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Web.Script.Serialization;
+using System.Windows.Forms;
+
+namespace Technoscope
+{
+    // Hizmetin döndürdüğü anlaşılır hata. Kalici: anahtar / kota sorunu, yeniden denemek işe yaramaz
+    class ServisHatasi : Exception { public bool Kalici; public ServisHatasi(string s, bool kalici) : base(s) { Kalici = kalici; } }
+
+    class InternetCeviri
+    {
+        public const int Yok = 0, DeepL = 1, Gemini = 2;
+        public static readonly string[] Adlar = { "", "DeepL", "Google Gemini" };
+        public static readonly string[] AnahtarSayfasi = { "", "https://www.deepl.com/pro-api", "https://aistudio.google.com/apikey" };
+        const string GeminiModel = "gemini-3.5-flash-lite";
+
+        public readonly int Tur; readonly string anahtar;
+        public string DeepLAdres, GeminiAdres = "https://generativelanguage.googleapis.com"; // denemede sahte sunucu
+        DateTime bekle = DateTime.MinValue; volatile bool durdu; public volatile string Sorun = "";
+        static readonly JavaScriptSerializer js = new JavaScriptSerializer();
+
+        public InternetCeviri(int tur, string anahtar) { Tur = tur; this.anahtar = (anahtar ?? "").Trim(); DeepLAdres = DeepLYeri(this.anahtar); }
+        public string Ad { get { return Adlar[Tur]; } }
+        public static string DeepLYeri(string a) { return a.EndsWith(":fx") ? "https://api-free.deepl.com" : "https://api.deepl.com"; }
+
+        // Çeviri olmazsa null döner; altyazı kesilmesin diye bu bilgisayardaki model kullanılır
+        public string Dene(string metin, IList<Satir> onceki, string kaynak, string hedef, string yonerge)
+        {
+            if (durdu || DateTime.UtcNow < bekle) return null;
+            try { string s = Cevir(metin, onceki, kaynak, hedef, yonerge, 5000); if (s == "") return null; Sorun = ""; return s; }
+            catch (ServisHatasi x) { Sorun = x.Message; if (x.Kalici) durdu = true; else bekle = DateTime.UtcNow.AddSeconds(20); return null; }
+        }
+
+        public string Cevir(string metin, IList<Satir> onceki, string kaynak, string hedef, string yonerge, int ms)
+        {
+            if (anahtar == "") throw new ServisHatasi(Dil.T("anahtar girilmemiş", "no key entered", "kein Schlüssel eingegeben"), true);
+            return MetinIsi.TekSatir(Tur == DeepL ? DeepLCevir(metin, onceki, kaynak, hedef, ms) : GeminiCevir(metin, onceki, yonerge, ms));
+        }
+
+        // DeepL'de hedef olarak İngilizce ve Portekizcenin türü de yazılır; Norveççe "NB"dir
+        internal static string DeepLKodu(string kod, bool hedef)
+        {
+            if (kod == "no" || kod == "nn") return "NB";
+            if (hedef && kod == "en") return "EN-US"; if (hedef && kod == "pt") return "PT-PT";
+            return kod.ToUpperInvariant();
+        }
+
+        string DeepLCevir(string metin, IList<Satir> onceki, string kaynak, string hedef, int ms)
+        {
+            var g = new Dictionary<string, object> { { "text", new[] { metin } }, { "source_lang", DeepLKodu(kaynak, false) }, { "target_lang", DeepLKodu(hedef, true) } };
+            if (onceki.Count > 0) g["context"] = string.Join(" ", onceki.Select(o => o.Kaynak).ToArray()); // bağlam kotadan düşmez
+            var b = new Dictionary<string, string> { { "Authorization", "DeepL-Auth-Key " + anahtar } };
+            string j;
+            try { j = Gonder(DeepLAdres + "/v2/translate", b, js.Serialize(g), ms); }
+            catch (ServisHatasi x)
+            {
+                // Anahtarın hangi adrese ait olduğu her zaman yazısından anlaşılmaz
+                if (!x.Kalici || son != 403 || !DeepLAdres.Contains(".deepl.com")) throw;
+                DeepLAdres = DeepLAdres.Contains("api-free") ? "https://api.deepl.com" : "https://api-free.deepl.com";
+                j = Gonder(DeepLAdres + "/v2/translate", b, js.Serialize(g), ms);
+            }
+            return DeepLOku(j);
+        }
+        internal static string DeepLOku(string j) { return Yol(js.DeserializeObject(j), "translations", 0, "text") as string ?? ""; }
+
+        string GeminiCevir(string metin, IList<Satir> onceki, string yonerge, int ms)
+        {
+            var tur = new List<object>(); Action<string, string> ekle = (rol, s) => tur.Add(new { role = rol, parts = new[] { new { text = s } } });
+            foreach (var o in onceki) { ekle("user", "<text>" + o.Kaynak + "</text>"); ekle("model", o.Turkce); }
+            ekle("user", "<text>" + metin + "</text>");
+            string g = js.Serialize(new { system_instruction = new { parts = new[] { new { text = yonerge } } }, contents = tur, generationConfig = new { maxOutputTokens = 1000, thinkingConfig = new { thinkingLevel = "minimal" } } });
+            return GeminiOku(Gonder(GeminiAdres + "/v1beta/models/" + GeminiModel + ":generateContent", new Dictionary<string, string> { { "x-goog-api-key", anahtar } }, g, ms));
+        }
+        internal static string GeminiOku(string j)
+        {
+            var p = Yol(js.DeserializeObject(j), "candidates", 0, "content", "parts") as IEnumerable; if (p == null) return "";
+            var sb = new StringBuilder(); foreach (var x in p) if (!true.Equals(Yol(x, "thought"))) sb.Append(Yol(x, "text") as string);
+            return sb.ToString();
+        }
+
+        static object Yol(object o, params object[] yol)
+        {
+            foreach (var y in yol)
+            {
+                var d = o as Dictionary<string, object>; var l = o as object[];
+                if (y is string && d != null) { if (!d.TryGetValue((string)y, out o)) return null; }
+                else if (y is int && l != null && l.Length > (int)y) o = l[(int)y];
+                else return null;
+            }
+            return o;
+        }
+
+        int son; // son HTTP durumu
+        string Gonder(string adres, Dictionary<string, string> baslik, string govde, int ms)
+        {
+            son = 0;
+            try
+            {
+                ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; // TLS 1.2
+                var r = (HttpWebRequest)WebRequest.Create(adres); r.Method = "POST"; r.ContentType = "application/json"; r.Timeout = ms; r.ReadWriteTimeout = ms; r.ServicePoint.Expect100Continue = false;
+                if (r.Proxy != null) r.Proxy.Credentials = CredentialCache.DefaultCredentials;
+                foreach (var b in baslik) r.Headers[b.Key] = b.Value;
+                var v = Encoding.UTF8.GetBytes(govde); using (var s = r.GetRequestStream()) s.Write(v, 0, v.Length);
+                using (var y = r.GetResponse()) using (var s = new StreamReader(y.GetResponseStream(), Encoding.UTF8)) return s.ReadToEnd();
+            }
+            catch (WebException x)
+            {
+                var y = x.Response as HttpWebResponse; string ic = "";
+                if (y != null) { son = (int)y.StatusCode; try { using (var s = new StreamReader(y.GetResponseStream(), Encoding.UTF8)) ic = s.ReadToEnd(); } catch { } y.Close(); }
+                throw Hata(son, ic, x.Message);
+            }
+            catch (IOException x) { throw new ServisHatasi(x.Message, false); }
+        }
+
+        internal static ServisHatasi Hata(int kod, string govde, string yedek)
+        {
+            if (kod == 401 || kod == 403 || kod == 400 && govde.Contains("API_KEY_INVALID") || kod == 400 && govde.Contains("API key not valid"))
+                return new ServisHatasi(Dil.T("anahtar kabul edilmedi", "the key was not accepted", "der Schlüssel wurde nicht akzeptiert"), true);
+            if (kod == 456) return new ServisHatasi(Dil.T("karakter hakkı bitti", "the character quota is used up", "das Zeichenkontingent ist aufgebraucht"), true);
+            if (kod == 429 || kod == 529) return new ServisHatasi(Dil.T("hizmetin sınırına ulaşıldı", "the limit of the service was reached", "das Limit des Dienstes ist erreicht"), false);
+            if (kod == 0) return new ServisHatasi(Dil.T("bağlantı yok", "no connection", "keine Verbindung") + " (" + yedek + ")", false);
+            string m = ""; try { var o = js.DeserializeObject(govde); m = Yol(o, "message") as string ?? Yol(o, "error", "message") as string ?? ""; } catch { }
+            return new ServisHatasi("HTTP " + kod + (m == "" ? "" : ": " + (m.Length > 120 ? m.Substring(0, 120) + "…" : m)), kod >= 400 && kod < 500 && kod != 400 && kod != 408);
+        }
+
+        // Anahtarlar Windows hesabına bağlı şifreyle saklanır; ayar kayıtlarına ve ayar dosyasına yazılmaz
+        static string AnahtarDosyasi { get { return Path.Combine(Path.GetDirectoryName(AnaForm.AyarDosyasi), "CanliAltyazi-Anahtar.txt"); } }
+        public static string[] AnahtarOku()
+        {
+            var a = new[] { "", "", "" };
+            try { foreach (var s in File.ReadAllLines(AnahtarDosyasi)) { var p = s.Split('|'); int n = int.Parse(p[0]); a[n] = Coz(p[1]); } } catch { }
+            return a;
+        }
+        public static void AnahtarYaz(string[] a)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(AnahtarDosyasi));
+            File.WriteAllLines(AnahtarDosyasi, Enumerable.Range(1, 2).Where(i => a[i] != "").Select(i => i + "|" + Sifrele(a[i])).ToArray());
+        }
+        internal static string Sifrele(string s) { return Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(s), null, DataProtectionScope.CurrentUser)); }
+        internal static string Coz(string s) { return Encoding.UTF8.GetString(ProtectedData.Unprotect(Convert.FromBase64String(s), null, DataProtectionScope.CurrentUser)); }
+    }
+
+    // Genel sekmesindeki "Çeviri nerede yapılsın" bölümü
+    partial class AnaForm
+    {
+        ComboBox cmbServis; TextBox txtAnahtar; Button btnAnahtarDene; LinkLabel lnkAnahtar; Label lblServis, lblTanitim; string[] anahtarlar = { "", "", "" };
+        int Servis { get { return cmbServis == null ? 0 : Math.Max(0, cmbServis.SelectedIndex); } }
+
+        void ServisKur(Panel p, int x, int y)
+        {
+            if (!Demo) anahtarlar = InternetCeviri.AnahtarOku();
+            p.Controls.Add(Et(Dil.T("Çeviri nerede", "Where to translate", "Wo übersetzen"), 12, y + 3));
+            cmbServis = new ComboBox { Location = new Point(x, y), Size = new Size(320, 26), DropDownStyle = ComboBoxStyle.DropDownList };
+            cmbServis.Items.AddRange(new object[] { Dil.T("Bu bilgisayarda · internetsiz", "On this computer · offline", "Auf diesem Computer · offline"), Dil.T("DeepL · internet", "DeepL · internet", "DeepL · Internet"), Dil.T("Google Gemini · internet", "Google Gemini · internet", "Google Gemini · Internet") });
+            txtAnahtar = new TextBox { Location = new Point(x + 330, y), Size = new Size(240, 26), UseSystemPasswordChar = true };
+            btnAnahtarDene = new Button { Text = Dil.T("Dene", "Test", "Testen"), Location = new Point(x + 578, y - 1), Size = new Size(80, 28), FlatStyle = FlatStyle.System };
+            lnkAnahtar = new LinkLabel { Text = Dil.T("Anahtar al", "Get a key", "Schlüssel holen"), Location = new Point(x + 666, y + 4), AutoSize = true, LinkColor = Tema.Koyu ? AcikMavi : Tema.Mavi };
+            lblServis = new Label { Location = new Point(x, y + 32), Size = new Size(752, 40), Tag = "sabit" };
+            new ToolTip().SetToolTip(txtAnahtar, Dil.T("Hizmetin verdiği anahtar. Bu bilgisayarda şifreli saklanır.", "The key from the service. Stored encrypted on this computer.", "Der Schlüssel des Dienstes. Wird verschlüsselt auf diesem Computer gespeichert."));
+            cmbServis.SelectedIndex = 0;
+            cmbServis.SelectedIndexChanged += (o, e) => { ServisGoster(); ServisUygula(); if (!yukleniyor) AyarDegisti(); };
+            txtAnahtar.TextChanged += (o, e) => { if (servisYaziyor || Servis == 0) return; anahtarlar[Servis] = txtAnahtar.Text.Trim(); try { if (!Demo) InternetCeviri.AnahtarYaz(anahtarlar); } catch (Exception x2) { ServisYaz(x2.Message, true); } ServisUygula(); };
+            btnAnahtarDene.Click += (o, e) => AnahtarDene();
+            lnkAnahtar.LinkClicked += (o, e) => { try { System.Diagnostics.Process.Start(InternetCeviri.AnahtarSayfasi[Servis]); } catch { } };
+            p.Controls.AddRange(new Control[] { cmbServis, txtAnahtar, btnAnahtarDene, lnkAnahtar, lblServis }); ServisGoster();
+        }
+
+        bool servisYaziyor;
+        void ServisGoster()
+        {
+            if (lblTanitim != null) lblTanitim.Text = Dil.T("Konuşmayı seçtiğin dilde altyazıya çevirir", "Turns speech into subtitles in your language", "Macht aus Sprache Untertitel in Ihrer Sprache") + (Servis == 0 ? Dil.T(" · internetsiz", " · offline", " · offline") : Dil.T(" · çeviri: ", " · translation: ", " · Übersetzung: ") + InternetCeviri.Adlar[Servis]);
+            bool var = Servis != 0; txtAnahtar.Visible = btnAnahtarDene.Visible = lnkAnahtar.Visible = var;
+            servisYaziyor = true; txtAnahtar.Text = anahtarlar[Servis]; servisYaziyor = false;
+            if (!var) ServisYaz(Dil.T("Ses ve metin bu bilgisayardan çıkmaz.", "Sound and text stay on this computer.", "Ton und Text bleiben auf diesem Computer."), false);
+            else ServisYaz(Dil.T("Konuşmanın metni internetteki " + InternetCeviri.Adlar[Servis] + " hizmetine gönderilir, ses gönderilmez. Gizli toplantılarda kullanmayın. Bağlantı yoksa ya da hak biterse çeviri bu bilgisayarda sürer.",
+                "The text of the speech is sent to " + InternetCeviri.Adlar[Servis] + ", the sound is not. Do not use it for confidential meetings. Without a connection or quota, translation continues on this computer.",
+                "Der Text der Rede wird an " + InternetCeviri.Adlar[Servis] + " gesendet, der Ton nicht. Nicht für vertrauliche Besprechungen verwenden. Ohne Verbindung oder Kontingent wird auf diesem Computer übersetzt."), true);
+        }
+        void ServisYaz(string s, bool uyari) { lblServis.Text = s; lblServis.ForeColor = uyari ? (Tema.Koyu ? Color.FromArgb(255, 190, 90) : Color.FromArgb(170, 90, 0)) : Tema.Ikincil; }
+
+        void ServisUygula() { var h = hat; if (h != null) h.C.Internet = YeniServis(); }
+        InternetCeviri YeniServis() { return Servis == 0 ? null : new InternetCeviri(Servis, anahtarlar[Servis]); }
+
+        void AnahtarDene()
+        {
+            var s = YeniServis(); if (s == null) return; int t = Servis; btnAnahtarDene.Enabled = false;
+            string k = cmbKaynak.Kod == cmbHedef.Kod ? "en" : cmbKaynak.Kod, h = cmbHedef.Kod == k ? "tr" : cmbHedef.Kod;
+            new System.Threading.Thread(() =>
+            {
+                string sonuc; bool ok = false; var sa = System.Diagnostics.Stopwatch.StartNew();
+                try { sonuc = s.Cevir(k == "de" ? "Guten Morgen, schön, dass ihr da seid." : "Good morning, it's great to have you here.", new Satir[0], k == "de" ? "de" : "en", h == "en" && k != "de" ? "tr" : h, new Ceviri().Sistem(k == "de" ? "de" : "en", h == "en" && k != "de" ? "tr" : h), 10000); ok = sonuc != ""; if (!ok) sonuc = Dil.T("boş yanıt", "empty answer", "leere Antwort"); }
+                catch (Exception x) { sonuc = x.Message; }
+                double sn = sa.Elapsed.TotalSeconds;
+                Ui(() => { btnAnahtarDene.Enabled = true; if (Servis != t) return; ServisYaz(ok ? "✓ " + Dil.T("Çalışıyor", "It works", "Funktioniert") + " (" + sn.ToString("0.0", Dil.Kultur) + " s): " + sonuc : "✕ " + sonuc, !ok); if (ok) ServisUygula(); });
+            }) { IsBackground = true }.Start();
+        }
+
+        // Ana sekmede hep görünür: metnin dışarı gittiği unutulmasın
+        string ServisDurumu(Hat h)
+        {
+            var i = h.C.Internet; if (i == null) return "";
+            return "  ·  " + Dil.T("internet: ", "internet: ", "Internet: ") + i.Ad + (i.Sorun == "" ? "" : " ✕ " + i.Sorun + Dil.T(", bu bilgisayarda çevriliyor", ", translating on this computer", ", wird auf diesem Computer übersetzt"));
+        }
+    }
+}
