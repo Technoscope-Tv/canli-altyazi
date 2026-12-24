@@ -125,6 +125,13 @@ Die Schaltfläche **Browser…** im Reiter Untertitel öffnet den eigenen Browse
 - Solange das Fenster offen ist, wird das Internet benutzt und das Video zweimal geladen. Erkennung und Übersetzung laufen weiterhin auf Ihrem Computer.
 - Beim Schließen des Fensters stoppen auch die Untertitel.
 
+## Wortbedeutung {#kelime}
+
+Für alle, die eine Sprache lernen: Ist **Originaltext auch anzeigen** an, die Maus auf einem Wort des Originaltexts ruhen lassen. Ein kleines Feld zeigt, was das Wort **in diesem Satz** bedeutet, und die Wörterbuchform (Artikel und Plural bei Nomen, Infinitiv bei Verben).
+
+- Solange die Maus auf dem Text steht, ändern sich die Untertitel nicht. Im eigenen Browser des Programms hält auch das Video an und läuft weiter, wenn Sie die Maus wegziehen.
+- Die Bedeutung liefert das Übersetzungsmodell auf Ihrem Computer, ohne Internet. Sie kann gelegentlich falsch sein.
+
 ## Tastenkürzel {#kisayol}
 
 Im Reiter **Tastenkürzel** in ein Feld klicken und die Tasten drücken (z. B. Strg + Alt + S). Die Kürzel wirken auch, während ein anderes Programm aktiv ist. **Entf** leert das Feld. Steht dort „Von einem anderen Programm belegt“, andere Tasten wählen.

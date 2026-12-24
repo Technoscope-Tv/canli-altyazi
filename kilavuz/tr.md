@@ -125,6 +125,13 @@ Altyazı sekmesindeki **Tarayıcı…** düğmesi programın kendi tarayıcısı
 - Pencere açıkken internete girilir ve video iki kez indirilir. Tanıma ve çeviri yine bilgisayarınızda yapılır.
 - Pencereyi kapatınca altyazı da durur.
 
+## Kelime anlamı {#kelime}
+
+Dil öğrenenler için: **Orijinal metni de göster** açıkken fareyi orijinal metindeki bir kelimenin üstünde durdurun. Küçük bir kutuda kelimenin **o cümledeki** anlamı ve sözlükteki hâli çıkar (isimde artikel ve çoğul, fiilde mastar).
+
+- Fare yazının üstündeyken altyazı değişmez. Programın tarayıcısında video da durur, fareyi çekince sürer.
+- Anlamı bilgisayarınızdaki çeviri modeli verir, internet gerekmez. Ara sıra yanılabilir.
+
 ## Klavye kısayolları {#kisayol}
 
 **Kısayollar** sekmesinde bir kutuya tıklayıp tuşlara basın (ör. Ctrl + Alt + S). Kısayollar başka bir programdayken de çalışır. **Sil** tuşu kutuyu boşaltır. "Başka bir program kullanıyor" yazarsa başka bir tuş seçin.

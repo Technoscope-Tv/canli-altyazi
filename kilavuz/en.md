@@ -125,6 +125,13 @@ The **Browser…** button on the Subtitles tab opens the program's own browser. 
 - While the window is open it uses the internet and downloads the video twice. Recognition and translation still run on your computer.
 - Closing the window also stops the subtitles.
 
+## Word meaning {#kelime}
+
+For language learners: with **Also show the original text** on, rest the mouse on a word of the original text. A small box shows what the word means **in that sentence** and its dictionary form (article and plural for nouns, infinitive for verbs).
+
+- While the mouse is on the text, the subtitles do not change. In the program's own browser the video also pauses and continues when you move the mouse away.
+- The meaning comes from the translation model on your computer, no internet needed. It can occasionally be wrong.
+
 ## Keyboard shortcuts {#kisayol}
 
 In the **Shortcuts** tab click a box and press the keys (e.g. Ctrl + Alt + S). Shortcuts also work while you are in another program. **Delete** clears the box. If it says "Used by another program", choose other keys.

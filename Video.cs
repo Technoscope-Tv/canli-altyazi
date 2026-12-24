@@ -1,4 +1,4 @@
-// Program içindeki video penceresi: izlenen videonun ikinci bir kopyası önden, hızla ve sessizce oynar. Altyazı onun sesinden
+﻿// Program içindeki video penceresi: izlenen videonun ikinci bir kopyası önden, hızla ve sessizce oynar. Altyazı onun sesinden
 // hazırlanır ve izlenen video o ana gelince yazılır; böylece yazı gecikmez. Canlı yayında önden oynatılacak bir şey olmadığından çalışmaz.
 using System;
 using System.Collections.Generic;
@@ -238,7 +238,7 @@ namespace Technoscope
 
         public void Komut(string k) { Calistir(asil, k); }
 
-        static void Resimle(string yol) { var b = Screen.PrimaryScreen.Bounds; using (var m = new Bitmap(b.Width, b.Height)) { using (var g = Graphics.FromImage(m)) g.CopyFromScreen(b.Location, Point.Empty, b.Size); m.Save(yol); } }
+        internal static void Resimle(string yol) { var b = Screen.PrimaryScreen.Bounds; using (var m = new Bitmap(b.Width, b.Height)) { using (var g = Graphics.FromImage(m)) g.CopyFromScreen(b.Location, Point.Empty, b.Size); m.Save(yol); } }
         // --video-dene <çıktı> <video>: gerçek Windows'ta pencereyi açar, iki kopyanın farkını ve gelen sesi ölçer
         public static int Dene(string cikti, string adres)
         {
@@ -323,11 +323,19 @@ namespace Technoscope
         {
             var sb = new StringBuilder(); var sw = System.Diagnostics.Stopwatch.StartNew(); var c = CultureInfo.InvariantCulture; int resim = 0; double sonAn = -1; bool gec = false;
             Action<string> yaz = x => sb.AppendLine(sw.Elapsed.TotalSeconds.ToString("0.0", c) + "  " + x);
-            var f = new AnaForm(); var t = new System.Windows.Forms.Timer { Interval = 20 }; int son = -1, tur = 0;
-            f.Shown += (o, e) => { f.cmbKalite.SelectedIndex = kalite; f.G.Mod = 0; f.VideoAc(dosya); if (f.video == null) { yaz("HATA pencere açılmadı: " + f.lblDurum.Text); f.Close(); } else t.Start(); };
+            var f = new AnaForm(); bool kelimeTamam = false; int kelimeTur = 0; var t = new System.Windows.Forms.Timer { Interval = 20 }; int son = -1, tur = 0;
+            f.Shown += (o, e) => { f.cmbKalite.SelectedIndex = kalite; f.G.Mod = 0; f.G.Orijinal.Goster = true; f.G.TakipIc = true; f.VideoAc(dosya); if (f.video == null) { yaz("HATA pencere açılmadı: " + f.lblDurum.Text); f.Close(); } else t.Start(); };
             t.Tick += (o, e) =>
             {
-                var v = f.video; if (v == null) { t.Stop(); f.Close(); return; }
+                var v = f.video; if (v == null) { t.Stop(); f.Close(); return; } v.TopMost = true;
+                // Fare bir kelimenin üstüne götürülür: kutu çıkmalı, video durmalı; çekilince sürmeli
+                if (f.gosterilen == 1 && f.serit != null && !kelimeTamam)
+                {
+                    kelimeTur++; var se = f.serit; if (kelimeTur == 1) sw.Stop();
+                    if (kelimeTur == 20 || kelimeTur == 24) for (int y = se.Height - 1; y > 0 && f.bakilan == null; y -= 4) for (int x = 0; x < se.Width; x += 6) { var q = se.KelimeBul(new Point(x, y)); if (q != null && q.Yazi.Length > 6) { Cursor.Position = new Point(q.Yer.X + q.Yer.Width / 2 + (kelimeTur == 24 ? 1 : 0), q.Yer.Y + q.Yer.Height / 2); y = 0; break; } }
+                    if (kelimeTur > 60 && f.anlamlar.Count > 0 && f.kutu != null) { var a = f.anlamlar.Values.First(); yaz("KELİME " + (f.bakilan == null ? "?" : f.bakilan.Yazi) + " → " + a[0] + " | " + a[1] + "  video " + (v.A.Dur ? "durdu" : "DURMADI")); Application.DoEvents(); VideoForm.Resimle(cikti + ".kelime.png"); if (!v.A.Dur) gec = true; Cursor.Position = new Point(5, 5); kelimeTamam = true; sw.Start(); }
+                    else if (kelimeTur > 1500) { yaz("HATA kelime anlamı gelmedi"); gec = kelimeTamam = true; Cursor.Position = new Point(5, 5); sw.Start(); }
+                }
                 double an = v.An; if (tur++ % 250 == 0) yaz("an " + an.ToString("0.0", c) + " önde " + v.E.Fark.ToString("0.0", c) + " cümle " + f.zamanli.Count + (v.E.Bekliyor ? " bekliyor" : "") + "  " + f.lblDurum.Text);
                 if (f.gosterilen != son && f.gosterilen >= 0)
                 {
