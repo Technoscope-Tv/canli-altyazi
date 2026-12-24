@@ -372,10 +372,62 @@ namespace Technoscope
 
     static partial class Program
     {
+        // Video durup devam edince: boşta kalan bağlantı ölmüşse ya da hizmet "yavaşla" derse çeviri yerel modele düşmemeli
+        static void BaglantiSinama(Action<bool, string> k)
+        {
+            var d = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0); d.Start(); int baglanti = 0, istek = 0; Func<int, int, string> davran = (b, i) => "200 OK";
+            new System.Threading.Thread(() =>
+            {
+                try
+                {
+                    while (true)
+                    {
+                        var c = d.AcceptTcpClient(); int no = ++baglanti;
+                        new System.Threading.Thread(() =>
+                        {
+                            try
+                            {
+                                using (c) using (var a = c.GetStream()) for (int sira = 1; ; sira++)
+                                {
+                                    string u = ""; int bas = -1, boy = 0; var t = new byte[8192];
+                                    while (bas < 0 || u.Length < bas + boy)
+                                    {
+                                        int n = a.Read(t, 0, t.Length); if (n <= 0) return; u += System.Text.Encoding.GetEncoding(28591).GetString(t, 0, n);
+                                        if (bas < 0 && u.Contains("\r\n\r\n")) { bas = u.IndexOf("\r\n\r\n") + 4; boy = int.Parse(System.Text.RegularExpressions.Regex.Match(u, @"Content-Length: (\d+)").Groups[1].Value); }
+                                    }
+                                    istek++; string s = davran(no, sira);
+                                    if (s == "sus") { System.Threading.Thread.Sleep(15000); return; }
+                                    if (s == "kapat") return;
+                                    var g = System.Text.Encoding.UTF8.GetBytes(s == "200 OK" ? "{\"translations\":[{\"text\":\"Tamam\"}]}" : "{}");
+                                    var h = System.Text.Encoding.ASCII.GetBytes("HTTP/1.1 " + s + "\r\nContent-Type: application/json\r\nContent-Length: " + g.Length + "\r\n\r\n"); a.Write(h, 0, h.Length); a.Write(g, 0, g.Length);
+                                }
+                            }
+                            catch { }
+                        }) { IsBackground = true }.Start();
+                    }
+                }
+                catch { }
+            }) { IsBackground = true }.Start();
+            string yer = "http://127.0.0.1:" + ((System.Net.IPEndPoint)d.LocalEndpoint).Port;
+            Func<string> cevir = null; Action yeni = () => { var x = new InternetCeviri(InternetCeviri.DeepL, "abc:fx") { DeepLAdres = yer }; cevir = () => x.Dene("Hallo", new Satir[0], "de", "tr", ""); };
+            foreach (var olu in new[] { "sus", "kapat" })
+            {
+                yeni(); int ilk = baglanti + 1; davran = (b, i) => b <= ilk && i > 1 ? olu : "200 OK"; var sa = System.Diagnostics.Stopwatch.StartNew();
+                bool bir = cevir() == "Tamam", iki = cevir() == "Tamam"; k(bir && iki && sa.ElapsedMilliseconds < 5000, "Ölü bağlantıdan sonra internetli çeviri sürer (" + olu + ", " + sa.ElapsedMilliseconds + " ms)");
+            }
+            foreach (var kod in new[] { "429 Too Many Requests", "503 Service Unavailable", "403 Forbidden" })
+            {
+                yeni(); davran = (b, i) => "200 OK"; bool bir = cevir() == "Tamam"; int bas = istek; davran = (b, i) => istek - bas <= 2 ? kod : "200 OK";
+                k(bir && cevir() == "Tamam", "Geçici hatada internetli çeviri sürer (" + kod + ")");
+            }
+            d.Stop();
+        }
+
         // v2.0 ile gelenlerin denemesi
         // Sahte hizmetle: istek biçimi, yanıt, hata ve yerel modele dönüş
         static void InternetSinama(Action<bool, string> k)
         {
+            BaglantiSinama(k);
             var d = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0); d.Start(); string gelen = "", durum = "200 OK", yanit = "";
             var is_ = new System.Threading.Thread(() =>
             {

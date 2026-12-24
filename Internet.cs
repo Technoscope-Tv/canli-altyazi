@@ -1,4 +1,4 @@
-// Technoscope Canlı Altyazı · isteğe bağlı internetli çeviri
+﻿// Technoscope Canlı Altyazı · isteğe bağlı internetli çeviri
 // by Kamil Özgen · Technoscope — MIT License
 // Yalnız kullanıcı seçerse çalışır. Ses hiçbir zaman gönderilmez; bu bilgisayarda tanınan cümlenin metni gönderilir.
 using System;
@@ -11,13 +11,14 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 namespace Technoscope
 {
     // Hizmetin döndürdüğü anlaşılır hata. Kalici: anahtar / kota sorunu, yeniden denemek işe yaramaz
-    class ServisHatasi : Exception { public bool Kalici; public ServisHatasi(string s, bool kalici) : base(s) { Kalici = kalici; } }
+    class ServisHatasi : Exception { public bool Kalici; public int Kod; public ServisHatasi(string s, bool kalici) : base(s) { Kalici = kalici; } }
 
     class InternetCeviri
     {
@@ -28,7 +29,7 @@ namespace Technoscope
 
         public readonly int Tur; readonly string anahtar;
         public string DeepLAdres, GeminiAdres = "https://generativelanguage.googleapis.com"; // denemede sahte sunucu
-        DateTime bekle = DateTime.MinValue; volatile bool durdu; public volatile string Sorun = "";
+        DateTime bekle = DateTime.MinValue; int ustUste, grup; volatile bool durdu, calisti; public volatile string Sorun = "";
         static readonly JavaScriptSerializer js = new JavaScriptSerializer();
 
         public InternetCeviri(int tur, string anahtar) { Tur = tur; this.anahtar = (anahtar ?? "").Trim(); DeepLAdres = DeepLYeri(this.anahtar); }
@@ -39,8 +40,24 @@ namespace Technoscope
         public string Dene(string metin, IList<Satir> onceki, string kaynak, string hedef, string yonerge)
         {
             if (durdu || DateTime.UtcNow < bekle) return null;
-            try { string s = Cevir(metin, onceki, kaynak, hedef, yonerge, 5000); if (s == "") return null; Sorun = ""; return s; }
-            catch (ServisHatasi x) { Sorun = x.Message; if (x.Kalici) durdu = true; else bekle = DateTime.UtcNow.AddSeconds(20); return null; }
+            // Video durunca bağlantı boşta kalır ve karşı taraf onu kapatır; ilk istek o ölü bağlantıya gidebilir.
+            // Bu yüzden tek hatada yerel çeviriye geçilmez, yeni bağlantıyla yeniden denenir
+            var sa = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; ; i++)
+            {
+                try
+                {
+                    string s = Cevir(metin, onceki, kaynak, hedef, yonerge, i == 0 ? 3000 : 4000); if (s == "") return null;
+                    Sorun = ""; calisti = true; ustUste = 0; return s;
+                }
+                catch (ServisHatasi x)
+                {
+                    bool kalici = x.Kalici && !(calisti && x.Kod == 403); // az önce çalışan anahtar bir anda geçersiz olmaz
+                    if (!kalici && i < 3 && sa.ElapsedMilliseconds < 4000) { Interlocked.Increment(ref grup); Thread.Sleep(x.Kod == 0 ? 50 : 400 << i); continue; }
+                    Sorun = x.Message; if (kalici) durdu = true; else bekle = DateTime.UtcNow.AddSeconds(Math.Min(20, 2 << Math.Min(4, ustUste++)));
+                    return null;
+                }
+            }
         }
 
         public string Cevir(string metin, IList<Satir> onceki, string kaynak, string hedef, string yonerge, int ms)
@@ -67,7 +84,7 @@ namespace Technoscope
             catch (ServisHatasi x)
             {
                 // Anahtarın hangi adrese ait olduğu her zaman yazısından anlaşılmaz
-                if (!x.Kalici || son != 403 || !DeepLAdres.Contains(".deepl.com")) throw;
+                if (calisti || !x.Kalici || x.Kod != 403 || !DeepLAdres.Contains(".deepl.com")) throw;
                 DeepLAdres = DeepLAdres.Contains("api-free") ? "https://api.deepl.com" : "https://api-free.deepl.com";
                 j = Gonder(DeepLAdres + "/v2/translate", b, js.Serialize(g), ms);
             }
@@ -110,6 +127,7 @@ namespace Technoscope
             {
                 ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; // TLS 1.2
                 var r = (HttpWebRequest)WebRequest.Create(adres); r.Method = "POST"; r.ContentType = "application/json"; r.Timeout = ms; r.ReadWriteTimeout = ms; r.ServicePoint.Expect100Continue = false;
+                r.ServicePoint.MaxIdleTime = 10000; r.ConnectionGroupName = "c" + grup; // boşta kalan bağlantı yeniden kullanılmaz; hatadan sonra yenisi açılır
                 if (r.Proxy != null) r.Proxy.Credentials = CredentialCache.DefaultCredentials;
                 foreach (var b in baslik) r.Headers[b.Key] = b.Value;
                 var v = Encoding.UTF8.GetBytes(govde); using (var s = r.GetRequestStream()) s.Write(v, 0, v.Length);
@@ -119,7 +137,7 @@ namespace Technoscope
             {
                 var y = x.Response as HttpWebResponse; string ic = "";
                 if (y != null) { son = (int)y.StatusCode; try { using (var s = new StreamReader(y.GetResponseStream(), Encoding.UTF8)) ic = s.ReadToEnd(); } catch { } y.Close(); }
-                throw Hata(son, ic, x.Message);
+                var h = Hata(son, ic, x.Message); h.Kod = son; throw h;
             }
             catch (IOException x) { throw new ServisHatasi(x.Message, false); }
         }
