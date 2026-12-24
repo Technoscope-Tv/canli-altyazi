@@ -244,7 +244,7 @@ namespace Technoscope
         {
             var sb = new StringBuilder(); var ses = new List<float>(); double fark = 0, enCok = 0; int parca = 0; bool ilkOynadi = false; var sw = System.Diagnostics.Stopwatch.StartNew();
             Action<string> yaz = s => sb.AppendLine(sw.Elapsed.TotalSeconds.ToString("0.0", CultureInfo.InvariantCulture) + "  " + s);
-            var f = new VideoForm(adres); double bas = 0, hazirSn = 0;
+            var f = new VideoForm(adres) { TopMost = true }; double bas = 0, hazirSn = 0;
             f.Hata = s => yaz("HATA " + s); f.YeniAkis = s => { yaz("yeni akış " + s); bas = s; ses.Clear(); };
             f.Ses = (v, an) => { ses.AddRange(v); parca++; fark = an - bas - ses.Count / 16000.0; enCok = Math.Max(enCok, Math.Abs(fark)); };
             var t = new System.Windows.Forms.Timer { Interval = 500 }; int adim = 0;
