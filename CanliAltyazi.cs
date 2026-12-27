@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Konuşmayı internetsiz olarak altyazıya çevirir")]
-[assembly: AssemblyVersion("3.10.0.0")]
-[assembly: AssemblyFileVersion("3.10.0.0")]
+[assembly: AssemblyVersion("4.0.0.0")]
+[assembly: AssemblyFileVersion("4.0.0.0")]
 
 namespace Technoscope
 {
@@ -345,12 +345,13 @@ namespace Technoscope
         {
             var args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, "--eskisini-sil");
-            if (i < 0 || i + 1 >= args.Length) return;
+            if (i < 0 || i + 1 >= args.Length) { KisayolAdiniYenile(); return; }
             string eski = args[i + 1];
             if (string.Equals(Path.GetFullPath(eski), Path.GetFullPath(Application.ExecutablePath), StringComparison.OrdinalIgnoreCase)) return;
             new Thread(() =>
             {
                 KisayollariDuzelt(eski, Application.ExecutablePath);
+                KisayolAdiniYenile();
                 for (int k = 0; k < 60; k++)
                 {
                     try { if (!File.Exists(eski)) return; File.Delete(eski); return; }
@@ -387,10 +388,11 @@ namespace Technoscope
                         if (string.IsNullOrEmpty(d) || !Directory.Exists(d)) continue;
                         foreach (var dosya in Directory.GetFiles(d, "*.lnk"))
                         {
-                            object k = null;
+                            object k = null; string gecici = GeciciLnk();
                             try
                             {
-                                k = t.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, kabuk, new object[] { dosya });
+                                File.Copy(dosya, gecici);
+                                k = t.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, kabuk, new object[] { gecici });
                                 var kt = k.GetType();
                                 string hedef = kt.InvokeMember("TargetPath", BindingFlags.GetProperty, null, k, null) as string;
                                 if (!eskiMi(hedef)) continue;
@@ -402,9 +404,10 @@ namespace Technoscope
                                 if (ikonDosya.Trim() == "" || eskiMi(ikonDosya.Trim()))
                                     kt.InvokeMember("IconLocation", BindingFlags.SetProperty, null, k, new object[] { yeniTam + ",0" });
                                 kt.InvokeMember("Save", BindingFlags.InvokeMethod, null, k, null);
+                                File.Copy(gecici, dosya, true);
                             }
                             catch { }   // ortak masaüstü yönetici izni ister; olmazsa geç
-                            finally { if (k != null) try { Marshal.ReleaseComObject(k); } catch { } }
+                            finally { if (k != null) try { Marshal.ReleaseComObject(k); } catch { } try { File.Delete(gecici); } catch { } }
                         }
                     }
                 }
@@ -414,30 +417,94 @@ namespace Technoscope
         }
 
         // Masaüstü kısayolu; varsa yeni exe'ye çevrilir (ikincisi açılmaz).
-        // Adında "ı" yok: WScript.Shell, Windows'un ANSI kod sayfasında olmayan harfli dosyayı (ör. Almanca Windows) kaydedemiyor.
-        internal const string KisayolAdi = "Technoscope Canli Altyazi";
-        public static string MasaustuKisayolu(string klasor = null)
+        // WScript.Shell, Windows'un ANSI kod sayfasında olmayan harfli dosya adını (ör. Almanca Windows'ta "ı") açamıyor ve
+        // kaydedemiyor: kısayol geçici, düz harfli bir dosyada hazırlanır, asıl adına dosya olarak kopyalanır.
+        internal const string KisayolAdi = "Altyazı";
+        internal const string EskiKisayolAdi = "Technoscope Canli Altyazi";
+        static string GeciciLnk() { return Path.Combine(Path.GetTempPath(), "ts-" + Guid.NewGuid().ToString("N") + ".lnk"); }
+        static string Masaustu(string klasor) { return klasor ?? Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory); }
+
+        // Kısayolu açar, işi yapar, istenirse kaydeder. dosya yoksa yenisi hazırlanır.
+        static void Lnk(string dosya, bool kaydet, Action<Type, object> is_)
         {
             var t = Type.GetTypeFromProgID("WScript.Shell");
             if (t == null) throw new Exception("WScript.Shell");
-            string exe = Path.GetFullPath(Application.ExecutablePath);
-            string yol = Path.Combine(klasor ?? Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), KisayolAdi + ".lnk");
-            object kabuk = Activator.CreateInstance(t), k = null;
+            string gecici = GeciciLnk(); object kabuk = null, k = null;
             try
             {
-                k = t.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, kabuk, new object[] { yol });
-                var kt = k.GetType();
-                kt.InvokeMember("TargetPath", BindingFlags.SetProperty, null, k, new object[] { exe });
-                kt.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, k, new object[] { Path.GetDirectoryName(exe) });
-                kt.InvokeMember("IconLocation", BindingFlags.SetProperty, null, k, new object[] { exe + ",0" });
-                kt.InvokeMember("Description", BindingFlags.SetProperty, null, k, new object[] { KisayolAdi });
-                kt.InvokeMember("Save", BindingFlags.InvokeMethod, null, k, null);
+                if (File.Exists(dosya)) File.Copy(dosya, gecici);
+                kabuk = Activator.CreateInstance(t);
+                k = t.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, kabuk, new object[] { gecici });
+                is_(k.GetType(), k);
+                if (kaydet) { k.GetType().InvokeMember("Save", BindingFlags.InvokeMethod, null, k, null); Aciklama(gecici, KisayolAdi); File.Copy(gecici, dosya, true); }
             }
             finally
             {
                 if (k != null) try { Marshal.ReleaseComObject(k); } catch { }
-                try { Marshal.ReleaseComObject(kabuk); } catch { }
+                if (kabuk != null) try { Marshal.ReleaseComObject(kabuk); } catch { }
+                try { File.Delete(gecici); } catch { }
             }
+        }
+        static void Koy(Type kt, object k, string ad, string deger) { kt.InvokeMember(ad, BindingFlags.SetProperty, null, k, new object[] { deger }); }
+        internal static string KisayolOzelligi(string dosya, string ad)
+        {
+            string s = null; Lnk(dosya, false, (kt, k) => s = kt.InvokeMember(ad, BindingFlags.GetProperty, null, k, null) as string); return s ?? "";
+        }
+        // Açıklama WScript.Shell ile yazılınca ANSI'ye çevriliyor ("ı" → "i"): Windows'un Unicode arayüzü kullanılır
+        [ComImport, Guid("000214F9-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        interface IKabukBagi
+        {
+            void GetPath(); void GetIDList(); void SetIDList();
+            void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder ad, int n);
+            void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string ad);
+        }
+        // yeni boşsa yalnız okur
+        internal static string Aciklama(string lnk, string yeni = null)
+        {
+            var o = Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("00021401-0000-0000-C000-000000000046")));
+            try
+            {
+                var dosya = (System.Runtime.InteropServices.ComTypes.IPersistFile)o; var bag = (IKabukBagi)o;
+                dosya.Load(lnk, yeni == null ? 0 : 2);
+                if (yeni != null) { bag.SetDescription(yeni); dosya.Save(lnk, true); return yeni; }
+                var s = new StringBuilder(260); bag.GetDescription(s, s.Capacity); return s.ToString();
+            }
+            finally { Marshal.ReleaseComObject(o); }
+        }
+        // Bu programın (herhangi bir sürümünün) exe'sini mi gösteriyor
+        static bool Bizim(string lnk)
+        {
+            string h = KisayolOzelligi(lnk, "TargetPath");
+            if (h == "") return false;
+            return string.Equals(Path.GetFullPath(h), Path.GetFullPath(Application.ExecutablePath), StringComparison.OrdinalIgnoreCase)
+                || Path.GetFileName(h).StartsWith("Technoscope_Canli_Altyazi", StringComparison.OrdinalIgnoreCase);
+        }
+
+        // Eski adlı kısayolun adı kısa ad olur; kısa adlısı zaten varsa eskisi silinir. Kullanıcının kendi ad verdiklerine dokunulmaz.
+        internal static void KisayolAdiniYenile(string klasor = null)
+        {
+            try
+            {
+                string eski = Path.Combine(Masaustu(klasor), EskiKisayolAdi + ".lnk"), yeni = Path.Combine(Masaustu(klasor), KisayolAdi + ".lnk");
+                if (!File.Exists(eski) || !Bizim(eski)) return;
+                if (File.Exists(yeni)) { if (Bizim(yeni)) File.Delete(eski); return; }
+                Lnk(eski, true, (kt, k) => { }); // açıklaması da kısa ad olur
+                File.Move(eski, yeni);
+            }
+            catch { }
+        }
+
+        public static string MasaustuKisayolu(string klasor = null)
+        {
+            string exe = Path.GetFullPath(Application.ExecutablePath);
+            string yol = Path.Combine(Masaustu(klasor), KisayolAdi + ".lnk");
+            Lnk(yol, true, (kt, k) =>
+            {
+                Koy(kt, k, "TargetPath", exe);
+                Koy(kt, k, "WorkingDirectory", Path.GetDirectoryName(exe));
+                Koy(kt, k, "IconLocation", exe + ",0");
+            });
+            KisayolAdiniYenile(klasor); // eski adlı varsa kalkar: iki kısayol olmaz
             return yol;
         }
 
@@ -2372,9 +2439,15 @@ namespace Technoscope
                     try
                     {
                         string lnk = Guncelleme.MasaustuKisayolu(kl), exe = Path.GetFullPath(Application.ExecutablePath), yeniExe = Path.Combine(kl, "Technoscope_Canli_Altyazi_v99.9.exe");
-                        Func<string> hedef = () => { var t2 = Type.GetTypeFromProgID("WScript.Shell"); var o3 = t2.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, Activator.CreateInstance(t2), new object[] { lnk }); return (string)o3.GetType().InvokeMember("TargetPath", BindingFlags.GetProperty, null, o3, null); };
-                        k(File.Exists(lnk) && string.Equals(hedef(), exe, StringComparison.OrdinalIgnoreCase), "Masaüstü kısayolu programı gösterir");
+                        Func<string> hedef = () => Guncelleme.KisayolOzelligi(lnk, "TargetPath");
+                        k(File.Exists(lnk) && Path.GetFileName(lnk) == "Altyazı.lnk" && string.Equals(hedef(), exe, StringComparison.OrdinalIgnoreCase), "Masaüstü kısayolu programı gösterir");
+                        k(Guncelleme.Aciklama(lnk) == "Altyazı", "Kısayolun açıklaması kısa addır");
                         Guncelleme.KisayollariDuzelt(exe, yeniExe, kl); k(string.Equals(hedef(), Path.GetFullPath(yeniExe), StringComparison.OrdinalIgnoreCase), "Güncellemeden sonra kısayol yeni sürümü gösterir");
+                        string eski = Path.Combine(kl, Guncelleme.EskiKisayolAdi + ".lnk"), baska = Path.Combine(kl, "Benim adım.lnk");
+                        File.Copy(lnk, baska); File.Move(lnk, eski); Guncelleme.KisayolAdiniYenile(kl);
+                        k(File.Exists(lnk) && !File.Exists(eski) && File.Exists(baska), "Eski adlı kısayolun adı kısa ad olur, başkasına dokunulmaz");
+                        File.Copy(lnk, eski); Guncelleme.MasaustuKisayolu(kl);
+                        k(File.Exists(lnk) && !File.Exists(eski) && Directory.GetFiles(kl, "*.lnk").Length == 2, "İkinci kısayol oluşmaz");
                     }
                     finally { Directory.Delete(kl, true); }
                     string ps = "";
@@ -2987,7 +3060,7 @@ namespace Technoscope
 
         public AnaForm()
         {
-            Text = Baslik + " v" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2);
+            Text = Guncelleme.KisayolAdi; // görev çubuğu, üst çubuk ve Alt+Tab: yalnız kısa ad; sürüm içerideki başlıkta
             FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false;
             if (Program.SonKonum.HasValue) { StartPosition = FormStartPosition.Manual; Location = Program.SonKonum.Value; }
             else StartPosition = FormStartPosition.CenterScreen;
@@ -3125,7 +3198,7 @@ namespace Technoscope
             y += 116;
             p.Controls.Add(Et(Dil.T("Masaüstü", "Desktop", "Desktop"), 12, y + 4));
             var btnKisayol = new Button { Text = Dil.T("Masaüstüne kısayol oluştur", "Create desktop shortcut", "Desktop-Verknüpfung"), Location = new Point(X, y), Size = new Size(230, 28), FlatStyle = FlatStyle.System };
-            new ToolTip().SetToolTip(btnKisayol, Dil.T("Güncellemeden sonra kısayol kendiliğinden yeni sürümü açar.", "After an update the shortcut opens the new version by itself.", "Nach einem Update öffnet die Verknüpfung von selbst die neue Version."));
+            new ToolTip().SetToolTip(btnKisayol, Dil.T("Masaüstüne “Altyazı” adlı kısayol koyar. Güncellemeden sonra kendiliğinden yeni sürümü açar.", "Puts a shortcut named “Altyazı” on the desktop. After an update it opens the new version by itself.", "Legt eine Verknüpfung namens „Altyazı“ auf den Desktop. Nach einem Update öffnet sie von selbst die neue Version."));
             btnKisayol.Click += (o, e) =>
             {
                 try { Guncelleme.MasaustuKisayolu(); lblAltDurum.Text = Dil.T("Masaüstüne kısayol kondu: ", "Shortcut placed on the desktop: ", "Verknüpfung auf dem Desktop angelegt: ") + Guncelleme.KisayolAdi; }
