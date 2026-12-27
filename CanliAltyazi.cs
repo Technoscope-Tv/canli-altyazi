@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Konuşmayı internetsiz olarak altyazıya çevirir")]
-[assembly: AssemblyVersion("4.0.0.0")]
-[assembly: AssemblyFileVersion("4.0.0.0")]
+[assembly: AssemblyVersion("5.0.0.0")]
+[assembly: AssemblyFileVersion("5.0.0.0")]
 
 namespace Technoscope
 {
@@ -345,13 +345,14 @@ namespace Technoscope
         {
             var args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, "--eskisini-sil");
-            if (i < 0 || i + 1 >= args.Length) { KisayolAdiniYenile(); return; }
+            if (i < 0 || i + 1 >= args.Length) { KisayolAdiniYenile(); WindowsBaslat.Duzelt(); return; }
             string eski = args[i + 1];
             if (string.Equals(Path.GetFullPath(eski), Path.GetFullPath(Application.ExecutablePath), StringComparison.OrdinalIgnoreCase)) return;
             new Thread(() =>
             {
                 KisayollariDuzelt(eski, Application.ExecutablePath);
                 KisayolAdiniYenile();
+                WindowsBaslat.Duzelt(eski);
                 for (int k = 0; k < 60; k++)
                 {
                     try { if (!File.Exists(eski)) return; File.Delete(eski); return; }
@@ -2208,6 +2209,7 @@ namespace Technoscope
     static partial class Program
     {
         public static bool Yeniden; static bool hataGosterildi;
+        public static bool Acilista; // Windows açılışında saatin yanında başlanacak
         public static Point? SonKonum;
         [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
 
@@ -2231,12 +2233,17 @@ namespace Technoscope
             Application.SetCompatibleTextRenderingDefault(false);
             Dil.Yukle(AnaForm.AyarDosyasi);
             Tema.Yukle(AnaForm.AyarDosyasi);
+            Acilis.Yukle(AnaForm.AyarDosyasi);
+            bool acilis = args.Contains(WindowsBaslat.Arg);
+            Acilista = acilis && Acilis.Saat;
             Guncelleme.EskiyiSil();
             bool tek;
             using (new Mutex(true, "TechnoscopeCanliAltyazi", out tek))
             {
                 if (!tek && Array.IndexOf(args, "--eskisini-sil") < 0)
                 {
+                    // Saatin yanında duruyorsa penceresi gelir; Windows açılışında ikinci kopya sessizce çıkar
+                    if (acilis || AnaForm.TepsidekiniGoster()) return 0;
                     MessageBox.Show(Dil.T("Program zaten açık.", "The program is already running.", "Das Programm läuft bereits."), AnaForm.Baslik);
                     return 0;
                 }
@@ -2450,6 +2457,7 @@ namespace Technoscope
                         k(File.Exists(lnk) && !File.Exists(eski) && Directory.GetFiles(kl, "*.lnk").Length == 2, "İkinci kısayol oluşmaz");
                     }
                     finally { Directory.Delete(kl, true); }
+                    AnaForm.TepsiSina(k);
                     string ps = "";
                     var is2 = new Thread(() => { try { var c = ProgramSesi.Ac(Process.GetCurrentProcess().Id); var f = ProgramSesi.Bicim(); ps = "Initialize 0x" + c.Initialize(0, unchecked((int)0x80060000), 2000000, 0, f, IntPtr.Zero).ToString("X8"); } catch (Exception ex) { ps = ex.Message; } });
                     is2.SetApartmentState(ApartmentState.MTA); is2.Start(); is2.Join(10000); sb.AppendLine("BİLGİ tek program sesi: " + ps);
@@ -3066,7 +3074,7 @@ namespace Technoscope
             else StartPosition = FormStartPosition.CenterScreen;
             BackColor = Tema.Zemin; Font = new Font("Segoe UI", 9.5f);
             AutoScaleMode = AutoScaleMode.Dpi; AutoScaleDimensions = new SizeF(96f, 96f);
-            ClientSize = new Size(980, 734);
+            ClientSize = new Size(980, 802);
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
 
             // ---- Başlık ----
@@ -3219,11 +3227,14 @@ namespace Technoscope
             zaman.Start();
             FormClosing += (o, e) =>
             {
-                if (e.CloseReason == CloseReason.UserClosing && !Program.Yeniden && !KayitSorulsun()) { e.Cancel = true; return; }
+                if (TepsiyeGider(e.CloseReason, Acilis.Tepsi, Program.Yeniden, cikiliyor)) { e.Cancel = true; TepsiyeKucult(); return; }
+                if (e.CloseReason == CloseReason.UserClosing && !Program.Yeniden && !KayitSorulsun()) { e.Cancel = true; cikiliyor = false; return; }
+                TepsiKaldir();
                 kapaniyor = true; iptal = true; zaman.Stop(); AyarlariKaydet(); MotorlariKapat(); KoprudenAyril(); if (takip != null) { takip.Durdur(); takip = null; }
                 if (serit != null) { serit.Dispose(); serit = null; }
             };
             KopruyeBaglan();
+            AcilisKutulari();
         }
 
         void YenidenAc() { AyarlariKaydet(); Program.Yeniden = true; Program.SonKonum = Location; BeginInvoke((Action)Close); }
@@ -3437,7 +3448,7 @@ namespace Technoscope
         }
 
         // Şerit, altyazı çalışırken (istenirse) ve pencere öndeyken Görünüm sekmesi açıksa durur
-        bool CerceveGerek { get { return !Demo && acikSekme == 1 && (onde || gorunum.Soruyor); } }
+        bool CerceveGerek { get { return !Demo && Visible && acikSekme == 1 && (onde || gorunum.Soruyor); } }
         bool seritIsi;
         void SeritGuncelle()
         {
@@ -3469,7 +3480,7 @@ namespace Technoscope
             // Menüden gelen istek, menü kapandıktan sonra işlensin (şerit menüsüyle birlikte yok ediliyor)
             serit.Kapatildi = () => Ui(Durdur);
             serit.Gizle = () => Ui(() => chkSerit.Checked = false);
-            serit.AyarAc = () => Ui(() => { if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal; SekmeAc(1); Activate(); });
+            serit.AyarAc = () => Ui(() => { if (!Visible) AnaGoster(); if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal; SekmeAc(1); Activate(); });
             serit.Degisti = GorunumDegisti; serit.KelimeSecildi = KelimeGoster;
             serit.Show();
         }
@@ -3532,7 +3543,7 @@ namespace Technoscope
                 File.WriteAllLines(AyarDosyasi, new[]
                 {
                     "AYAR|dil|" + Dil.Kodlar[Dil.K], Tema.AyarSatiri(), "N|kalite|" + Kalite, "N|kayit|" + seciliKayit,
-                    "N|dilek|" + cmbKaynak.Ek, "N|hedefek|" + cmbHedef.Ek
+                    "N|dilek|" + cmbKaynak.Ek, "N|hedefek|" + cmbHedef.Ek, "AYAR|tepsi|" + (Acilis.Tepsi ? "1" : "0"), "AYAR|acilistepsi|" + (Acilis.Saat ? "1" : "0")
                 }.Concat(tuslar.Where(t => t.Value != Keys.None).Select(t => "N|tus." + t.Key + "|" + Komutlar.Yaz(t.Value))).Concat(AyarSatirlari()).ToArray(), Encoding.UTF8);
             }
             catch { }
