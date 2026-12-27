@@ -152,6 +152,8 @@ Elgato'nun Stream Deck programı (6.4 ya da yenisi) gerekir.
 
 Yukarıdaki işlerin hepsi için birer tuş vardır. **Spoken Language** (konuşulan dil), **Subtitle Language** (altyazı dili) ve **Saved Settings** (kayıtlı ayar) tuşlarında hangisinin seçileceği tuşun ayarından belirlenir. Tuşlar o anki durumu gösterir. Program kapalıyken **Start / Stop** tuşu programı açar ve altyazıyı başlatır.
 
+**Stream Deck +** encoder'ları için dört işlev vardır: **Text Size** (çevirince yazı büyür ya da küçülür, basınca şerit gizlenir), **Spoken Language** ve **Subtitle Language** (çevirince dil değişir, basınca altyazı başlar ya da durur) ve **Where to Translate** (çevirince internetsiz, DeepL ya da Google Gemini seçilir; ekranda bağlı olup olmadığı yazar, basınca yeniden bağlanır, anahtar girilmemişse pencere açılır). DeepL'de kalan karakter, Gemini'de bugün gönderilen istek sayısı görünür.
+
 Eklenti programla yalnız bu bilgisayarın içinde konuşur.
 
 ## Bilinmesi gerekenler {#sinirlar}

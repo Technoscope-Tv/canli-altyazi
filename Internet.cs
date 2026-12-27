@@ -108,6 +108,19 @@ namespace Technoscope
             return sb.ToString();
         }
 
+        // Bağlantı ve anahtar denetimi: çeviri hakkı harcamaz. DeepL'de kalan karakteri, Gemini'de bugünkü istek sayısını döndürür
+        public string Yokla(int ms)
+        {
+            if (anahtar == "") throw new ServisHatasi(Dil.T("anahtar girilmemiş", "no key entered", "kein Schlüssel eingegeben"), true);
+            if (Tur == Gemini)
+            {
+                Gonder(GeminiAdres + "/v1beta/models/" + GeminiModel, new Dictionary<string, string> { { "x-goog-api-key", anahtar } }, null, ms);
+                return GeminiBugun().ToString("N0", Dil.Kultur) + Dil.T(" istek", " requests", " Anfragen");
+            }
+            string h = Hak(ms); int i = h.IndexOf(": ", StringComparison.Ordinal); if (i < 0) return "";
+            h = h.Substring(i + 2); int j = h.IndexOf(" / ", StringComparison.Ordinal); if (j < 0) j = h.IndexOf(' '); return j < 0 ? h : h.Substring(0, j);
+        }
+
         // Kalan hak. DeepL bunu bildirir; Google bildirmez, yalnız bu programın gönderdiği istekler sayılabilir
         public string Hak(int ms)
         {
@@ -284,6 +297,43 @@ namespace Technoscope
                 double sn = sa.Elapsed.TotalSeconds;
                 Ui(() => { btnAnahtarDene.Enabled = true; if (Servis != t) return; ServisYaz(ok ? "✓ " + Dil.T("Çalışıyor", "It works", "Funktioniert") + " (" + sn.ToString("0.0", Dil.Kultur) + " s): " + sonuc : "✕ " + sonuc, !ok); if (ok) ServisUygula(); });
             }) { IsBackground = true }.Start();
+        }
+
+        // ---- Stream Deck: çeviri yeri ve bağlantı durumu ----
+        string deckDurum = "", deckBilgi = "", deckAnahtar = ""; bool deckSoruluyor;
+        string DeckAnahtar { get { return Servis == 0 ? "" : Servis + "|" + anahtarlar[Servis]; } }
+
+        // "yok": internetsiz, "": henüz denetlenmedi, "denetleniyor", "bagli", "hata", "anahtarsiz"
+        string DeckDurumu()
+        {
+            if (Servis == 0) return "yok";
+            if (anahtarlar[Servis] == "") return "anahtarsiz";
+            var h = hat; if (h != null && h.C.Internet != null && h.C.Internet.Sorun != "") return "hata";
+            return deckAnahtar == DeckAnahtar ? deckDurum : "";
+        }
+
+        void DeckDenetle()
+        {
+            if (Servis == 0 || anahtarlar[Servis] == "" || deckSoruluyor) return;
+            var s = YeniServis(); string a = DeckAnahtar; deckSoruluyor = true;
+            if (a != deckAnahtar) { deckBilgi = ""; deckDurum = "denetleniyor"; deckAnahtar = a; }
+            new System.Threading.Thread(() =>
+            {
+                string y = "", d = "bagli"; try { y = s.Yokla(8000); } catch (Exception) { d = "hata"; }
+                Ui(() => { deckSoruluyor = false; if (a == deckAnahtar) { deckDurum = d; deckBilgi = y; } KopruBildir(true); });
+            }) { IsBackground = true }.Start();
+        }
+
+        // Encoder'a basınca: bağlantı yeniden kurulur; anahtar yoksa girilsin diye pencere açılır
+        void DeckBaglan()
+        {
+            if (Servis == 0) return;
+            if (anahtarlar[Servis] == "")
+            {
+                if (!Visible) AnaGoster(); if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+                SekmeAc(3); Activate(); txtAnahtar.Focus(); return;
+            }
+            deckAnahtar = ""; ServisUygula(); DeckDenetle();
         }
 
         // Ana sekmede hep görünür: metnin dışarı gittiği unutulmasın

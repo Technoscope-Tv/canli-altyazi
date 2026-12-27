@@ -274,6 +274,9 @@ namespace Technoscope
                 case "hedef": cmbHedef.Kod = deger != "" ? deger : Sonraki(cmbHedef.Kisa, cmbHedef.Kod); return;
                 case "kaynak": if (rbGiris.Checked) rbCikis.Checked = true; else rbGiris.Checked = true; return;
                 case "kayit": KayitCagir(deger, false); return;
+                case "servis": int n; if (int.TryParse(deger, out n) && n >= 0 && n < cmbServis.Items.Count) { cmbServis.SelectedIndex = n; DeckDenetle(); KopruBildir(true); } return;
+                case "servisdene": DeckDenetle(); return;
+                case "servisbaglan": DeckBaglan(); KopruBildir(true); return;
                 default: return;
             }
             GorunumDegisti();
@@ -348,7 +351,7 @@ namespace Technoscope
             kopru.Bildir(new
             {
                 surum = 1, arayuz = Dil.Kodlar[Dil.K], calisiyor, basliyor = (bool)basliyor, serit = G.Goster, ara = G.AraGerek, orijinal = G.Orijinal.Goster, kilit = G.Kilit, takip = G.Takip,
-                kaynak = rbGiris.Checked ? "giris" : "cikis", dil = dl(cmbKaynak.Kod), hedef = dl(cmbHedef.Kod), kayit = seciliKayit, degisti = lblDegisti.Visible,
+                kaynak = rbGiris.Checked ? "giris" : "cikis", dil = dl(cmbKaynak.Kod), hedef = dl(cmbHedef.Kod), kayit = seciliKayit, degisti = lblDegisti.Visible, servis = Servis, servisDurum = DeckDurumu(), servisBilgi = DeckDurumu() == "bagli" ? deckBilgi : "",
                 kayitlar = kayitlar.L.Select(k => k.Ad).ToArray(), diller = Diller.Hepsi.Select(d => dl(d.Kod)).ToArray()
             });
         }
@@ -453,6 +456,8 @@ namespace Technoscope
             k(s == "Nasılsın?" && gelen.StartsWith("POST /v2/translate ") && gelen.Contains("DeepL-Auth-Key abc:fx\r\n") && gelen.Contains("\"text\":[\"Wie geht's?\"]") && gelen.Contains("\"source_lang\":\"DE\",\"target_lang\":\"TR\"") && gelen.Contains("\"context\":\"Guten Tag.\""), "DeepL isteği ve yanıtı");
             yanit = "{\"character_count\":180118,\"character_limit\":1000000}"; string hak = dl.Hak(3000); k(gelen.StartsWith("GET /v2/usage ") && System.Text.RegularExpressions.Regex.Replace(hak, "[^0-9/]", "") == "819882/1000000", "DeepL kalan hak: " + hak);
             hak = InternetCeviri.HakOku("{\"character_count\":5947223,\"character_limit\":1000000000000,\"api_key_character_count\":636,\"api_key_character_limit\":1000}"); k(System.Text.RegularExpressions.Regex.Replace(hak, "[^0-9/]", "") == "364/1000", "DeepL anahtar sınırı: " + hak);
+            yanit = "{\"character_count\":180118,\"character_limit\":1000000}"; string y1 = dl.Yokla(3000); k(gelen.StartsWith("GET /v2/usage ") && System.Text.RegularExpressions.Regex.Replace(y1, "[^0-9]", "") == "819882", "DeepL yoklaması: " + y1);
+            var gy = new InternetCeviri(InternetCeviri.Gemini, "xyz") { GeminiAdres = yer }; yanit = "{}"; gy.Yokla(3000); k(gelen.StartsWith("GET /v1beta/models/gemini") && gelen.Contains("x-goog-api-key: xyz"), "Gemini yoklaması istek harcamaz");
             durum = "456 Quota"; yanit = "{\"message\":\"Quota exceeded\"}"; bool bitti = dl.Dene("Hallo", once, "de", "tr", "") == null && dl.Sorun != ""; durum = "200 OK"; gelen = "";
             k(bitti && dl.Dene("Hallo", once, "de", "tr", "") == null && gelen == "", "Hak bitince yerel çeviriye dönülür, yeniden sorulmaz");
             var ge = new InternetCeviri(InternetCeviri.Gemini, "xyz") { GeminiAdres = yer }; yanit = "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"düşünce\",\"thought\":true},{\"text\":\"Nasılsın?\\n\"}]}}]}";

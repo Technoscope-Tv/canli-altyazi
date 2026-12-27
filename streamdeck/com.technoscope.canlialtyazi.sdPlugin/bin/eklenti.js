@@ -3859,7 +3859,7 @@ var require_ws = __commonJS({
 var require_cizim = __commonJS({
   "cizim.js"(exports2, module2) {
     "use strict";
-    var Y = {
+    var Y2 = {
       baslat: ["Ba\u015Flat", "Start", "Start"],
       durdur: ["Durdur", "Stop", "Stopp"],
       hazir: ["Haz\u0131rlan\u0131yor", "Loading", "L\xE4dt"],
@@ -3882,7 +3882,7 @@ var require_cizim = __commonJS({
     };
     var S = 'fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"';
     var kutu = `<rect x="34" y="24" width="76" height="56" rx="8" ${S}/>`;
-    var SIMGE = {
+    var SIMGE2 = {
       baslat: `<path d="M54 24 L98 52 L54 80 Z" fill="currentColor"/>`,
       durdur: `<rect x="50" y="30" width="44" height="44" rx="6" fill="currentColor"/>`,
       serit: `${kutu}<path d="M48 66 H96" ${S}/>`,
@@ -3897,6 +3897,7 @@ var require_cizim = __commonJS({
       takip: `<rect x="30" y="20" width="84" height="44" rx="8" ${S}/><path d="M64 32 L84 42 L64 52 Z" fill="currentColor"/><path d="M44 80 H100" ${S}/>`,
       kilit: `<rect x="44" y="48" width="56" height="36" rx="6" fill="currentColor"/><path d="M54 48 V36 Q54 20 72 20 Q90 20 90 36 V48" ${S}/>`,
       temizle: `<path d="M50 28 L94 76 M94 28 L50 76" ${S}/>`,
+      kaynakyer: `<circle cx="72" cy="52" r="32" ${S}/><path d="M40 52 H104 M72 20 Q52 52 72 84 M72 20 Q92 52 72 84" ${S}/>`,
       kayit: `<path d="M50 22 H94 V82 L72 64 L50 82 Z" ${S}/>`,
       dil: `<path d="M34 28 H110 V66 H76 L58 82 V66 H34 Z" ${S}/>`,
       hedef: `${kutu}<path d="M46 56 H70 M82 56 H98 M46 68 H60 M72 68 H98" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>`
@@ -3915,7 +3916,7 @@ var require_cizim = __commonJS({
       }).join("");
     }
     function ciz2(ad, d, deger, sdDil2) {
-      const dil = d ? d.arayuz : sdDil2, n = dil === "tr" ? 0 : dil === "de" ? 2 : 1, T = (k) => (Y[k] || [k, k, k])[n];
+      const dil = d ? d.arayuz : sdDil2, n = dil === "tr" ? 0 : dil === "de" ? 2 : 1, T = (k) => (Y2[k] || [k, k, k])[n];
       let simge = ad, yazi = T(ad), acik = null;
       if (d) switch (ad) {
         case "baslat":
@@ -3956,9 +3957,9 @@ var require_cizim = __commonJS({
       else if (ad === "kayit" && deger) yazi = deger;
       const hazirlaniyor = d && ad === "baslat" && d.basliyor;
       const renk = !d ? "#5B6678" : hazirlaniyor ? "#FFD166" : acik === true ? "#5FD287" : acik === false ? "#8A96A8" : "#96C8FF", zemin = acik === true ? "#10301F" : "#081020";
-      return `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144"><rect width="144" height="144" fill="${zemin}"/><g color="${renk}">${SIMGE[simge] || ""}</g>${yaz(yazi, d ? "#FFFFFF" : "#7D8899")}${acik === true ? `<rect x="0" y="138" width="144" height="6" fill="${renk}"/>` : ""}</svg>`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144"><rect width="144" height="144" fill="${zemin}"/><g color="${renk}">${SIMGE2[simge] || ""}</g>${yaz(yazi, d ? "#FFFFFF" : "#7D8899")}${acik === true ? `<rect x="0" y="138" width="144" height="6" fill="${renk}"/>` : ""}</svg>`;
     }
-    module2.exports = { ciz: ciz2, SIMGE, Y };
+    module2.exports = { ciz: ciz2, SIMGE: SIMGE2, Y: Y2 };
   }
 });
 
@@ -3968,7 +3969,7 @@ var fs = require("fs");
 var path = require("path");
 var { spawn } = require("child_process");
 var WebSocket = require_ws();
-var { ciz } = require_cizim();
+var { ciz, SIMGE, Y } = require_cizim();
 var arg = {};
 for (let i = 2; i + 1 < process.argv.length; i += 2) arg[process.argv[i].replace(/^-+/, "")] = process.argv[i + 1];
 var bilgi = {};
@@ -3980,6 +3981,10 @@ var ON = "com.technoscope.canlialtyazi.";
 var BORU = process.env.CANLI_ALTYAZI_BORU || "\\\\.\\pipe\\technoscope-canli-altyazi";
 var sdDil = (bilgi.application && bilgi.application.language || "en").slice(0, 2);
 var tuslar = /* @__PURE__ */ new Map();
+var KADRAN = { boyut: "serit", dilc: "dil", hedefc: "hedef", servisc: "servis" };
+var SABIT = ["en", "de", "tr"];
+var ek = {};
+var SERVIS = ["Bilgisayar", "DeepL", "Gemini"];
 var durum = null;
 var boru = null;
 var baslatilsin = 0;
@@ -4004,6 +4009,7 @@ ws.on("message", (ham) => {
   if (m.event === "willAppear") {
     tuslar.set(m.context, { ad, ayar: p.settings || {} });
     yenile(m.context);
+    if (ad === "servisc") gonder("servisdene", "");
   } else if (m.event === "willDisappear") tuslar.delete(m.context);
   else if (m.event === "didReceiveSettings") {
     const t = tuslar.get(m.context);
@@ -4012,6 +4018,8 @@ ws.on("message", (ham) => {
       yenile(m.context);
     }
   } else if (m.event === "keyDown") bas(m.context, ad, p.settings || {});
+  else if (m.event === "dialRotate") cevir(m.context, ad, p.ticks || 0);
+  else if (m.event === "dialDown") bas(m.context, ad === "boyut" ? "serit" : ad === "servisc" ? "servisbaglan" : "baslat", {});
   else if (m.event === "propertyInspectorDidAppear" || m.event === "sendToPlugin") secenekler(m.action, m.context);
 });
 function secenekler(action, context) {
@@ -4026,18 +4034,79 @@ function bas(context, ad, ayar) {
     }
     return yolla({ event: "showAlert", context });
   }
+  if (ad === "servisbaglan" && durum.servis === void 0) return yolla({ event: "showAlert", context });
   const deger = ayar.deger || "";
   if (ad === "kayit" && !durum.kayitlar.includes(deger)) return yolla({ event: "showAlert", context });
   gonder(ad, deger);
 }
+function cevir(context, ad, adim) {
+  const t = tuslar.get(context);
+  if (!t || !adim) return;
+  if (!boru || !durum) return yolla({ event: "showAlert", context });
+  if (ad === "boyut") {
+    for (let i2 = Math.min(Math.abs(adim), 10); i2 > 0; i2--) gonder(adim > 0 ? "buyut" : "kucult", "");
+    return;
+  }
+  if (ad === "servisc") {
+    if (durum.servis === void 0) return yolla({ event: "showAlert", context });
+    t.secim = (((t.secim ?? durum.servis) + adim) % 3 + 3) % 3;
+    clearTimeout(t.bekle);
+    t.bekle = setTimeout(() => {
+      const s = t.secim;
+      t.secim = null;
+      if (durum && s !== durum.servis) gonder("servis", String(s));
+      yenile(context);
+    }, 600);
+    return yenile(context);
+  }
+  const komut = KADRAN[ad], liste = kisaListe(komut), n = liste.length;
+  const i = liste.indexOf(t.secim || durum[komut].kod);
+  t.secim = liste[((i + adim) % n + n) % n];
+  clearTimeout(t.bekle);
+  t.bekle = setTimeout(() => {
+    const kod = t.secim;
+    t.secim = null;
+    if (durum && kod !== durum[komut].kod) gonder(komut, kod);
+    yenile(context);
+  }, 600);
+  yenile(context);
+}
+var kisaListe = (komut) => ek[komut] ? SABIT.concat(ek[komut]) : SABIT;
+function kadran(context, t) {
+  const n = { tr: 0, de: 2 }[durum ? durum.arayuz : sdDil] ?? 1, komut = KADRAN[t.ad];
+  let baslik, deger, renk = !durum ? "#5B6678" : durum.calisiyor ? "#5FD287" : "#96C8FF";
+  if (t.ad === "servisc") {
+    const s = !durum || durum.servis === void 0 ? null : t.secim ?? durum.servis, d = s === durum?.servis ? durum?.servisDurum : "";
+    baslik = s === null ? ["\xC7eviri nerede", "Translate where", "\xDCbersetzen wo"][n] : s === 0 ? ["Bilgisayar", "Computer", "Computer"][n] : SERVIS[s];
+    deger = !durum ? "\u2013" : s === null ? ["Program 7.0 gerek", "Needs app 7.0", "Programm 7.0 n\xF6tig"][n] : s === 0 ? ["\u0130nternetsiz", "Offline", "Offline"][n] : d === "bagli" ? "\u2713 " + (durum.servisBilgi || ["Ba\u011Fl\u0131", "Connected", "Verbunden"][n]) : d === "hata" ? ["\u2715 Ba\u011Fl\u0131 de\u011Fil", "\u2715 Offline", "\u2715 Getrennt"][n] : d === "anahtarsiz" ? ["\u2715 Anahtar yok", "\u2715 No key", "\u2715 Kein Key"][n] : "\u2026";
+    if (s !== null) renk = d === "bagli" ? "#5FD287" : d === "hata" || d === "anahtarsiz" ? "#FF7A7A" : "#96C8FF";
+  } else if (t.ad === "boyut") {
+    baslik = ["Yaz\u0131 boyutu", "Text size", "Schriftgr\xF6\xDFe"][n];
+    deger = !durum ? "\u2013" : durum.serit ? ["\u015Eerit a\xE7\u0131k", "Bar on", "Leiste ein"][n] : ["\u015Eerit kapal\u0131", "Bar off", "Leiste aus"][n];
+  } else {
+    baslik = Y[komut][n];
+    const kod = durum && (t.secim || durum[komut].kod);
+    deger = !durum ? "\u2013" : (durum.diller.find((x) => x.kod === kod) || durum[komut]).ad;
+  }
+  const simge = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="22 2 100 100"><g color="${renk}">${SIMGE[t.ad === "boyut" ? "buyut" : t.ad === "servisc" ? "kaynakyer" : komut]}</g></svg>`;
+  const geri = { title: baslik, value: deger, icon: "data:image/svg+xml;charset=utf8," + encodeURIComponent(simge) };
+  const son = JSON.stringify(geri);
+  if (son === t.son) return;
+  t.son = son;
+  yolla({ event: "setFeedback", context, payload: geri });
+}
 function yenile(context) {
   const t = tuslar.get(context);
   if (!t) return;
+  if (KADRAN[t.ad]) return kadran(context, t);
   const resim = "data:image/svg+xml;charset=utf8," + encodeURIComponent(ciz(t.ad, durum, t.ayar.deger || "", sdDil));
   if (resim === t.son) return;
   t.son = resim;
   yolla({ event: "setImage", context, payload: { image: resim, target: 0 } });
 }
+setInterval(() => {
+  if (durum && durum.servis > 0 && [...tuslar.values()].some((t) => t.ad === "servisc")) gonder("servisdene", "");
+}, 6e4);
 var hepsi = () => {
   for (const c of tuslar.keys()) yenile(c);
 };
@@ -4067,10 +4136,12 @@ function baglan() {
       }
     }
     if (!yeni) return;
+    for (const k of ["dil", "hedef"]) if (durum[k] && !SABIT.includes(durum[k].kod)) ek[k] = durum[k].kod;
     if (baslatilsin) {
       if (Date.now() < baslatilsin) gonder("baslat", "ac");
       baslatilsin = 0;
     }
+    if (durum.servis > 0 && durum.servisDurum === "" && [...tuslar.values()].some((t) => t.ad === "servisc")) gonder("servisdene", "");
     hepsi();
   });
   s.on("error", () => {

@@ -150,6 +150,8 @@ Benötigt die Stream-Deck-Software von Elgato (ab 6.4).
 
 Für alles oben Genannte gibt es eine Taste. Bei **Gesprochene Sprache**, **Untertitelsprache** und **Gespeicherte Einstellungen** wird in den Einstellungen der Taste festgelegt, was sie auswählt. Die Tasten zeigen den aktuellen Zustand. Ist das Programm geschlossen, öffnet die **Start**-Taste es und startet die Untertitel.
 
+Für die Drehregler des **Stream Deck +** gibt es vier Funktionen: **Text Size** (drehen ändert die Schriftgröße, drücken blendet die Leiste aus), **Spoken Language** und **Subtitle Language** (drehen wechselt die Sprache, drücken startet oder stoppt) und **Where to Translate** (drehen wählt offline, DeepL oder Google Gemini; die Anzeige zeigt, ob eine Verbindung besteht, drücken verbindet neu, und ohne Schlüssel öffnet sich das Fenster). Bei DeepL sieht man die verbleibenden Zeichen, bei Gemini die heute gesendeten Anfragen.
+
 Das Plug-in spricht nur innerhalb dieses Computers mit dem Programm.
 
 ## Gut zu wissen {#sinirlar}

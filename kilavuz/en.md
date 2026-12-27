@@ -150,6 +150,8 @@ Needs Elgato's Stream Deck software (6.4 or later).
 
 There is a key for everything above. For **Spoken Language**, **Subtitle Language** and **Saved Settings** you choose in the key's settings which one it selects. The keys show the current state. If the program is closed, the **Start** key opens it and starts the subtitles.
 
+There are four dial actions for **Stream Deck +**: **Text Size** (turn to resize, press to hide the bar), **Spoken Language** and **Subtitle Language** (turn to change the language, press to start or stop) and **Where to Translate** (turn to choose offline, DeepL or Google Gemini; the screen shows whether it is connected, press to reconnect, and the window opens if no key has been entered). DeepL shows the characters left, Gemini the requests sent today.
+
 The plugin talks to the program only inside this computer.
 
 ## Good to know {#sinirlar}

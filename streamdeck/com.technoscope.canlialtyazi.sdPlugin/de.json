@@ -61,5 +61,21 @@
   "com.technoscope.canlialtyazi.temizle": {
     "Name": "Untertitel löschen",
     "Tooltip": "Löscht die Untertitel auf dem Bildschirm."
+  },
+  "com.technoscope.canlialtyazi.boyut": {
+    "Name": "Schriftgröße (Drehregler)",
+    "Tooltip": "Drehen ändert die Schriftgröße, Drücken blendet die Leiste ein oder aus."
+  },
+  "com.technoscope.canlialtyazi.dilc": {
+    "Name": "Gesprochene Sprache (Drehregler)",
+    "Tooltip": "Drehen wechselt die gesprochene Sprache, Drücken startet oder stoppt."
+  },
+  "com.technoscope.canlialtyazi.hedefc": {
+    "Name": "Untertitelsprache (Drehregler)",
+    "Tooltip": "Drehen wechselt die Untertitelsprache, Drücken startet oder stoppt."
+  },
+  "com.technoscope.canlialtyazi.servisc": {
+    "Name": "Wo übersetzen (Drehregler)",
+    "Tooltip": "Drehen wählt offline, DeepL oder Google Gemini, Drücken verbindet neu."
   }
 }

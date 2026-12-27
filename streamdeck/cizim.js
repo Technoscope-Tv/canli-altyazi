@@ -15,6 +15,7 @@ const SIMGE = {
   alt: `${kutu}<path d="M72 36 V64 M60 54 L72 66 L84 54" ${S}/>`, ust: `${kutu}<path d="M72 68 V40 M60 50 L72 38 L84 50" ${S}/>`,
   takip: `<rect x="30" y="20" width="84" height="44" rx="8" ${S}/><path d="M64 32 L84 42 L64 52 Z" fill="currentColor"/><path d="M44 80 H100" ${S}/>`,
   kilit: `<rect x="44" y="48" width="56" height="36" rx="6" fill="currentColor"/><path d="M54 48 V36 Q54 20 72 20 Q90 20 90 36 V48" ${S}/>`, temizle: `<path d="M50 28 L94 76 M94 28 L50 76" ${S}/>`,
+  kaynakyer: `<circle cx="72" cy="52" r="32" ${S}/><path d="M40 52 H104 M72 20 Q52 52 72 84 M72 20 Q92 52 72 84" ${S}/>`,
   kayit: `<path d="M50 22 H94 V82 L72 64 L50 82 Z" ${S}/>`, dil: `<path d="M34 28 H110 V66 H76 L58 82 V66 H34 Z" ${S}/>`, hedef: `${kutu}<path d="M46 56 H70 M82 56 H98 M46 68 H60 M72 68 H98" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>`
 };
 const temiz = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");

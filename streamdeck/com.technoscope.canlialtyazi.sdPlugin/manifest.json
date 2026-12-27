@@ -2,7 +2,7 @@
   "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
   "Name": "Technoscope Live Subtitles",
   "UUID": "com.technoscope.canlialtyazi",
-  "Version": "2.0.0.0",
+  "Version": "4.0.0.0",
   "Author": "Kamil Özgen · Technoscope",
   "Description": "Controls Technoscope Canlı Altyazı (Live Subtitles): start, languages, saved settings, subtitle bar.",
   "Category": "Technoscope Live Subtitles",
@@ -266,6 +266,94 @@
         "Keypad"
       ],
       "SupportedInMultiActions": true
+    },
+    {
+      "Name": "Text Size (Dial)",
+      "UUID": "com.technoscope.canlialtyazi.boyut",
+      "Icon": "imgs/buyut",
+      "Tooltip": "Turn to resize the subtitles, press to show or hide the bar.",
+      "States": [
+        {
+          "Image": "imgs/buyut-tus"
+        }
+      ],
+      "Controllers": [
+        "Encoder"
+      ],
+      "SupportedInMultiActions": false,
+      "Encoder": {
+        "layout": "$A1",
+        "TriggerDescription": {
+          "Rotate": "Larger / smaller",
+          "Push": "Show / hide bar"
+        }
+      }
+    },
+    {
+      "Name": "Spoken Language (Dial)",
+      "UUID": "com.technoscope.canlialtyazi.dilc",
+      "Icon": "imgs/dil",
+      "Tooltip": "Turn to change the spoken language, press to start or stop.",
+      "States": [
+        {
+          "Image": "imgs/dil-tus"
+        }
+      ],
+      "Controllers": [
+        "Encoder"
+      ],
+      "SupportedInMultiActions": false,
+      "Encoder": {
+        "layout": "$A1",
+        "TriggerDescription": {
+          "Rotate": "Change language",
+          "Push": "Start / stop"
+        }
+      }
+    },
+    {
+      "Name": "Subtitle Language (Dial)",
+      "UUID": "com.technoscope.canlialtyazi.hedefc",
+      "Icon": "imgs/hedef",
+      "Tooltip": "Turn to change the subtitle language, press to start or stop.",
+      "States": [
+        {
+          "Image": "imgs/hedef-tus"
+        }
+      ],
+      "Controllers": [
+        "Encoder"
+      ],
+      "SupportedInMultiActions": false,
+      "Encoder": {
+        "layout": "$A1",
+        "TriggerDescription": {
+          "Rotate": "Change language",
+          "Push": "Start / stop"
+        }
+      }
+    },
+    {
+      "Name": "Where to Translate (Dial)",
+      "UUID": "com.technoscope.canlialtyazi.servisc",
+      "Icon": "imgs/kaynakyer",
+      "Tooltip": "Turn to choose offline, DeepL or Google Gemini, press to reconnect.",
+      "States": [
+        {
+          "Image": "imgs/kaynakyer-tus"
+        }
+      ],
+      "Controllers": [
+        "Encoder"
+      ],
+      "SupportedInMultiActions": false,
+      "Encoder": {
+        "layout": "$A1",
+        "TriggerDescription": {
+          "Rotate": "Change service",
+          "Push": "Reconnect"
+        }
+      }
     }
   ]
 }
