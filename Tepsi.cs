@@ -60,9 +60,23 @@ namespace Technoscope
     {
         NotifyIcon tepsi; EventWaitHandle goster; System.Windows.Forms.Timer gosterSaat; bool cikiliyor;
         const string GosterAdi = "TechnoscopeCanliAltyazi.Goster";
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int pid);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetLastActivePopup(IntPtr h);
+
+        // Program açıkken ikinci kez çalıştırılırsa ikinci kopya açılmaz, bu pencere öne gelir
+        void IkinciAcilisiDinle()
+        {
+            goster = new EventWaitHandle(false, EventResetMode.AutoReset, GosterAdi);
+            gosterSaat = new System.Windows.Forms.Timer { Interval = 300 };
+            gosterSaat.Tick += (o, e) => { if (goster != null && goster.WaitOne(0)) AnaGoster(); };
+            gosterSaat.Start();
+            FormClosed += (o, e) => { gosterSaat.Dispose(); goster.Close(); goster = null; };
+        }
 
         void AcilisKutulari()
         {
+            IkinciAcilisiDinle();
             Func<string, int, bool, CheckBox> kutu = (yazi, y, secili) =>
             {
                 var c = new CheckBox { Text = yazi, Location = new Point(16, y), AutoSize = true, Checked = secili, ForeColor = Tema.Metin };
@@ -99,18 +113,10 @@ namespace Technoscope
                 tepsi = new NotifyIcon { Icon = Icon ?? SystemIcons.Application, Text = Guncelleme.KisayolAdi, ContextMenuStrip = menu, Visible = true };
                 tepsi.MouseClick += (o, e) => { if (e.Button == MouseButtons.Left) AnaGoster(); };
             }
-            if (goster != null) return;
-            // Kısayol yeniden tıklanırsa ikinci bir program açılmaz, bu pencere gelir
-            goster = new EventWaitHandle(false, EventResetMode.AutoReset, GosterAdi);
-            gosterSaat = new System.Windows.Forms.Timer { Interval = 300 };
-            gosterSaat.Tick += (o, e) => { if (goster != null && goster.WaitOne(0)) AnaGoster(); };
-            gosterSaat.Start();
         }
 
         void TepsiKaldir()
         {
-            if (gosterSaat != null) { gosterSaat.Dispose(); gosterSaat = null; }
-            if (goster != null) { goster.Close(); goster = null; }
             if (tepsi != null)
             {
                 var menu = tepsi.ContextMenuStrip; tepsi.Visible = false; tepsi.Dispose(); tepsi = null;
@@ -122,6 +128,7 @@ namespace Technoscope
         {
             Show(); if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
             Activate(); TepsiKaldir(); SeritGuncelle();
+            SetForegroundWindow(GetLastActivePopup(Handle)); // açık bir soru penceresi varsa o gelir
         }
 
         // Kaydedilmemiş ayar varsa pencere gelir ve sorulur
@@ -131,10 +138,10 @@ namespace Technoscope
             cikiliyor = true; Close();
         }
 
-        // Saatin yanında duran program varsa onu öne getirir
+        // Açık program varsa onu öne getirir. Öne geçme hakkı yeni başlatılan bu kopyadadır, açık olana devredilir
         internal static bool TepsidekiniGoster()
         {
-            try { using (var h = EventWaitHandle.OpenExisting(GosterAdi)) h.Set(); return true; }
+            try { using (var h = EventWaitHandle.OpenExisting(GosterAdi)) { AllowSetForegroundWindow(-1); h.Set(); } return true; }
             catch { return false; }
         }
 
@@ -161,6 +168,10 @@ namespace Technoscope
                     bool bulundu = TepsidekiniGoster(); var sa = System.Diagnostics.Stopwatch.StartNew();
                     while (!f.Visible && sa.ElapsedMilliseconds < 3000) { Application.DoEvents(); Thread.Sleep(20); }
                     k(gizli && bulundu && f.Visible && f.tepsi == null, "Çarpı gizler, ikinci açılış pencereyi geri getirir");
+                    f.WindowState = FormWindowState.Minimized; Application.DoEvents();
+                    bulundu = TepsidekiniGoster(); sa.Restart();
+                    while (f.WindowState == FormWindowState.Minimized && sa.ElapsedMilliseconds < 3000) { Application.DoEvents(); Thread.Sleep(20); }
+                    k(bulundu && f.WindowState == FormWindowState.Normal, "İkinci açılış simge durumundaki pencereyi geri getirir");
                     f.Close(); Application.DoEvents(); f.TepsidenCik(); Application.DoEvents();
                     k(f.IsDisposed, "Saatin yanından Çıkış programı kapatır");
                 }
