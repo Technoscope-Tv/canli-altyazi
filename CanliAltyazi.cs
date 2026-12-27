@@ -436,7 +436,7 @@ namespace Technoscope
                 kabuk = Activator.CreateInstance(t);
                 k = t.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, kabuk, new object[] { gecici });
                 is_(k.GetType(), k);
-                if (kaydet) { k.GetType().InvokeMember("Save", BindingFlags.InvokeMethod, null, k, null); File.Copy(gecici, dosya, true); }
+                if (kaydet) { k.GetType().InvokeMember("Save", BindingFlags.InvokeMethod, null, k, null); Aciklama(gecici, KisayolAdi); File.Copy(gecici, dosya, true); }
             }
             finally
             {
@@ -449,6 +449,27 @@ namespace Technoscope
         internal static string KisayolOzelligi(string dosya, string ad)
         {
             string s = null; Lnk(dosya, false, (kt, k) => s = kt.InvokeMember(ad, BindingFlags.GetProperty, null, k, null) as string); return s ?? "";
+        }
+        // Açıklama WScript.Shell ile yazılınca ANSI'ye çevriliyor ("ı" → "i"): Windows'un Unicode arayüzü kullanılır
+        [ComImport, Guid("000214F9-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        interface IKabukBagi
+        {
+            void GetPath(); void GetIDList(); void SetIDList();
+            void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder ad, int n);
+            void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string ad);
+        }
+        // yeni boşsa yalnız okur
+        internal static string Aciklama(string lnk, string yeni = null)
+        {
+            var o = Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("00021401-0000-0000-C000-000000000046")));
+            try
+            {
+                var dosya = (System.Runtime.InteropServices.ComTypes.IPersistFile)o; var bag = (IKabukBagi)o;
+                dosya.Load(lnk, yeni == null ? 0 : 2);
+                if (yeni != null) { bag.SetDescription(yeni); dosya.Save(lnk, true); return yeni; }
+                var s = new StringBuilder(260); bag.GetDescription(s, s.Capacity); return s.ToString();
+            }
+            finally { Marshal.ReleaseComObject(o); }
         }
         // Bu programın (herhangi bir sürümünün) exe'sini mi gösteriyor
         static bool Bizim(string lnk)
@@ -467,7 +488,7 @@ namespace Technoscope
                 string eski = Path.Combine(Masaustu(klasor), EskiKisayolAdi + ".lnk"), yeni = Path.Combine(Masaustu(klasor), KisayolAdi + ".lnk");
                 if (!File.Exists(eski) || !Bizim(eski)) return;
                 if (File.Exists(yeni)) { if (Bizim(yeni)) File.Delete(eski); return; }
-                Lnk(eski, true, (kt, k) => Koy(kt, k, "Description", KisayolAdi));
+                Lnk(eski, true, (kt, k) => { }); // açıklaması da kısa ad olur
                 File.Move(eski, yeni);
             }
             catch { }
@@ -482,7 +503,6 @@ namespace Technoscope
                 Koy(kt, k, "TargetPath", exe);
                 Koy(kt, k, "WorkingDirectory", Path.GetDirectoryName(exe));
                 Koy(kt, k, "IconLocation", exe + ",0");
-                Koy(kt, k, "Description", KisayolAdi);
             });
             KisayolAdiniYenile(klasor); // eski adlı varsa kalkar: iki kısayol olmaz
             return yol;
@@ -2421,7 +2441,7 @@ namespace Technoscope
                         string lnk = Guncelleme.MasaustuKisayolu(kl), exe = Path.GetFullPath(Application.ExecutablePath), yeniExe = Path.Combine(kl, "Technoscope_Canli_Altyazi_v99.9.exe");
                         Func<string> hedef = () => Guncelleme.KisayolOzelligi(lnk, "TargetPath");
                         k(File.Exists(lnk) && Path.GetFileName(lnk) == "Altyazı.lnk" && string.Equals(hedef(), exe, StringComparison.OrdinalIgnoreCase), "Masaüstü kısayolu programı gösterir");
-                        sb.AppendLine("BİLGİ kısayol açıklaması: " + Guncelleme.KisayolOzelligi(lnk, "Description"));
+                        k(Guncelleme.Aciklama(lnk) == "Altyazı", "Kısayolun açıklaması kısa addır");
                         Guncelleme.KisayollariDuzelt(exe, yeniExe, kl); k(string.Equals(hedef(), Path.GetFullPath(yeniExe), StringComparison.OrdinalIgnoreCase), "Güncellemeden sonra kısayol yeni sürümü gösterir");
                         string eski = Path.Combine(kl, Guncelleme.EskiKisayolAdi + ".lnk"), baska = Path.Combine(kl, "Benim adım.lnk");
                         File.Copy(lnk, baska); File.Move(lnk, eski); Guncelleme.KisayolAdiniYenile(kl);
