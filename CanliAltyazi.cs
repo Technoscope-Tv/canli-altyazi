@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Konuşmayı internetsiz olarak altyazıya çevirir")]
-[assembly: AssemblyVersion("5.0.0.0")]
-[assembly: AssemblyFileVersion("5.0.0.0")]
+[assembly: AssemblyVersion("6.0.0.0")]
+[assembly: AssemblyFileVersion("6.0.0.0")]
 
 namespace Technoscope
 {
@@ -2242,8 +2242,10 @@ namespace Technoscope
             {
                 if (!tek && Array.IndexOf(args, "--eskisini-sil") < 0)
                 {
-                    // Saatin yanında duruyorsa penceresi gelir; Windows açılışında ikinci kopya sessizce çıkar
-                    if (acilis || AnaForm.TepsidekiniGoster()) return 0;
+                    // Açık olanın penceresi öne gelir; Windows açılışında ikinci kopya sessizce çıkar
+                    if (acilis) return 0;
+                    // İlki henüz açılıyorsa penceresi hazır olana kadar beklenir
+                    for (int i = 0; i < 25; i++) { if (AnaForm.TepsidekiniGoster()) return 0; Thread.Sleep(200); }
                     MessageBox.Show(Dil.T("Program zaten açık.", "The program is already running.", "Das Programm läuft bereits."), AnaForm.Baslik);
                     return 0;
                 }
