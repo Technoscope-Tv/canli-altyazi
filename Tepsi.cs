@@ -68,9 +68,9 @@ namespace Technoscope
                 var c = new CheckBox { Text = yazi, Location = new Point(16, y), AutoSize = true, Checked = secili, ForeColor = Tema.Metin };
                 Controls.Add(c); return c;
             };
-            var chkTepsi = kutu(Dil.T("Çarpıya basınca kapanmasın, saatin yanında çalışsın", "Close button keeps it running next to the clock", "Schließen: neben der Uhr weiterlaufen"), 734, Acilis.Tepsi);
-            var chkBaslat = kutu(Dil.T("Windows ile başlat", "Start with Windows", "Mit Windows starten"), 755, !Demo && WindowsBaslat.Acik);
-            var chkSaat = kutu(Dil.T("Windows açılışında saatin yanında başlasın", "At Windows start, stay next to the clock", "Beim Windows-Start neben der Uhr starten"), 776, Acilis.Saat);
+            var chkTepsi = kutu(Dil.T("Çarpıya basınca kapanmasın, saatin yanında çalışsın", "Close button keeps it running next to the clock", "Schließen: neben der Uhr weiterlaufen"), 732, Acilis.Tepsi);
+            var chkBaslat = kutu(Dil.T("Windows ile başlat", "Start with Windows", "Mit Windows starten"), 751, !Demo && WindowsBaslat.Acik);
+            var chkSaat = kutu(Dil.T("Windows açılışında saatin yanında başlasın", "At Windows start, stay next to the clock", "Beim Windows-Start neben der Uhr starten"), 770, Acilis.Saat);
             chkTepsi.CheckedChanged += (o, e) => { Acilis.Tepsi = chkTepsi.Checked; AyarlariKaydet(); };
             chkBaslat.CheckedChanged += (o, e) =>
             {

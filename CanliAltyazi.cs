@@ -3074,7 +3074,7 @@ namespace Technoscope
             else StartPosition = FormStartPosition.CenterScreen;
             BackColor = Tema.Zemin; Font = new Font("Segoe UI", 9.5f);
             AutoScaleMode = AutoScaleMode.Dpi; AutoScaleDimensions = new SizeF(96f, 96f);
-            ClientSize = new Size(980, 802);
+            ClientSize = new Size(980, 792);
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
 
             // ---- Başlık ----
